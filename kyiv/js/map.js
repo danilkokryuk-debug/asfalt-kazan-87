@@ -143,7 +143,7 @@
   }
 
   // --- объекты ---
-  const placesUrl = new URLSearchParams(location.search).get('places') || 'data/places.json?v=0.4.0';
+  const placesUrl = new URLSearchParams(location.search).get('places') || 'data/places.json?v=0.5.0';
   let places = [];
   try { const r = await fetch(placesUrl); if (r.ok) places = await r.json(); } catch (_) { /* нет файла — пустой список */ }
 
@@ -188,7 +188,7 @@
   const metro = new Cesium.CustomDataSource('metro');
   await viewer.dataSources.add(metro);
   try {
-    const gj = await (await fetch('data/metro.geojson?v=0.4.0')).json();
+    const gj = await (await fetch('data/metro.geojson?v=0.5.0')).json();
     const stationPlace = {};
     for (const p of places) if (p.kind === 'metro_station') stationPlace[p.id] = p;
     for (const f of gj.features) {
@@ -248,9 +248,9 @@
   const pickEntity = (pos) => { const picked = scene.pick(pos); return picked && picked.id instanceof Cesium.Entity ? picked.id : null; };
   const setHover = (e) => {
     if (hovered === e) return;
-    if (hovered) hovered.polygon.material = DISTRICT.withAlpha(0.05);
+    if (hovered) hovered.polygon.material = hovered.baseColor || DISTRICT.withAlpha(0.05);
     hovered = e && e.kind === 'district' ? e : null;
-    if (hovered) hovered.polygon.material = DISTRICT.withAlpha(0.18);
+    if (hovered) hovered.polygon.material = (hovered.baseColor || DISTRICT.withAlpha(0.05)).withAlpha(0.3);
     redraw();
   };
   const showTip = (e, pos) => {
@@ -299,6 +299,6 @@
     e.billboard.image = icon(e.cat, e.glyph, state); redraw();
   }
   window.addEventListener('kyiv:lang', () => { renderLegend(); homeLabel(); tip.hidden = true; });
-  window.kyivMap = { viewer, places, byId, setState, flyNear, redraw, goHome, pickPoint, CAT, catOf };
+  window.kyivMap = { viewer, places, byId, setState, flyNear, redraw, goHome, pickPoint, CAT, catOf, districts };
   window.dispatchEvent(new CustomEvent('kyiv:mapready'));
 })();

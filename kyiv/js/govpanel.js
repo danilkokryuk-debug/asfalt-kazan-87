@@ -4,7 +4,9 @@
   'use strict';
   const W = (uk, ru, en) => [uk, ru, en]; // текст на трёх языках
   const DEF = { energy: 14, utilities: 18, transport: 14, health: 16, education: 14, civil: 8, security: 6, army: 6, reserve: 4 };
-  const INCOME = 275; // млн грн в день — порядок реального бюджета Киева (~100 млрд в год)
+  // доходы бюджета Киева в год, млрд грн: 2022 — 68,3, 2025 — 105,2 (выполнение), 2026 — ~127 (январь–октябрь 105,7); 2023–2024 — оценка
+  const YEAR_BN = { 2022: 68.3, 2023: 82, 2024: 95, 2025: 105.2, 2026: 127 };
+  const incomeYear = d => { const y = +d.slice(0, 4); return (YEAR_BN[y] || YEAR_BN[2026] * Math.pow(1.04, y - 2026)) * 1000 / 365; };
   const BR = [['pivdennyi', W('Південний міст', 'Южный мост', 'Pivdennyi Bridge')], ['pivnichnyi', W('Північний міст', 'Северный мост', 'Pivnichnyi Bridge')], ['metro', W('Міст Метро', 'Мост Метро', 'Metro Bridge')], ['patona', W('Міст Патона', 'Мост Патона', 'Paton Bridge')], ['podilskyi', W('Подільський міст', 'Подольский мост', 'Podilskyi Bridge')], ['darnytskyi', W('Дарницький міст', 'Дарницкий мост', 'Darnytskyi Bridge')]];
   const U = {
     title: W('Міська адміністрація', 'Городская администрация', 'City administration'), btn: W('Адміністрація', 'Администрация', 'Administration'),
@@ -16,7 +18,7 @@
     mobDone: W('Мобілізація: план місяця виконано на', 'Мобилизация: план месяца выполнен на', 'Mobilization: monthly plan fulfilled at'),
     subsidy: W('субвенція від держави', 'субвенция от государства', 'state subvention'), interest: W('відсотки за боргом', 'проценты по долгу', 'debt interest')
   };
-  const income = G => Math.round((G.incomeK || 1) * INCOME * { low: 0.9, normal: 1, high: 1.1 }[G.tax || 'normal'] * (1 - ((window.kyivGame.power() || {}).cityOff || 0) / 48) * (G.policy.sched === 'business' ? 1.04 : 1));
+  const income = G => Math.round((G.incomeK || 1) * incomeYear(G.date) * { low: 0.9, normal: 1, high: 1.1 }[G.tax || 'normal'] * (1 - ((window.kyivGame.power() || {}).cityOff || 0) / 48) * (G.policy.sched === 'business' ? 1.04 : 1));
 
   let game, win = null, dep = 'finance', sub = null;
   const g = () => game.G, L = o => game.L(o), esc = s => game.esc(s), fmt = n => Math.round(n).toLocaleString();
@@ -158,6 +160,7 @@
           { stats: [[W('Стосунки з державою', 'Отношения с государством', 'State relations'), `${Math.round(G.gov)}/100`, G.gov < 40]] },
           { act: { id: 'askAD', ico: '🛡', t: W('Просити більше ППО для Києва', 'Просить больше ПВО для Киева', 'Ask for more air defence'), h: W('ППО краще, стосунки −3', 'ПВО лучше, отношения −3', 'better AD, relations −3'), cd: 60, off: G.gov < 30 } }]]
       } },
+      ...(window.kyivDistricts ? window.kyivDistricts.pages() : {}),
       ...(window.kyivPeople ? window.kyivPeople.pages() : {}),
       build: { ico: '🏗', t: W('Будівництво', 'Строительство', 'Construction'), s: () => Object.values(G.build || {}).filter(b => b.stage !== 'done').length, subs: { go: [W('Проєкти', 'Проекты', 'Projects'), [{ note: W('Проєкти міста проходять етапи: ТЕО, проєкт, тендер, будівництво, введення.', 'Проекты города проходят этапы: ТЭО, проект, тендер, стройка, ввод.', 'City projects go through feasibility, design, tender, construction and commissioning.') }, bld]] } }
     };

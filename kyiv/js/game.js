@@ -2,7 +2,7 @@
 // Нужны: window.i18n (js/i18n.js), data/*.json, sim/power.js. Атаки рисует js/attack.js, панель управления — js/govpanel.js.
 (function () {
   'use strict';
-  const VERSION = '0.4.0';
+  const VERSION = '0.5.0';
   const START = '2022-10-01';
   const TEST = new URLSearchParams(location.search).has('test'); // ?test — отдельные ячейки, игра игрока не трогается
   const KEY = s => `kyiv.${TEST ? 'test.' : ''}save.${s}`;
@@ -79,6 +79,7 @@
     splitDonor: ['Розподіліть допомогу донорів', 'Распределите помощь доноров', 'Allocate donor aid'],
     splitBudget: ['Розподіліть кошти бюджету', 'Распределите средства бюджета', 'Allocate budget funds'],
     clicks: ['Звуки інтерфейсу', 'Звуки интерфейса', 'Interface sounds'],
+    ambient: ['Звуки міста', 'Звуки города', 'City sounds'], night: ['Ніч на мапі', 'Ночь на карте', 'Night on the map'], auto: ['Авто', 'Авто', 'Auto'], tutorial: ['Показати навчання', 'Показать обучение', 'Show the tutorial'],
     playSub: ['Продовжити з автозбереження', 'Продолжить с автосохранения', 'Continue from your autosave'],
     playNew: ['Почати з 1 жовтня 2022 року', 'Начать с 1 октября 2022 года', 'Start on 1 October 2022'],
     savesSub: ['Завантажити або видалити', 'Загрузить или удалить', 'Load or delete'],
@@ -111,10 +112,56 @@
     law: ['Закон', 'Закон', 'Law'], petition: ['Петиція', 'Петиция', 'Petition'], weather: ['Погода', 'Погода', 'Weather'], officials: ['Кадри', 'Кадры', 'Personnel'], court: ['Суд', 'Суд', 'Court'], oligarch: ['Олігархи', 'Олигархи', 'Oligarchs']
   };
   const ALERT_KINDS = new Set(['strike', 'energy', 'heat', 'bridge']);
+  const DNAMES = { holosiivskyi: ['Голосіївському', 'Голосеевском', 'Holosiivskyi'], darnytskyi: ['Дарницькому', 'Дарницком', 'Darnytskyi'], desnianskyi: ['Деснянському', 'Деснянском', 'Desnianskyi'], dniprovskyi: ['Дніпровському', 'Днепровском', 'Dniprovskyi'], obolonskyi: ['Оболонському', 'Оболонском', 'Obolonskyi'], pecherskyi: ['Печерському', 'Печерском', 'Pecherskyi'], podilskyi: ['Подільському', 'Подольском', 'Podilskyi'], sviatoshynskyi: ['Святошинському', 'Святошинском', 'Sviatoshynskyi'], solomianskyi: ['Солом’янському', 'Соломенском', 'Solomianskyi'], shevchenkivskyi: ['Шевченківському', 'Шевченковском', 'Shevchenkivskyi'] };
+  // у каждого реального события — свои варианты: по типу, району и силе удара
+  function kindOptions(e, stats) {
+    const d = DNAMES[e.district], inD = d ? [` у ${d[0]} районі`, ` в ${d[1]} районе`, ` in ${d[2]} district`] : ['', '', ''];
+    const sev = Math.max(1, Math.min(4, Math.round(((stats && stats.hits) || 0) / 6) + (e.effects && e.effects.power < -30 ? 2 : 0) + 1));
+    const boost = v => () => { if (e.district && window.kyivDistricts) window.kyivDistricts.boost(e.district, v); };
+    const O = (label, effects, fn) => ({ label: [0, 1, 2].map(i => label[i] + (label.district ? inD[i] : '')), effects, onPick: fn });
+    const D = (arr) => Object.assign(arr, { district: true });
+    switch (e.kind) {
+      case 'strike': case 'bridge': return [
+        O(D([`Усі сили на ліквідацію наслідків (−${60 * sev} млн)`, `Все силы на ликвидацию последствий (−${60 * sev} млн)`, `All hands on the aftermath (−${60 * sev}m)`]), { budget: -60 * sev, trust: 1 + sev, transit: 3 * sev }, boost(4)),
+        O(D(['Розгорнути пункти допомоги й тимчасове житло', 'Развернуть пункты помощи и временное жильё', 'Set up aid points and temporary housing']), { budget: -25 * sev, trust: 2 }, boost(3)),
+        O(['Штатна робота служб', 'Штатная работа служб', 'Services work as usual'], { trust: -1 }, boost(-2))];
+      case 'energy': case 'heat': return [
+        O(['Найняти підрядників для цілодобового ремонту', 'Нанять подрядчиков для круглосуточного ремонта', 'Hire contractors for 24/7 repairs'], { budget: -80 * sev, heat: 5 * sev, trust: 1 }, () => { for (const id in G.damage) G.damage[id] = Math.max(0, G.damage[id] - 0.08 * sev); }),
+        O(['Пункти незламності на повну потужність', 'Пункты несокрушимости на полную мощность', 'Invincibility points at full capacity'], { budget: -30 * sev, trust: 2 }),
+        O(['Звернутися до держави за допомогою', 'Обратиться к государству за помощью', 'Ask the state for help'], { gov: -2 }, () => { G.national = Math.min(1, G.national + 0.1); })];
+      case 'metro': case 'water': return [
+        O(['Залучити підрядників (швидко, дорого)', 'Привлечь подрядчиков (быстро, дорого)', 'Bring in contractors (fast, costly)'], { budget: -120, transit: e.kind === 'metro' ? 8 : 0, water: e.kind === 'water' ? 10 : 0, trust: 1 }),
+        O(['Власними силами (повільніше)', 'Своими силами (медленнее)', 'Own crews (slower)'], { budget: -30, trust: -1 })];
+      case 'corruption': return [
+        O(['Службове розслідування і відсторонення', 'Служебное расследование и отстранение', 'Internal probe and suspension'], { trust: 3, gov: -1 }),
+        O(['Співпрацювати зі слідством публічно', 'Сотрудничать со следствием публично', 'Cooperate publicly with investigators'], { trust: 2 }),
+        O(['Чекати рішення суду', 'Ждать решения суда', 'Wait for the court'], { trust: -3 })];
+      case 'security': return [
+        O(D(['Посилити патрулі', 'Усилить патрули', 'Step up patrols']), { budget: -20, trust: 1 }, () => { G.patrolUntil = addDay(addDay(G.date)); }),
+        O(['Брифінг для киян', 'Брифинг для киевлян', 'Brief the public'], { trust: 1 }), O(['Без коментарів', 'Без комментариев', 'No comment'], { trust: -1 })];
+      case 'protest': return [
+        O(['Вийти до людей і вислухати', 'Выйти к людям и выслушать', 'Go out and listen'], { trust: 3, gov: -1 }),
+        O(['Запросити ініціативну групу на зустріч', 'Пригласить инициативную группу на встречу', 'Invite organisers to a meeting'], { trust: 2 }),
+        O(['Ігнорувати', 'Игнорировать', 'Ignore'], { trust: -3 })];
+      case 'culture': return [
+        O(['Профінансувати реставрацію (−80 млн)', 'Профинансировать реставрацию (−80 млн)', 'Fund restoration (−80m)'], { budget: -80, trust: 3 }),
+        O(['Зібрати кошти з меценатами', 'Собрать средства с меценатами', 'Raise funds with patrons'], { trust: 1 }),
+        O(['Відкласти до кінця війни', 'Отложить до конца войны', 'Postpone until after the war'], { trust: -1 })];
+      case 'truce': return [
+        O(['Максимум бригад на ремонт мереж (−50 млн)', 'Максимум бригад на ремонт сетей (−50 млн)', 'All crews on network repairs (−50m)'], { budget: -50 }, () => { for (const id in G.damage) G.damage[id] = Math.max(0, G.damage[id] - 0.2); }),
+        O(['Звичайний режим', 'Обычный режим', 'Business as usual'], {})];
+      case 'civil': return [
+        O(['Перевірити всі укриття негайно (−100 млн)', 'Проверить все укрытия немедленно (−100 млн)', 'Inspect all shelters now (−100m)'], { budget: -100, trust: 3 }, () => { G.shelters = Math.min(100, G.shelters + 20); }),
+        O(['Перевірити лише цей район', 'Проверить только этот район', 'Inspect this district only'], { budget: -20, trust: 1 }, boost(2))];
+      case 'aid': case 'politics': return [
+        O(['Подякувати й звітувати публічно', 'Поблагодарить и отчитаться публично', 'Thank them and report publicly'], { trust: 1, gov: 1 }), O(['Зрозуміло', 'Понятно', 'Noted'], {})];
+    }
+    return null;
+  }
 
   // ---------- настройки ----------
   const SET_KEY = 'kyiv.settings';
-  const DEF = { quality: 'medium', volume: 80, siren: 70, sfx: 60, cinematic: true, sway: true, speed0: 1, ui: 100, motion: false };
+  const DEF = { quality: 'medium', volume: 80, siren: 70, sfx: 60, ambient: 60, night: 'auto', cinematic: true, sway: true, speed0: 1, ui: 100, motion: false };
   let SET = Object.assign({}, DEF, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })());
   function applySettings() {
     localStorage.setItem(SET_KEY, JSON.stringify(SET));
@@ -207,7 +254,12 @@
         attack: { drones: 40 + Math.round(Math.random() * 300), cruise: Math.round(Math.random() * 20), ballistic: Math.round(Math.random() * 12) },
         effects: { power: -10 - Math.round(Math.random() * 20), trust: -1 } } });
     }
-    if (G.trust <= 0 && !G.over) { G.over = true; queue.push({ info: t('over'), end: true }); }
+    if (G.trust < 8 && !(G.crisisUntil > G.date)) { // конца игры нет: вотум недоверия в Киевраде
+      G.crisisUntil = addDay(addDay(addDay(addDay(addDay(addDay(addDay(G.date)))))));
+      queue.push({ ev: { kind: 'politics', date: G.date, title: ['Київрада голосує за недовіру', 'Киевсовет голосует за недоверие', 'Council votes no confidence'], text: ['Довіра до міської влади впала до мінімуму. Депутати вимагають змін у команді.', 'Доверие к городской власти упало до минимума. Депутаты требуют перемен в команде.', 'Trust in city hall has collapsed. Councillors demand changes in the team.'],
+        options: [{ label: ['Звільнити першого заступника й перезапустити команду', 'Уволить первого заместителя и перезапустить команду', 'Fire the first deputy and reboot the team'], effects: { trust: 12 }, onPick: () => { if (G.staff) G.staff.first = null; } },
+          { label: ['Програма «100 днів»: гроші в райони (−500 млн)', 'Программа «100 дней»: деньги в районы (−500 млн)', '“100 days” plan: money to districts (−500m)'], effects: { trust: 15, budget: -500 } }] } });
+    }
     save('auto'); hud(); pump();
   }
 
@@ -312,6 +364,9 @@
         if (metric && metric !== 'trust') fx[metric] = Math.round(amount / 40);
         done(fx);
       }));
+    } else if (ev && !item.info && kindOptions(ev, item.stats)) {
+      for (const o of kindOptions(ev, item.stats)) { const b = el('button', 'kg-btn kg-btn2 kg-btn-wide', esc(L(o.label))); b.onclick = () => { if (o.effects.budget && -o.effects.budget > G.budget) return toast(t('noMoney')); if (o.onPick) o.onPick(); done(o.effects); }; btns.append(b); }
+      btns.firstChild.classList.remove('kg-btn2');
     } else { const ok = el('button', 'kg-btn kg-btn-wide', esc(t('ok'))); ok.onclick = () => done(); btns.append(ok); }
     c.append(btns); box.append(c); document.body.append(box);
     hud();
@@ -461,6 +516,7 @@
       col.append(btn(t('resume'), () => { closeScreens(); paused = false; hud(); }));
       col.append(btn(t('saves'), () => savesScreen(pauseMenu), 'kg-btn kg-btn2'));
       col.append(btn(t('settings'), () => settingsScreen(pauseMenu), 'kg-btn kg-btn2'));
+      if (window.kyivExtras) for (const [label, fn] of window.kyivExtras.menu()) col.append(btn(label, () => { closeScreens(); fn(); }, 'kg-btn kg-btn2'));
       col.append(btn(t('tomenu'), () => { save('auto'); mainMenu(); }, 'kg-btn kg-btn2'));
       box.append(col);
     });
@@ -518,6 +574,9 @@
       row(t('cine'), tog('cinematic')); row(t('sway'), tog('sway')); row(t('motion'), tog('motion'));
       row(t('speed0'), seg('speed0', [[1, '▶'], [3, '▶▶'], [8, '▶▶▶']]));
       row(t('uiscale'), seg('ui', [[90, '90%'], [100, '100%'], [115, '115%'], [130, '130%']]));
+      row(t('ambient'), range('ambient', 0, 100));
+      row(t('night'), seg('night', [['auto', t('auto')], ['always', t('on')], ['never', t('off')]]));
+      if (window.kyivExtras && inGame) { const b = el('button', 'kg-btn kg-btn2 kb-small', esc(t('tutorial'))); b.onclick = e => { e.preventDefault(); closeScreens(); window.kyivExtras.tutorial(); }; row(t('tutorial'), b); }
       box.append(form, btn(t('back'), backTo, 'kg-btn kg-btn2'));
     });
     settingsScreen.back = backTo;
@@ -542,7 +601,7 @@
   // ---------- цикл ----------
   function loop(ts) {
     const dt = last ? ts - last : 0; last = ts;
-    if (G && inGame && !paused && !modalOpen && !G.over) { acc += dt * G.speed; if (acc >= DAY_MS) { acc = 0; newDay(); } }
+    if (G && inGame && !paused && !modalOpen) { acc += dt * G.speed; if (acc >= DAY_MS) { acc = 0; newDay(); } }
     requestAnimationFrame(loop);
   }
   window.addEventListener('keydown', e => {
@@ -559,7 +618,8 @@
   const api = {
     get G() { return G; }, get H() { return H; }, get IMG() { return IMG; }, get GRID() { return GRID; }, get settings() { return SET; },
     L, t, lang, esc, el, fmtDate, power, applyEffects, hud, toast, boom, queue: item => { queue.push(item); pump(); },
-    get inGame() { return inGame; }
+    get inGame() { return inGame; },
+    pause(v) { paused = v; hud(); }
   };
   window.kyivGame = api;
 

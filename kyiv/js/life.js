@@ -47,7 +47,7 @@
     const [title, cost, fx] = pick(PETITIONS), signed = Math.round(rnd(10, 32)) * 1000;
     return { kind: 'petition', date: G.date, title: W(`Петиція: ${title.uk}`, `Петиция: ${title.ru}`, `Petition: ${title.en}`),
       text: W(`Електронна петиція набрала ${signed.toLocaleString()} підписів — більше потрібних 10 000. Місто має відповісти.`, `Электронная петиция набрала ${signed.toLocaleString()} подписей — больше нужных 10 000. Город должен ответить.`, `The e-petition reached ${signed.toLocaleString()} signatures, past the 10,000 threshold. The city must respond.`),
-      options: [{ label: W(`Підтримати${cost ? ` (−${cost} млн)` : ''}`, `Поддержать${cost ? ` (−${cost} млн)` : ''}`, `Support${cost ? ` (−${cost}m)` : ''}`), onPick: () => { G.budget -= cost; game.applyEffects(apply(G, fx)); } },
+      options: [{ label: W(`Підтримати${cost ? ` (−${cost} млн)` : ''}`, `Поддержать${cost ? ` (−${cost} млн)` : ''}`, `Support${cost ? ` (−${cost}m)` : ''}`), onPick: () => { G.budget -= cost; G.petitionsYes = (G.petitionsYes || 0) + 1; game.applyEffects(apply(G, fx)); } },
         { label: W('Відповісти, що зараз не на часі', 'Ответить, что сейчас не время', 'Reply that now is not the time'), effects: { trust: -2 } }] };
   }
 
@@ -105,13 +105,13 @@
     for (const law of LAWS.laws) if (G.date >= law.date && !G.lawsDone.includes(law.id)) { G.lawsDone.push(law.id); gm.queue({ ev: lawEvent(G, law) }); }
     // после реальной хроники Рада продолжает ухвалювати рішення
     if (G.date > '2026-12-01' && Math.random() < 1 / 45) gm.queue({ ev: lawEvent(G, pick(LAWS.generated)) });
-    if (Math.random() < 1 / 12) gm.queue({ ev: petition(G) });
+    if (G.date > '2022-10-10' && Math.random() < 1 / 12) gm.queue({ ev: petition(G) });
     for (const ev of seasonal(G)) gm.queue({ ev });
     showTicker(G);
   });
 
   window.addEventListener('kyiv:start', () => { game = window.kyivGame; game.G && showTicker(game.G); });
   window.addEventListener('kyiv:menu', () => { ticker?.remove(); ticker = null; });
-  fetch('data/laws.json?v=0.4.0').then(r => r.json()).then(d => { LAWS = d; });
+  fetch('data/laws.json?v=0.5.0').then(r => r.json()).then(d => { LAWS = d; });
   window.kyivLife = { RADA };
 })();

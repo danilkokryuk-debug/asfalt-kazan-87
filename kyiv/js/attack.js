@@ -51,8 +51,8 @@
 
   // какие модели реально есть (новые из Blender могут ещё не появиться — тогда запасная)
   const have = {};
-  for (const t of Object.values(TYPES)) if (!(t.model in have)) { have[t.model] = false; fetch(`models/${t.model}.glb?v=0.4.1`, { method: 'HEAD' }).then(r => { have[t.model] = r.ok; }).catch(() => {}); }
-  const modelUri = t => `models/${have[t.model] ? t.model : t.fb}.glb?v=0.4.1`;
+  for (const t of Object.values(TYPES)) if (!(t.model in have)) { have[t.model] = false; fetch(`models/${t.model}.glb?v=0.5.0`, { method: 'HEAD' }).then(r => { have[t.model] = r.ok; }).catch(() => {}); }
+  const modelUri = t => `models/${have[t.model] ? t.model : t.fb}.glb?v=0.5.0`;
 
   // ---------- состав атаки по дате и событию ----------
   function counts(ev) { const a = ev.attack || DEFAULT[ev.kind] || DEFAULT.strike; return { drones: a.drones || 0, cruise: a.cruise || 0, ballistic: a.ballistic || 0 }; }
@@ -277,7 +277,7 @@
           up.addSample(at(tEnd - fly), pos(shooter.at[0], shooter.at[1], 20)); up.addSample(at(tEnd - fly / 2), pos(...mid)); up.addSample(at(tEnd), pI);
           up.setInterpolationOptions({ interpolationDegree: 2, interpolationAlgorithm: Cs.LagrangePolynomialApproximation });
           add({ position: up, orientation: new Cs.VelocityOrientationProperty(up), availability: iv(tEnd - fly, tEnd),
-            model: { uri: 'models/interceptor.glb?v=0.4.1', minimumPixelSize: 26, maximumScale: 4000 },
+            model: { uri: 'models/interceptor.glb?v=0.5.0', minimumPixelSize: 26, maximumScale: 4000 },
             path: { resolution: 0.25, leadTime: 0, trailTime: 2, width: 3, material: new Cs.PolylineGlowMaterialProperty({ glowPower: 0.3, color: Cs.Color.YELLOW }) } });
           at$(tEnd - fly, launchSnd);
         }
@@ -373,7 +373,10 @@
     // пробки и разбор завалов в пострадавших районах
     game.applyEffects({ transit: -Math.min(15, jams.length * 2), trust: -Math.min(4, houses / 15) });
     for (const [lon, lat] of pts) window.kyivBuild && window.kyivBuild.hitNear(lon, lat);
+    for (const [d, n] of Object.entries(byD)) window.kyivDistricts && window.kyivDistricts.hit(d, n); // удар бьёт по доверию конкретного района
     st.after = { fires: fires.length, houses, jams: jams.map(d => L(DNAME[d])), districts: jams.length };
+    window.kyivExtras && window.kyivExtras.attack(st);
+    window.dispatchEvent(new CustomEvent('kyiv:aftermath', { detail: st }));
     drawFires();
     return st;
   }

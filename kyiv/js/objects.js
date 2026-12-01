@@ -133,6 +133,7 @@
       'landmark:protect': () => { f.prot = 1; G.culture = (G.culture || 0) + 1; },
     };
     const key = group(p) + ':' + k;
+    if (p.id.startsWith('rda-') && window.kyivDistricts) window.kyivDistricts.boost(p.id.slice(4), 1.5); // поручение районной администрации поднимает доверие района
     if (now[key]) now[key]();
     if (later[key]) {
       if (a[5]) { G.orders.push({ place: p.id, name: p.name, key, label: a[2], done: addDays(G.date, a[5]) }); game.toast(`${tt('started')}: ${L(a[2])}`); }

@@ -128,7 +128,8 @@
     for (const [id, p] of Object.entries(G.staff)) if (p && p.hon <= 4 && Math.random() < (5 - p.hon) * 0.0012 * (G.antiCorr ? 1.6 : 1)) openCase(G, id, pick(['НАБУ', 'СБУ', 'ДБР', 'Нацполіція']));
     advanceCases(G);
     // олигархи раз в ~3 недели приходят с предложением
-    if (Math.random() < 1 / 22) {
+    const settled = G.date > '2022-10-10'; // первые дни — без случайных визитёров
+    if (settled && Math.random() < 1 / 22) {
       const o = pick(OLIG);
       gm.queue({ ev: { kind: 'oligarch', date: G.date, title: W(`${o.name.uk} пропонує «співпрацю»`, `${o.name.ru} предлагает «сотрудничество»`, `${o.name.en} offers “cooperation”`),
         text: W(`Власник: ${o.biz.uk}. Пропонує допомогу місту, а натомість хоче: ${o.wants.uk}.`, `Владелец: ${o.biz.ru}. Предлагает помощь городу, а взамен хочет: ${o.wants.ru}.`, `Owner of ${o.biz.en}. Offers help, and in return wants ${o.wants.en}.`),
@@ -136,7 +137,7 @@
           { label: T.refuse, onPick: () => { G.olig[o.id] = Math.max(0, G.olig[o.id] - 25); gm.applyEffects({ trust: 2 }); } }] } });
     }
     // мажоры: скандалы с детьми чиновников и бизнеса
-    if (Math.random() < 1 / 40) {
+    if (settled && Math.random() < 1 / 40) {
       const p = pick(Object.values(G.staff).filter(Boolean));
       gm.queue({ ev: { kind: 'corruption', date: G.date, title: W('Скандал з «мажором»', 'Скандал с «мажором»', 'A “golden youth” scandal'),
         text: W(`Син чиновника (${p.name}) на дорогому позашляховику влетів у зупинку під час комендантської години. Відео в мережі.`, `Сын чиновника (${p.name}) на дорогом внедорожнике влетел в остановку во время комендантского часа. Видео в сети.`, `The son of an official (${p.name}) crashed an expensive SUV into a bus stop during curfew. The video is online.`),
