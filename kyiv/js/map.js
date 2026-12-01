@@ -143,7 +143,7 @@
   }
 
   // --- объекты ---
-  const placesUrl = new URLSearchParams(location.search).get('places') || 'data/places.json?v=0.5.0';
+  const placesUrl = new URLSearchParams(location.search).get('places') || 'data/places.json?v=0.6.0';
   let places = [];
   try { const r = await fetch(placesUrl); if (r.ok) places = await r.json(); } catch (_) { /* нет файла — пустой список */ }
 
@@ -188,7 +188,7 @@
   const metro = new Cesium.CustomDataSource('metro');
   await viewer.dataSources.add(metro);
   try {
-    const gj = await (await fetch('data/metro.geojson?v=0.5.0')).json();
+    const gj = await (await fetch('data/metro.geojson?v=0.6.0')).json();
     const stationPlace = {};
     for (const p of places) if (p.kind === 'metro_station') stationPlace[p.id] = p;
     for (const f of gj.features) {

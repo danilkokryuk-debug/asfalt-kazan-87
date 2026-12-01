@@ -252,7 +252,7 @@
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && screenEl) { e.stopPropagation(); closeScreen(); } }, true);
 
   (window.kyivDaily ||= []).push(daily);
-  fetch('data/projects.json?v=0.5.0').then(r => r.json()).then(d => { D = d; });
+  fetch('data/projects.json?v=0.6.0').then(r => r.json()).then(d => { D = d; });
   window.addEventListener('kyiv:start', () => { game = window.kyivGame; setTimeout(drawSites, 500); });
   window.addEventListener('kyiv:menu', () => { closeScreen(); ds && ds.entities.removeAll(); });
   window.addEventListener('kyiv:lang', () => { if (screenEl) render(); });

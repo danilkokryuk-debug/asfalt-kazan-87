@@ -1,7 +1,7 @@
 # Низкополигональные модели воздушных угроз и ракет ПВО для карты.
 # Нос смотрит по +X (Cesium поворачивает +X по скорости), размеры в метрах, Z вверх (экспорт в Y-up).
 # Запуск: blender -b --factory-startup -P kyiv/tools/models.py
-#   → kyiv/models/*.glb (12 файлов) и kyiv/models/preview.png (превью-лист)
+#   → kyiv/models/*.glb (24 файла), превью-листы kyiv/models/preview.png и preview_ground.png
 import bpy, os, math
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'models')
@@ -274,29 +274,256 @@ def interceptor():
     lathe([(-2.6, 0.13), (-2.65, 0.0)], dark, n=10)
 
 
+# ---------- наземная техника (низ колёс на z=0, перед по +X) ----------
+
+def block(m, x0, x1, w, z0, z1, y=0.0, top=None):
+    """Брусок от x0 до x1 шириной w; top=(tx0, tx1, tw) — сужение верхней грани (скосы, кабины)."""
+    tx0, tx1, tw = top or (x0, x1, w)
+    verts = [(x0, y - w / 2, z0), (x1, y - w / 2, z0), (x1, y + w / 2, z0), (x0, y + w / 2, z0),
+             (tx0, y - tw / 2, z1), (tx1, y - tw / 2, z1), (tx1, y + tw / 2, z1), (tx0, y + tw / 2, z1)]
+    faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+    return mesh(verts, faces, m)
+
+
+def wheel(m, x, y, r, w, n=10, z=None):
+    """Колесо — цилиндр вдоль Y, по умолчанию касается земли."""
+    z = r if z is None else z
+    verts = [(x + r * math.cos(2 * PI * i / n), y + h, z + r * math.sin(2 * PI * i / n))
+             for h in (-w / 2, w / 2) for i in range(n)]
+    faces = [list(range(n)), list(range(2 * n - 1, n - 1, -1))] + \
+            [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
+    return mesh(verts, faces, m)
+
+
+def tilt(ob, ang, px, pz):
+    """Поворот детали вокруг оси Y через точку (px, pz): ang>0 — передний конец вверх."""
+    from mathutils import Matrix
+    T = Matrix.Translation((px, 0, pz))
+    ob.data.transform(T @ Matrix.Rotation(-ang, 4, 'Y') @ T.inverted())
+    return ob
+
+
+def axles(m, xs, track, r, w=0.3):
+    for x in xs:
+        for s in (1, -1):
+            wheel(m, x, s * track / 2, r, w)
+
+
+def truck(body, glass, tyre, length=8.0, w=2.5, xs=(2.6, -1.2, -2.6)):
+    """Армейский трёхосный грузовик: кабина спереди, рама сзади. Возвращает высоту рамы."""
+    axles(tyre, xs, w - 0.3, 0.55, 0.4)
+    block(body, -length / 2, length / 2 - 0.3, w * 0.8, 0.75, 1.15)  # рама
+    cx = length / 2
+    block(body, cx - 2.2, cx, w, 0.9, 2.0, top=(cx - 2.2, cx - 0.4, w))  # капот-кабина
+    block(glass, cx - 2.1, cx - 0.3, w + 0.02, 2.0, 2.5, top=(cx - 2.1, cx - 0.6, w - 0.1))
+    block(body, cx - 2.15, cx - 0.55, w - 0.1, 2.5, 2.9, top=(cx - 2.15, cx - 0.7, w - 0.15))
+    return 1.15
+
+
+def ad_technical():
+    body = mat('body', (0.36, 0.37, 0.27), rough=0.8)
+    glass = mat('glass', (0.1, 0.12, 0.14), metal=0.3, rough=0.2)
+    tyre = mat('tyre', (0.06, 0.06, 0.06), rough=0.9)
+    gun = mat('gun', (0.08, 0.08, 0.08), metal=0.6, rough=0.4)
+    axles(tyre, (1.6, -1.5), 1.6, 0.38, 0.28)
+    block(body, -2.65, 2.65, 1.85, 0.4, 1.0)  # шасси
+    block(body, 1.1, 2.65, 1.85, 1.0, 1.15, top=(1.1, 2.55, 1.8))  # капот
+    block(glass, -0.6, 1.1, 1.75, 1.0, 1.85, top=(-0.5, 0.6, 1.6))  # кабина
+    block(body, -0.55, 0.65, 1.62, 1.85, 1.92)  # крыша
+    for s in (1, -1):  # борта кузова
+        block(body, -2.65, -0.65, 0.06, 1.0, 1.45, y=s * 0.9)
+    block(body, -2.68, -2.62, 1.85, 1.0, 1.45)
+    # крупнокалиберный пулемёт на тумбе в кузове
+    block(gun, -1.75, -1.55, 0.2, 1.0, 2.0)
+    block(gun, -1.95, -1.2, 0.25, 2.0, 2.25)  # ствольная коробка
+    tilt(lathe([(-1.2, 0.05), (0.4, 0.04), (0.45, 0.06), (0.5, 0.0)], gun, n=6, z=2.12), 0.12, -1.2, 2.12)
+    block(gun, -1.35, -1.3, 0.7, 2.0, 2.55)  # щиток
+
+
+def ad_spaag():
+    body = mat('body', (0.3, 0.34, 0.22), rough=0.8)
+    track = mat('track', (0.08, 0.08, 0.07), rough=0.9)
+    gun = mat('gun', (0.1, 0.1, 0.1), metal=0.6, rough=0.4)
+    for s in (1, -1):  # гусеницы с катками
+        block(track, -3.4, 3.4, 0.55, 0.05, 0.95, y=s * 1.45, top=(-3.6, 3.6, 0.55))
+        for x in (-2.6, -1.3, 0.0, 1.3, 2.6):
+            wheel(track, x, s * 1.75, 0.35, 0.08, n=8, z=0.4)
+    block(body, -3.5, 3.3, 3.0, 0.55, 1.6, top=(-3.4, 2.4, 3.0))  # корпус со скошенным лбом
+    block(body, -1.6, 1.2, 2.2, 1.6, 2.55, top=(-1.4, 0.9, 2.0))  # башня
+    for s in (1, -1):  # две пушки по бокам башни
+        block(body, -0.9, 0.8, 0.4, 1.75, 2.45, y=s * 1.25)
+        lathe([(0.8, 0.09), (3.7, 0.06), (3.9, 0.08)], gun, n=6, y=s * 1.25, z=2.1)
+    lathe([(1.3, 0.28), (0.9, 0.28)], gun, n=10, z=2.2)  # радар сопровождения спереди
+    block(gun, -1.4, -1.25, 0.12, 2.55, 3.1)  # мачта обзорного радара
+    tilt(block(body, -1.4, -1.32, 1.6, 2.95, 3.45), -0.25, -1.36, 3.2)
+
+
+def ad_launcher():
+    body = mat('body', (0.33, 0.36, 0.25), rough=0.8)
+    glass = mat('glass', (0.1, 0.12, 0.14), metal=0.3, rough=0.2)
+    tyre = mat('tyre', (0.06, 0.06, 0.06), rough=0.9)
+    tube = mat('tube', (0.4, 0.42, 0.32), rough=0.75)
+    dark = mat('dark', (0.12, 0.12, 0.12))
+    h = truck(body, glass, tyre, length=9.0)
+    block(body, -3.8, -3.2, 0.5, h, h + 0.9)  # опора пакета
+    for row in range(2):  # 4 транспортно-пусковых контейнера, подняты на ~40°
+        for s in (1, -1):
+            z0 = h + 0.75 + row * 0.62
+            tilt(block(tube, -4.3, 1.4, 0.58, z0, z0 + 0.58, y=s * 0.31), math.radians(40), -3.6, h + 0.9)
+            tilt(block(dark, 1.4, 1.43, 0.5, z0 + 0.04, z0 + 0.54, y=s * 0.31), math.radians(40), -3.6, h + 0.9)
+
+
+def ad_radar():
+    body = mat('body', (0.33, 0.36, 0.25), rough=0.8)
+    glass = mat('glass', (0.1, 0.12, 0.14), metal=0.3, rough=0.2)
+    tyre = mat('tyre', (0.06, 0.06, 0.06), rough=0.9)
+    face = mat('face', (0.62, 0.64, 0.58), rough=0.6)
+    h = truck(body, glass, tyre, length=8.5)
+    block(body, -4.0, 1.6, 2.3, h, h + 1.3)  # аппаратный кузов
+    block(body, -1.3, -0.9, 0.4, h + 1.3, h + 1.9)  # поворотное основание
+    tilt(block(face, -1.25, -0.95, 3.6, h + 1.8, h + 4.0), -0.35, -1.1, h + 1.9)  # плоская антенна
+
+
+def ad_searchlight():
+    body = mat('body', (0.33, 0.36, 0.25), rough=0.8)
+    tyre = mat('tyre', (0.06, 0.06, 0.06), rough=0.9)
+    lamp = mat('lamp', (0.2, 0.21, 0.2), metal=0.5, rough=0.4)
+    lens = mat('lens', (1.0, 0.95, 0.7), rough=0.1)
+    axles(tyre, (0.0,), 1.55, 0.35, 0.22)
+    block(body, -1.4, 1.2, 1.4, 0.4, 0.55)  # платформа прицепа
+    block(body, 1.2, 2.3, 0.1, 0.4, 0.5)  # дышло
+    block(body, -1.35, -0.1, 1.2, 0.55, 1.4)  # генератор
+    block(lamp, 0.35, 0.55, 0.15, 0.55, 1.5)  # стойка
+    lathe([(0.0, 0.42), (0.9, 0.45), (0.95, 0.38)], lamp, n=12, z=1.9)  # барабан прожектора
+    lathe([(0.95, 0.38), (0.97, 0.0)], lens, n=12, z=1.9)
+
+
+def soldier(body, helmet, gun, y, kneel=False):
+    hz = -0.45 if kneel else 0.0
+    block(body, -0.12, 0.12, 0.32, 0.0, 0.85 + hz, y=y)  # ноги
+    block(body, -0.14, 0.14, 0.46, 0.85 + hz, 1.45 + hz, y=y, top=(-0.12, 0.12, 0.4))  # торс
+    lathe([(0.12, 0.0), (0.1, 0.09), (-0.1, 0.09), (-0.12, 0.0)], helmet, n=6, y=y, z=1.6 + hz)  # голова в каске
+    tilt(lathe([(-0.9, 0.05), (0.75, 0.05)], gun, n=6, y=y + 0.18, z=1.5 + hz), 0.45, 0.0, 1.5 + hz)  # труба ПЗРК
+
+
+def ad_manpads():
+    body = mat('body', (0.35, 0.37, 0.26), rough=0.9)
+    helmet = mat('helmet', (0.28, 0.3, 0.22), rough=0.8)
+    gun = mat('gun', (0.2, 0.25, 0.18), rough=0.6)
+    soldier(body, helmet, gun, 0.5)
+    soldier(body, helmet, gun, -0.5, kneel=True)
+
+
+def coach(body, glass, stripe, length, w, h, z0=0.35, nose=0.25):
+    """Кузов автобуса/вагона: скошенные торцы, ленточное остекление, полоса."""
+    L = length / 2
+    block(body, -L, L, w, z0, h, top=(-L + nose * 0.4, L - nose, w - 0.1))
+    zg0, zg1 = z0 + (h - z0) * 0.38, z0 + (h - z0) * 0.82
+    block(glass, -L + 0.4, L - 0.05, w + 0.02, zg0, zg1, top=(-L + 0.45, L - nose * 0.95, w - 0.06))
+    block(stripe, -L + 0.02, L - 0.02, w + 0.03, z0 + (h - z0) * 0.25, z0 + (h - z0) * 0.33)
+
+
+def car():
+    body = mat('body', (0.72, 0.73, 0.75), metal=0.5, rough=0.35)
+    glass = mat('glass', (0.08, 0.1, 0.12), metal=0.3, rough=0.15)
+    tyre = mat('tyre', (0.05, 0.05, 0.05), rough=0.9)
+    axles(tyre, (1.35, -1.35), 1.5, 0.32, 0.22)
+    block(body, -2.2, 2.2, 1.78, 0.28, 0.85, top=(-2.15, 2.1, 1.74))
+    block(glass, -1.5, 0.9, 1.7, 0.85, 1.35, top=(-1.2, 0.3, 1.45))
+    block(body, -1.15, 0.25, 1.46, 1.35, 1.42)
+
+
+def bus():
+    body = mat('body', (0.92, 0.72, 0.12), rough=0.5)
+    glass = mat('glass', (0.08, 0.1, 0.12), metal=0.3, rough=0.15)
+    tyre = mat('tyre', (0.05, 0.05, 0.05), rough=0.9)
+    stripe = mat('stripe', (0.15, 0.3, 0.6), rough=0.5)
+    axles(tyre, (3.8, -2.2), 2.1, 0.5, 0.3)
+    coach(body, glass, stripe, 12.0, 2.55, 3.0)
+    block(body, -4.5, -2.5, 1.6, 3.0, 3.3)  # кожух на крыше
+
+
+def trolleybus():
+    body = mat('body', (0.98, 0.78, 0.05), rough=0.45)  # жёлтый, как киевские троллейбусы
+    glass = mat('glass', (0.08, 0.1, 0.12), metal=0.3, rough=0.15)
+    tyre = mat('tyre', (0.05, 0.05, 0.05), rough=0.9)
+    stripe = mat('stripe', (0.2, 0.2, 0.22), rough=0.5)
+    pole = mat('pole', (0.12, 0.12, 0.12), metal=0.5, rough=0.4)
+    axles(tyre, (3.8, -2.2), 2.1, 0.5, 0.3)
+    coach(body, glass, stripe, 12.0, 2.55, 3.1)
+    block(body, 0.0, 3.5, 1.8, 3.1, 3.4)  # кожух электрооборудования
+    for s in (0.3, -0.3):  # две токоприёмные штанги назад-вверх к проводам
+        tilt(block(pole, -6.0, 0.0, 0.06, 3.42, 3.48, y=s), -0.36, 0.0, 3.45)
+
+
+def tram():
+    body = mat('body', (0.78, 0.16, 0.14), rough=0.5)
+    glass = mat('glass', (0.08, 0.1, 0.12), metal=0.3, rough=0.15)
+    stripe = mat('stripe', (0.93, 0.88, 0.75), rough=0.5)
+    dark = mat('dark', (0.1, 0.1, 0.1), metal=0.4, rough=0.6)
+    for x in (4.2, -4.2):  # тележки
+        block(dark, x - 1.1, x + 1.1, 2.2, 0.15, 0.75)
+    coach(body, glass, stripe, 15.0, 2.5, 3.1, z0=0.75, nose=0.9)
+    # ромбовидный пантограф
+    tilt(block(dark, -0.8, 0.4, 0.08, 3.12, 3.18), 0.55, -0.8, 3.15)   # нижнее плечо вперёд-вверх
+    tilt(block(dark, -0.6, 0.22, 0.08, 3.75, 3.81), -0.55, 0.22, 3.78)  # верхнее плечо назад-вверх
+    block(dark, -0.58, -0.38, 1.6, 4.2, 4.26)  # полоз
+
+
+def metro_car():
+    body = mat('body', (0.4, 0.66, 0.88), rough=0.45)  # голубой, как киевские вагоны
+    glass = mat('glass', (0.08, 0.1, 0.12), metal=0.3, rough=0.15)
+    stripe = mat('stripe', (0.98, 0.8, 0.08), rough=0.45)  # жёлтые полосы
+    dark = mat('dark', (0.1, 0.1, 0.1), metal=0.4, rough=0.6)
+    for x in (6.3, -6.3):  # тележки
+        block(dark, x - 1.3, x + 1.3, 2.3, 0.15, 0.9)
+    coach(body, glass, stripe, 19.2, 2.7, 3.65, z0=0.9, nose=0.3)
+    block(stripe, -9.58, 9.58, 2.74, 3.05, 3.15)  # вторая жёлтая полоса над окнами
+    for x in (-6.0, -2.0, 2.0, 6.0):  # двери
+        block(dark, x - 0.6, x + 0.6, 2.76, 1.05, 2.95)
+
+
+def marshrutka():
+    body = mat('body', (0.98, 0.78, 0.05), rough=0.45)  # жёлтая маршрутка
+    glass = mat('glass', (0.08, 0.1, 0.12), metal=0.3, rough=0.15)
+    tyre = mat('tyre', (0.05, 0.05, 0.05), rough=0.9)
+    stripe = mat('stripe', (0.2, 0.2, 0.22), rough=0.5)
+    axles(tyre, (2.4, -2.0), 1.95, 0.42, 0.26)
+    coach(body, glass, stripe, 6.6, 2.3, 2.8, z0=0.3, nose=0.5)
+    block(body, 3.3, 3.85, 2.1, 0.3, 1.15, top=(3.3, 3.75, 2.0))  # короткий капот
+
+
 MODELS = [  # имя файла, построитель, подпись в превью
     ('shahed', shahed, 'Shahed-136'), ('geran3', geran3, 'Geran-3'), ('gerbera', gerbera, 'Gerbera'),
     ('kh101', kh101, 'Kh-101'), ('kalibr', kalibr, 'Kalibr'), ('s300', s300, 'S-300'),
     ('iskander', iskander, 'Iskander-M'), ('kinzhal', kinzhal, 'Kinzhal'), ('kn23', kn23, 'KN-23'),
     ('interceptor', interceptor, 'Interceptor'),
 ]
+GROUND = [
+    ('ad_technical', ad_technical, 'AD technical'), ('ad_spaag', ad_spaag, 'SPAAG'),
+    ('ad_launcher', ad_launcher, 'SAM launcher'), ('ad_radar', ad_radar, 'Radar'),
+    ('ad_searchlight', ad_searchlight, 'Searchlight'), ('ad_manpads', ad_manpads, 'MANPADS'),
+    ('car', car, 'Car'), ('bus', bus, 'Bus'), ('trolleybus', trolleybus, 'Trolleybus'),
+    ('tram', tram, 'Tram'), ('metro_car', metro_car, 'Metro car'), ('marshrutka', marshrutka, 'Marshrutka'),
+]
 ALIASES = [('cruise', kalibr), ('ballistic', iskander)]  # старые имена файлов
 
 
-def preview():
+def preview(models, fname, dx, dy):
     reset()
     sc = bpy.context.scene
     ink = mat('ink', (0.05, 0.05, 0.06))
-    for i, (name, build, label) in enumerate(MODELS):
+    for i, (name, build, label) in enumerate(models):
         before = set(sc.objects)
         build()
         ob = join_all(skip=before)
         col, row = i % 3, i // 3
-        ob.location = (col * 9.5, -row * 6.0, 0)
-        bpy.ops.object.text_add(location=(col * 9.5 - 3.5, -row * 6.0 - 1.8, -1.2), rotation=(math.radians(62), 0, 0))
+        ob.location = (col * dx, -row * dy, 0)
+        bpy.ops.object.text_add(location=(col * dx - 0.37 * dx, -row * dy - 0.3 * dy, -1.2),
+                                rotation=(math.radians(62), 0, 0))
         txt = bpy.context.object
         txt.data.body = label
-        txt.data.size = 0.7
+        txt.data.size = 0.074 * dx
         txt.data.materials.append(ink)
     sc.render.engine = 'BLENDER_WORKBENCH'
     sc.display.shading.light = 'STUDIO'
@@ -307,19 +534,20 @@ def preview():
     sc.world.color = (0.62, 0.68, 0.74)
     cam = bpy.data.cameras.new('cam')
     cam.type = 'ORTHO'
-    cam.ortho_scale = 31
+    cam.ortho_scale = 3.26 * dx
     co = bpy.data.objects.new('cam', cam)
     sc.collection.objects.link(co)
-    co.location = (9.5, -9.0 - 40, 21)
+    rows, D, a = (len(models) + 2) // 3, 60, math.radians(62)
+    co.location = (dx, -dy * (rows - 1) / 2 - D * math.sin(a), D * math.cos(a))
     co.rotation_euler = (math.radians(62), 0, 0)
     sc.camera = co
     sc.render.resolution_x, sc.render.resolution_y = 1800, 1400
-    sc.render.filepath = os.path.join(OUT, 'preview.png')
+    sc.render.filepath = os.path.join(OUT, fname)
     bpy.ops.render.render(write_still=True)
-    print('saved preview.png')
+    print('saved', fname)
 
 
-for name, build, _ in MODELS:
+for name, build, _ in MODELS + GROUND:
     reset()
     build()
     export(name)
@@ -327,4 +555,5 @@ for name, build in ALIASES:
     reset()
     build()
     export(name)
-preview()
+preview(MODELS, 'preview.png', 9.5, 6.0)
+preview(GROUND, 'preview_ground.png', 21.0, 16.0)

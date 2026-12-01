@@ -1,31 +1,209 @@
 {
- "about": "Энергосистема Киева для симуляции. Мощности и население — округлённые публичные данные (Википедия), это баланс игры, не справочник. Подстанции намеренно обобщены до 4 узлов кольца 330/750 кВ без точных адресов: в игре не нужны реальные координаты критических подстанций.",
+ "about": "Энергосистема Киева для симуляции. Мощности и население — округлённые публичные данные (Википедия), это баланс игры, не справочник. Подстанции намеренно обобщены до 4 узлов кольца 330/750 кВ без точных адресов: в игре не нужны реальные координаты критических подстанций. rationing — приблизительные общегосударственные графики отключений Укрэнерго по реальным периодам (часов в сутки).",
  "plants": [
-  {"id":"tpp5","name":{"uk":"ТЕЦ-5","ru":"ТЭЦ-5","en":"CHP-5"},"district":"holosiivskyi","mw":700,"heat":true,"owner":"kte"},
-  {"id":"tpp6","name":{"uk":"ТЕЦ-6","ru":"ТЭЦ-6","en":"CHP-6"},"district":"desnianskyi","mw":500,"heat":true,"owner":"kte"},
-  {"id":"darnytsia","name":{"uk":"Дарницька ТЕЦ","ru":"Дарницкая ТЭЦ","en":"Darnytsia CHP"},"district":"darnytskyi","mw":160,"heat":true,"owner":"private"},
-  {"id":"kyiv-hpp","name":{"uk":"Київська ГЕС","ru":"Киевская ГЭС","en":"Kyiv HPP"},"district":"oblast","mw":440,"heat":false,"owner":"state"},
-  {"id":"trypillia","name":{"uk":"Трипільська ТЕС","ru":"Трипольская ТЭС","en":"Trypillia TPP"},"district":"oblast","mw":1800,"heat":false,"owner":"state","destroyed":"2024-04-11"}
+  {
+   "id": "tpp5",
+   "name": {
+    "uk": "ТЕЦ-5",
+    "ru": "ТЭЦ-5",
+    "en": "CHP-5"
+   },
+   "district": "holosiivskyi",
+   "mw": 700,
+   "heat": true,
+   "owner": "kte"
+  },
+  {
+   "id": "tpp6",
+   "name": {
+    "uk": "ТЕЦ-6",
+    "ru": "ТЭЦ-6",
+    "en": "CHP-6"
+   },
+   "district": "desnianskyi",
+   "mw": 500,
+   "heat": true,
+   "owner": "kte"
+  },
+  {
+   "id": "darnytsia",
+   "name": {
+    "uk": "Дарницька ТЕЦ",
+    "ru": "Дарницкая ТЭЦ",
+    "en": "Darnytsia CHP"
+   },
+   "district": "darnytskyi",
+   "mw": 160,
+   "heat": true,
+   "owner": "private"
+  },
+  {
+   "id": "kyiv-hpp",
+   "name": {
+    "uk": "Київська ГЕС",
+    "ru": "Киевская ГЭС",
+    "en": "Kyiv HPP"
+   },
+   "district": "oblast",
+   "mw": 440,
+   "heat": false,
+   "owner": "state"
+  },
+  {
+   "id": "trypillia",
+   "name": {
+    "uk": "Трипільська ТЕС",
+    "ru": "Трипольская ТЭС",
+    "en": "Trypillia TPP"
+   },
+   "district": "oblast",
+   "mw": 1800,
+   "heat": false,
+   "owner": "state",
+   "destroyed": "2024-04-11"
+  }
  ],
  "imports": [
-  {"id":"ring-n","name":{"uk":"Кільце: північ","ru":"Кольцо: север","en":"Ring: north"},"mw":500},
-  {"id":"ring-s","name":{"uk":"Кільце: південь","ru":"Кольцо: юг","en":"Ring: south"},"mw":500},
-  {"id":"ring-e","name":{"uk":"Кільце: схід","ru":"Кольцо: восток","en":"Ring: east"},"mw":500},
-  {"id":"ring-w","name":{"uk":"Кільце: захід","ru":"Кольцо: запад","en":"Ring: west"},"mw":500}
+  {
+   "id": "ring-n",
+   "name": {
+    "uk": "Кільце: північ",
+    "ru": "Кольцо: север",
+    "en": "Ring: north"
+   },
+   "mw": 500
+  },
+  {
+   "id": "ring-s",
+   "name": {
+    "uk": "Кільце: південь",
+    "ru": "Кольцо: юг",
+    "en": "Ring: south"
+   },
+   "mw": 500
+  },
+  {
+   "id": "ring-e",
+   "name": {
+    "uk": "Кільце: схід",
+    "ru": "Кольцо: восток",
+    "en": "Ring: east"
+   },
+   "mw": 500
+  },
+  {
+   "id": "ring-w",
+   "name": {
+    "uk": "Кільце: захід",
+    "ru": "Кольцо: запад",
+    "en": "Ring: west"
+   },
+   "mw": 500
+  }
  ],
  "districts": [
-  {"id":"holosiivskyi","pop":250000,"ring":"ring-s"},
-  {"id":"darnytskyi","pop":340000,"ring":"ring-e"},
-  {"id":"desnianskyi","pop":360000,"ring":"ring-n"},
-  {"id":"dniprovskyi","pop":350000,"ring":"ring-e"},
-  {"id":"obolonskyi","pop":320000,"ring":"ring-n"},
-  {"id":"pecherskyi","pop":160000,"ring":"ring-s"},
-  {"id":"podilskyi","pop":200000,"ring":"ring-n"},
-  {"id":"sviatoshynskyi","pop":340000,"ring":"ring-w"},
-  {"id":"solomianskyi","pop":380000,"ring":"ring-w"},
-  {"id":"shevchenkivskyi","pop":220000,"ring":"ring-w"}
+  {
+   "id": "holosiivskyi",
+   "pop": 250000,
+   "ring": "ring-s"
+  },
+  {
+   "id": "darnytskyi",
+   "pop": 340000,
+   "ring": "ring-e"
+  },
+  {
+   "id": "desnianskyi",
+   "pop": 360000,
+   "ring": "ring-n"
+  },
+  {
+   "id": "dniprovskyi",
+   "pop": 350000,
+   "ring": "ring-e"
+  },
+  {
+   "id": "obolonskyi",
+   "pop": 320000,
+   "ring": "ring-n"
+  },
+  {
+   "id": "pecherskyi",
+   "pop": 160000,
+   "ring": "ring-s"
+  },
+  {
+   "id": "podilskyi",
+   "pop": 200000,
+   "ring": "ring-n"
+  },
+  {
+   "id": "sviatoshynskyi",
+   "pop": 340000,
+   "ring": "ring-w"
+  },
+  {
+   "id": "solomianskyi",
+   "pop": 380000,
+   "ring": "ring-w"
+  },
+  {
+   "id": "shevchenkivskyi",
+   "pop": 220000,
+   "ring": "ring-w"
+  }
  ],
- "demand_kw_per_person": {"summer":0.45,"winter":0.75},
+ "demand_kw_per_person": {
+  "summer": 0.45,
+  "winter": 0.75
+ },
  "critical_share": 0.15,
- "queues": 6
+ "queues": 6,
+ "rationing": [
+  [
+   "2022-11-15",
+   "2023-02-10",
+   4
+  ],
+  [
+   "2024-05-15",
+   "2024-06-30",
+   8
+  ],
+  [
+   "2024-07-01",
+   "2024-08-31",
+   10
+  ],
+  [
+   "2024-09-01",
+   "2024-09-15",
+   4
+  ],
+  [
+   "2024-11-20",
+   "2025-02-15",
+   3
+  ],
+  [
+   "2025-10-15",
+   "2025-12-31",
+   6
+  ],
+  [
+   "2026-01-01",
+   "2026-03-15",
+   10
+  ],
+  [
+   "2026-03-16",
+   "2026-04-30",
+   4
+  ],
+  [
+   "2026-10-15",
+   "2026-12-31",
+   6
+  ]
+ ]
 }

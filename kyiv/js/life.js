@@ -112,6 +112,6 @@
 
   window.addEventListener('kyiv:start', () => { game = window.kyivGame; game.G && showTicker(game.G); });
   window.addEventListener('kyiv:menu', () => { ticker?.remove(); ticker = null; });
-  fetch('data/laws.json?v=0.5.0').then(r => r.json()).then(d => { LAWS = d; });
+  fetch('data/laws.json?v=0.6.0').then(r => r.json()).then(d => { LAWS = d; });
   window.kyivLife = { RADA };
 })();

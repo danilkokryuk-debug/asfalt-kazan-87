@@ -15,6 +15,39 @@ python -m http.server 8790 --directory kyiv
   - `googleMapsKey` — Google Photorealistic 3D Tiles (тогда подложка Esri не используется);
   - `cesiumIonToken` — без Google, но с объёмными зданиями OSM (Cesium OSM Buildings).
 
+## Выпуск
+
+Сайт игры: **https://danilkokryuk-debug.github.io/kyiv-vystoiaty/** — репозиторий
+[`danilkokryuk-debug/kyiv-vystoiaty`](https://github.com/danilkokryuk-debug/kyiv-vystoiaty), GitHub Pages из `main` / корень.
+Корень сайта = папка `kyiv/` этого репозитория.
+
+```
+bash kyiv/tools/release.sh
+```
+
+Один запуск = выпуск: берёт **закоммиченную** `kyiv/` текущей ветки (`git archive HEAD:kyiv`, незакоммиченное
+не попадает — скрипт предупредит), кладёт в репозиторий игры отдельным коммитом «Выпуск <VERSION> (из <sha>)»,
+ждёт сборку Pages и проверяет curl'ом, что сайт отдаёт `js/game.js` с той же `VERSION`. Перед выпуском подними
+`VERSION` в `js/game.js`, иначе проверка не отличит новый выпуск от старого. Нужны `gh` (вход выполнен) и git bash.
+Другой репозиторий: `KYIV_REPO=owner/name bash kyiv/tools/release.sh`.
+
+**Старый адрес** `asfalt-kazan-87/kyiv/` пока отдаёт прежнюю копию из репозитория «Асфальта». После переезда
+основная сессия заменит там старую страницу редиректом на новый адрес (здесь `kyiv/index.html` не трогаем —
+он нужен новому сайту).
+
+## ПК-версия (.exe)
+
+`download/Kyiv-Vystoiaty.exe` — маленький запускатор: открывает сайт игры окном приложения в Edge (`--app`),
+если Edge нет — в Chrome, иначе в браузере по умолчанию. Игра всегда последней версии, exe пересобирать
+нужно только при смене адреса. Исходник `tools/launcher/Launcher.cs`, сборка (встроенный в Windows csc.exe,
+иконка из `icons/icon-512.png` через Python Pillow):
+
+```
+powershell -ExecutionPolicy Bypass -File kyiv/tools/launcher/build.ps1
+```
+
+`download/Kyiv-Vystoiaty.cmd` — то же самое ярлыком-скриптом, для тех, кому exe не дают запустить.
+
 ## Файлы
 
 - `js/map.js` — камера, слои, районы, значки, панель объекта.

@@ -25,8 +25,9 @@
   const DEFAULT = { strike: { drones: 25, cruise: 4 }, energy: { drones: 30, cruise: 10, ballistic: 4 }, heat: { drones: 20, cruise: 8, ballistic: 4 }, bridge: { drones: 12, ballistic: 6 } };
   const ENERGY = [[30.585, 50.392], [30.666, 50.531], [30.629, 50.445]];
   // ПВО «по логике»: зенитные ракетные комплексы кольцом на окраинах, мобильные огневые группы на путях подлёта дронов и в городе
-  const SAM = [[30.42, 50.57], [30.62, 50.58], [30.78, 50.48], [30.72, 50.34], [30.52, 50.30], [30.30, 50.38], [30.27, 50.50], [30.54, 50.45]];
-  const MFG = [...[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(b => offset(30.523, 50.45, b, 28)), ...[15, 75, 135, 195, 255, 315].map(b => offset(30.523, 50.45, b, 17)), ...[40, 160, 280].map(b => offset(30.523, 50.45, b, 7))];
+  let SAM, MFG; // позиции на текущую атаку: базовые + поставленные игроком (js/placement.js)
+  const SAM0 = [[30.42, 50.57], [30.62, 50.58], [30.78, 50.48], [30.72, 50.34], [30.52, 50.30], [30.30, 50.38], [30.27, 50.50], [30.54, 50.45]];
+  const MFG0 = [...[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(b => offset(30.523, 50.45, b, 28)), ...[15, 75, 135, 195, 255, 315].map(b => offset(30.523, 50.45, b, 17)), ...[40, 160, 280].map(b => offset(30.523, 50.45, b, 7))];
   const adIcons = {};
   function adIcon(kind) {
     if (adIcons[kind]) return adIcons[kind];
@@ -51,8 +52,9 @@
 
   // какие модели реально есть (новые из Blender могут ещё не появиться — тогда запасная)
   const have = {};
-  for (const t of Object.values(TYPES)) if (!(t.model in have)) { have[t.model] = false; fetch(`models/${t.model}.glb?v=0.5.0`, { method: 'HEAD' }).then(r => { have[t.model] = r.ok; }).catch(() => {}); }
-  const modelUri = t => `models/${have[t.model] ? t.model : t.fb}.glb?v=0.5.0`;
+  for (const t of Object.values(TYPES)) if (!(t.model in have)) { have[t.model] = false; fetch(`models/${t.model}.glb?v=0.6.0`, { method: 'HEAD' }).then(r => { have[t.model] = r.ok; }).catch(() => {}); }
+  for (const m of ['ad_launcher', 'ad_technical', 'ad_radar']) { have[m] = false; fetch(`models/${m}.glb?v=0.6.0`, { method: 'HEAD' }).then(r => { have[m] = r.ok; }).catch(() => {}); }
+  const modelUri = t => `models/${have[t.model] ? t.model : t.fb}.glb?v=0.6.0`;
 
   // ---------- состав атаки по дате и событию ----------
   function counts(ev) { const a = ev.attack || DEFAULT[ev.kind] || DEFAULT.strike; return { drones: a.drones || 0, cruise: a.cruise || 0, ballistic: a.ballistic || 0 }; }
@@ -162,6 +164,8 @@
     const ad = opt.ad || 1, viewer = window.kyivViewer;
     if (!opt.cinematic || !viewer || !window.Cesium) return Promise.resolve(consequences(resolveOnly(ev, ad), ev));
     const Cs = window.Cesium, game = window.kyivGame, waves = plan(ev);
+    const user = window.kyivPlace ? window.kyivPlace.adSites() : { mfg: [], sam: [], bonus: 0 };
+    MFG = MFG0.concat(user.mfg); SAM = SAM0.concat(user.sam);
     const total = Object.values(waves).reduce((a, w) => a + w.n, 0), scale = Math.min(1, 34 / Math.max(1, total));
     const start = Cs.JulianDate.now(), at = s => Cs.JulianDate.addSeconds(start, s, new Cs.JulianDate());
     const iv = (a, b) => new Cs.TimeIntervalCollection([new Cs.TimeInterval({ start: at(a), stop: at(b) })]);
@@ -246,7 +250,7 @@
       if (shot) {
         const from = Math.floor(pts.length * (cls === 'ballistic' ? 0.85 : 0.3));
         for (let k = from; k < pts.length - 1 && kInt < 0; k++) {
-          if (cls === 'drones' && pts[k][2] < 1800) { const g = MFG.find(m => geoDist(m, pts[k]) < 2.5); if (g && Math.random() < 0.35) { kInt = k; shooter = { kind: 'mfg', at: g }; } }
+          if (pts[k][2] < 1800) { const g = MFG.find(m => (cls === 'drones' || m.user === 'spaag' || m.user === 'manpads') && geoDist(m, pts[k]) < (m.user === 'spaag' ? 4 : 2.5)); if (g && Math.random() < (g.user ? 0.5 : 0.35) * (g.lit ? 1.3 : 1)) { kInt = k; shooter = { kind: g.user === 'manpads' ? 'sam' : 'mfg', at: g }; } }
           if (kInt < 0 && (cls !== 'drones' || Math.random() < 0.04)) { const g = SAM.find(m => geoDist(m, pts[k]) < (cls === 'ballistic' ? 30 : 20)); if (g && Math.random() < (cls === 'ballistic' ? 0.4 : 0.12)) { kInt = k; shooter = { kind: 'sam', at: g }; } }
         }
         if (kInt < 0) { kInt = Math.floor(pts.length * rnd(0.6, 0.9)); shooter = { kind: cls === 'drones' ? 'mfg' : 'sam', at: (cls === 'drones' ? MFG : SAM).reduce((b, m) => geoDist(m, pts[kInt]) < geoDist(b, pts[kInt]) ? m : b) }; }
@@ -266,9 +270,12 @@
         const pI = pos(...pts[kInt]), dI = pts[kInt];
         if (shooter.kind === 'mfg') {
           // мобильная огневая группа: несколько очередей жёлтыми трассерами по цели
-          for (let k = 0; k < 5; k++) {
-            const tt = tEnd - 1.6 + k * 0.32, kk = Math.max(0, kInt - (4 - k));
-            add({ availability: iv(tt, tt + 0.22), polyline: { positions: [pos(shooter.at[0], shooter.at[1], 15), pos(pts[kk][0] + rnd(-0.0015, 0.0015), pts[kk][1] + rnd(-0.001, 0.001), pts[kk][2] + rnd(-40, 40))], width: 2.5, material: new Cs.PolylineGlowMaterialProperty({ glowPower: 0.3, color: Cs.Color.YELLOW }) } });
+          for (let k = 0; k < 14; k++) {
+            const tt = tEnd - 1.8 + k * 0.12, kk = Math.max(0, kInt - Math.round((14 - k) / 4)), tr = new Cs.SampledPositionProperty();
+            tr.addSample(at(tt), pos(shooter.at[0] + rnd(-0.0003, 0.0003), shooter.at[1], 12));
+            tr.addSample(at(tt + 0.45), pos(pts[kk][0] + rnd(-0.002, 0.002), pts[kk][1] + rnd(-0.0015, 0.0015), pts[kk][2] + rnd(-60, 60)));
+            add({ position: tr, availability: iv(tt, tt + 0.45), point: { pixelSize: 3, color: Cs.Color.fromCssColorString('#ffb04a'), disableDepthTestDistance: Number.POSITIVE_INFINITY },
+              path: { leadTime: 0, trailTime: 0.07, width: 2, resolution: 0.02, material: new Cs.PolylineGlowMaterialProperty({ glowPower: 0.4, color: Cs.Color.fromCssColorString('#ff8a1c') }) } });
           }
           at$(tEnd - 1.7, gunBurst);
         } else {
@@ -277,8 +284,17 @@
           up.addSample(at(tEnd - fly), pos(shooter.at[0], shooter.at[1], 20)); up.addSample(at(tEnd - fly / 2), pos(...mid)); up.addSample(at(tEnd), pI);
           up.setInterpolationOptions({ interpolationDegree: 2, interpolationAlgorithm: Cs.LagrangePolynomialApproximation });
           add({ position: up, orientation: new Cs.VelocityOrientationProperty(up), availability: iv(tEnd - fly, tEnd),
-            model: { uri: 'models/interceptor.glb?v=0.5.0', minimumPixelSize: 26, maximumScale: 4000 },
-            path: { resolution: 0.25, leadTime: 0, trailTime: 2, width: 3, material: new Cs.PolylineGlowMaterialProperty({ glowPower: 0.3, color: Cs.Color.YELLOW }) } });
+            model: { uri: 'models/interceptor.glb?v=0.6.0', minimumPixelSize: 24, maximumScale: 4000 },
+            path: { resolution: 0.1, leadTime: 0, trailTime: 0.35, width: 5, material: new Cs.PolylineGlowMaterialProperty({ glowPower: 0.5, taperPower: 0.6, color: Cs.Color.fromCssColorString('#ffb347') }) } });
+          // факел двигателя
+          add({ position: up, availability: iv(tEnd - fly, tEnd), billboard: { image: sprite('flash'), scale: 0.45, disableDepthTestDistance: Number.POSITIVE_INFINITY } });
+          // дымный след: клубы вдоль траектории, расползаются и тают
+          for (let q = 0.04; q < 1; q += 0.07) {
+            const tq = tEnd - fly + fly * q, pq = up.getValue(at(tq));
+            if (pq) add({ position: pq, availability: iv(tq, tq + 7), billboard: { image: sprite('smoke'), disableDepthTestDistance: Number.POSITIVE_INFINITY,
+              scale: new Cs.CallbackProperty(time => 0.35 + Cs.JulianDate.secondsDifference(time, at(tq)) * 0.22, false),
+              color: new Cs.CallbackProperty(time => Cs.Color.fromCssColorString('#d8d2c8').withAlpha(Math.max(0, 0.75 - Cs.JulianDate.secondsDifference(time, at(tq)) / 7)), false) } });
+          }
           at$(tEnd - fly, launchSnd);
         }
         boom(pI, tEnd, T.boom, false);
@@ -294,8 +310,10 @@
     }
 
     // позиции ПВО на карте во время атаки: ЗРК — треугольники, мобильные группы — точки
-    for (const [lon, lat] of SAM) add({ position: pos(lon, lat, 30), billboard: { image: adIcon('sam'), disableDepthTestDistance: Number.POSITIVE_INFINITY, scaleByDistance: new Cs.NearFarScalar(3000, 1, 80000, 0.45) } });
-    for (const [lon, lat] of MFG) add({ position: pos(lon, lat, 20), billboard: { image: adIcon('mfg'), disableDepthTestDistance: Number.POSITIVE_INFINITY, scaleByDistance: new Cs.NearFarScalar(3000, 1, 80000, 0.4) } });
+    // базовая ПВО — 3D-техникой, если модели есть (иначе значки); техника игрока уже стоит на карте
+    const adEnt = (lon, lat, m, kind) => add(have[m] ? { position: pos(lon, lat, 0), orientation: Cs.Transforms.headingPitchRollQuaternion(pos(lon, lat, 0), new Cs.HeadingPitchRoll(Math.atan2(lon - CENTER.lon, lat - CENTER.lat), 0, 0)), model: { uri: `models/${m}.glb?v=0.6.0`, minimumPixelSize: 30, maximumScale: 600 } } : { position: pos(lon, lat, 30), billboard: { image: adIcon(kind), disableDepthTestDistance: Number.POSITIVE_INFINITY, scaleByDistance: new Cs.NearFarScalar(3000, 1, 80000, 0.45) } });
+    for (const [lon, lat] of SAM0) adEnt(lon, lat, 'ad_launcher', 'sam');
+    for (const [lon, lat] of MFG0) adEnt(lon, lat, 'ad_technical', 'mfg');
 
     for (const [type, w] of Object.entries(waves)) {
       vis[type] = Math.max(1, Math.round(w.n * scale));

@@ -2,7 +2,7 @@
 // Нужны: window.i18n (js/i18n.js), data/*.json, sim/power.js. Атаки рисует js/attack.js, панель управления — js/govpanel.js.
 (function () {
   'use strict';
-  const VERSION = '0.5.0';
+  const VERSION = '0.6.0';
   const START = '2022-10-01';
   const TEST = new URLSearchParams(location.search).has('test'); // ?test — отдельные ячейки, игра игрока не трогается
   const KEY = s => `kyiv.${TEST ? 'test.' : ''}save.${s}`;
@@ -70,7 +70,7 @@
     t_drones: ['дронів', 'дронов', 'drones'], t_cruise: ['крилатих', 'крылатых', 'cruise'], t_ballistic: ['балістичних', 'баллистических', 'ballistic'],
     menu: ['Меню', 'Меню', 'Menu'],
     install: ['Встановити гру на комп’ютер', 'Установить игру на компьютер', 'Install the game on this computer'],
-    download: ['Завантажити файл запуску для ПК', 'Скачать файл запуска для ПК', 'Download the PC launcher'],
+    download: ['Завантажити гру для ПК (.exe)', 'Скачать игру для ПК (.exe)', 'Download for PC (.exe)'],
     confirm: ['Підтвердити рішення', 'Подтвердить решение', 'Confirm decision'],
     optA: ['Потребує коштів — оберіть суму нижче', 'Требует средств — выберите сумму ниже', 'Needs funding — choose the amount below'],
     optB: ['Без витрат, але люди це запам’ятають', 'Без затрат, но люди это запомнят', 'No cost, but people will remember'],
@@ -109,7 +109,7 @@
     politics: ['Політика', 'Политика', 'Politics'], aid: ['Допомога', 'Помощь', 'Aid'],
     construction: ['Будівництво', 'Стройка', 'Construction'], culture: ['Культура', 'Культура', 'Culture'],
     truce: ['Пауза', 'Пауза', 'Pause'], mobilization: ['Мобілізація', 'Мобилизация', 'Mobilization'],
-    law: ['Закон', 'Закон', 'Law'], petition: ['Петиція', 'Петиция', 'Petition'], weather: ['Погода', 'Погода', 'Weather'], officials: ['Кадри', 'Кадры', 'Personnel'], court: ['Суд', 'Суд', 'Court'], oligarch: ['Олігархи', 'Олигархи', 'Oligarchs']
+    law: ['Закон', 'Закон', 'Law'], report: ['Звіт', 'Отчёт', 'Report'], district: ['Район', 'Район', 'District'], petition: ['Петиція', 'Петиция', 'Petition'], weather: ['Погода', 'Погода', 'Weather'], officials: ['Кадри', 'Кадры', 'Personnel'], court: ['Суд', 'Суд', 'Court'], oligarch: ['Олігархи', 'Олигархи', 'Oligarchs']
   };
   const ALERT_KINDS = new Set(['strike', 'energy', 'heat', 'bridge']);
   const DNAMES = { holosiivskyi: ['Голосіївському', 'Голосеевском', 'Holosiivskyi'], darnytskyi: ['Дарницькому', 'Дарницком', 'Darnytskyi'], desnianskyi: ['Деснянському', 'Деснянском', 'Desnianskyi'], dniprovskyi: ['Дніпровському', 'Днепровском', 'Dniprovskyi'], obolonskyi: ['Оболонському', 'Оболонском', 'Obolonskyi'], pecherskyi: ['Печерському', 'Печерском', 'Pecherskyi'], podilskyi: ['Подільському', 'Подольском', 'Podilskyi'], sviatoshynskyi: ['Святошинському', 'Святошинском', 'Sviatoshynskyi'], solomianskyi: ['Солом’янському', 'Соломенском', 'Solomianskyi'], shevchenkivskyi: ['Шевченківському', 'Шевченковском', 'Shevchenkivskyi'] };
@@ -202,7 +202,11 @@
   function power() {
     if (!GRID || !window.KyivPower) return null;
     const grid = G.gens ? Object.assign({}, GRID, { plants: [...GRID.plants, { id: 'gens', mw: G.gens }] }) : GRID;
-    return window.KyivPower.powerState(grid, { date: G.date, season: season(G.date), damage: G.damage, nationalFactor: G.national });
+    const p = window.KyivPower.powerState(grid, { date: G.date, season: season(G.date), damage: G.damage, nationalFactor: G.national });
+    // общегосударственные графики: дефицит в энергосистеме страны режет свет и Киеву, даже если свои станции целы
+    const r = (GRID.rationing || []).find(([a, b]) => G.date >= a && G.date <= b);
+    if (r) { const h = Math.max(0, r[2] - Math.round(G.gens / 60)); p.cityOff = Math.max(p.cityOff, h); for (const d of Object.values(p.districts)) d.offHours = Math.max(d.offHours, h); }
+    return p;
   }
   function hitGrid(pct) { // pct < 0 — доля города без света по сценарию события; защита подстанций смягчает
     if (!GRID) return;
@@ -220,9 +224,10 @@
     if (fx.heat) G.heat = clamp(G.heat + fx.heat, 0, 100);
     if (fx.transit) G.transit = clamp(G.transit + fx.transit, 0, 100);
     // медикаменты, спасатели и защита памятников смягчают удар по доверию
-    if (fx.trust) G.trust = clamp(G.trust + (fx.trust < 0 ? fx.trust / (1 + 0.1 * (G.med + G.rescue + (fx.culture ? G.culture : 0))) : fx.trust), 0, 100);
+    if (fx.trust) G.trust = clamp(G.trust + (fx.trust < 0 ? fx.trust / (1 + 0.1 * (G.med + G.rescue + (fx.culture ? G.culture : 0))) : fx.trust * clamp((100 - G.trust) / 60, 0.12, 1)), 0, 100); // чем выше доверие, тем труднее его поднять
     if (fx.budget) G.budget += fx.budget;
     if (fx.gov) G.gov = clamp(G.gov + fx.gov, 0, 100);
+    for (const k of ['econ', 'safety', 'morale']) if (fx[k]) G[k] = clamp((G[k] ?? 60) + fx[k], 0, 100);
   }
   function bridgeHit(ev) {
     const ids = /south/.test(ev.id || '') ? ['pivdennyi'] : /north/.test(ev.id || '') ? ['pivnichnyi'] : ['pivdennyi', 'pivnichnyi', 'metro'];
@@ -264,8 +269,9 @@
   }
 
   // ---------- очередь событий ----------
+  let simulating = false;
   function pump() {
-    if (modalOpen || !queue.length) return;
+    if (simulating || modalOpen || !queue.length) return;
     const item = queue.shift();
     if (item.ev && ALERT_KINDS.has(item.ev.kind)) alertThen(item);
     else card(item);
@@ -288,7 +294,7 @@
         document.body.append(c);
         setTimeout(() => { c.remove(); item.stats = stats; card(item); }, 1400);
       };
-      if (window.kyivAttack) window.kyivAttack.play(item.ev, { cinematic: SET.cinematic && !SET.motion, ad: 0.85 + G.gov / 400 + (G.spottersUntil > G.date ? 0.05 : 0) }).then(done);
+      if (window.kyivAttack) window.kyivAttack.play(item.ev, { cinematic: SET.cinematic && !SET.motion, ad: 0.85 + G.gov / 400 + (G.spottersUntil > G.date ? 0.05 : 0) + (window.kyivPlace ? window.kyivPlace.adSites().bonus : 0) }).then(done);
       else done(null);
     }, 3500 + lines.length * 250);
   }
@@ -310,7 +316,8 @@
           ${s.after ? `<div class="kg-after"><span>🔥 ${esc(L(window.kyivAttack.S.fires))}: <b>${s.after.fires}</b></span><span>🏚 ${esc(L(window.kyivAttack.S.houses))}: <b>${s.after.houses}</b></span>${s.after.jams.length ? `<span>🚗 ${esc(L(window.kyivAttack.S.jams))}: <b>${esc(s.after.jams.join(', '))}</b></span>` : ''}</div>` : ''}`));
       }
       if (img) c.append(el('figure', 'kg-fig', `<img src="${esc(img.thumb)}" alt="" loading="lazy"><figcaption>${esc(t('photo'))}: <a href="${esc(img.page)}" target="_blank" rel="noopener">${esc(img.author || 'Wikimedia Commons')}</a>, ${esc(img.license)}</figcaption>`));
-      c.append(el('p', 'kg-text', esc(L(e.text))));
+      if (L(e.text)) c.append(el('p', 'kg-text', esc(L(e.text))));
+      if (e.html) c.append(el('div', '', e.html));
       if (e.source) c.append(el('div', '', `<a class="kg-src" href="${esc(e.source)}" target="_blank" rel="noopener">${esc(t('source'))}</a>`));
       applyEffects(Object.assign({}, e.effects, e.kind === 'culture' ? { culture: 1 } : {}));
       if (e.kind === 'bridge') bridgeHit(e);
@@ -421,7 +428,7 @@
   function hud() {
     if (!hudEl || !G) return;
     const p = power();
-    const meter = (k, v, warn) => `<span class="kg-m${warn ? ' kg-warn' : ''}"><b>${esc(t(k))}</b> ${v}</span>`;
+    const meter = (k, v, warn) => `<span class="kg-m${warn ? ' kg-warn' : ''}" data-tip="${k}"><b>${esc(t(k))}</b> ${v}</span>`;
     hudEl.querySelector('.kg-date').textContent = fmtDate(G.date);
     hudEl.querySelector('.kg-meters').innerHTML =
       meter('budget', `${Math.round(G.budget).toLocaleString()} ${esc(t('mln'))}`, G.budget < 0) +
@@ -429,7 +436,8 @@
       (p ? meter('power', p.cityOff ? `${p.cityOff} ${esc(t('offh'))}` : esc(t('noout')), p.cityOff > 0) : '') +
       meter('water', `${Math.round(G.water)}%`, G.water < 80) +
       meter('heat', `${Math.round(G.heat)}%`, G.heat < 80) +
-      meter('transit', `${Math.round(G.transit)}%`, G.transit < 80);
+      meter('transit', `${Math.round(G.transit)}%`, G.transit < 80) +
+      (G.econ != null ? `<span class="kg-m kg-m-ico" data-tip="econ">📈 ${Math.round(G.econ)}</span><span class="kg-m kg-m-ico" data-tip="safety">🛡 ${Math.round(G.safety)}</span><span class="kg-m kg-m-ico" data-tip="morale">🙂 ${Math.round(G.morale)}</span>` : '');
     hudEl.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('on', paused ? b.dataset.speed === '0' : +b.dataset.speed === G.speed));
     window.dispatchEvent(new CustomEvent('kyiv:tick'));
   }
@@ -506,7 +514,7 @@
       col.append(mbtn('gear', t('settings'), t('settingsSub'), () => settingsScreen(mainMenu)));
       if (installEvt) col.append(mbtn('pc', t('install'), t('installSub'), () => { installEvt.prompt(); installEvt = null; mainMenu(); }));
       box.append(col, el('a', 'kg-dl', esc(t('download'))), el('small', 'kg-ver', `v${VERSION}`));
-      box.querySelector('.kg-dl').href = 'download/Kyiv-Vystoiaty.cmd';
+      box.querySelector('.kg-dl').href = 'download/Kyiv-Vystoiaty.exe';
       box.querySelector('.kg-dl').setAttribute('download', '');
     }, 'kg-main');
   }
@@ -619,7 +627,30 @@
     else if (s && settingsScreen.back) settingsScreen(settingsScreen.back);
   });
 
+  // проверка баланса: игра сама проживает N дней; решения — по стратегии (0 — первый вариант, 'last' — последний, 'rnd')
+  async function simulate(days, pick = 0) {
+    simulating = true; const log = [];
+    for (let i = 0; i < days; i++) {
+      newDay();
+      while (queue.length) {
+        const it = queue.shift(), e = it.ev; if (!e) continue;
+        if (ALERT_KINDS.has(e.kind) && window.kyivAttack) it.stats = await window.kyivAttack.play(e, { cinematic: false, ad: 0.85 + G.gov / 400 });
+        applyEffects(Object.assign({}, e.effects));
+        if (e.kind === 'bridge') bridgeHit(e);
+        let opts = e.options || (e.split ? null : kindOptions(e, it.stats));
+        if (opts && opts.length) {
+          const o = opts[pick === 'last' ? opts.length - 1 : pick === 'rnd' ? Math.floor(Math.random() * opts.length) : 0];
+          if (!(o.effects && o.effects.budget < 0 && -o.effects.budget > G.budget)) { if (o.onPick) o.onPick(); applyEffects(o.effects || {}); }
+        } else if (e.choice) applyEffects({ trust: 4, budget: -150 });
+      }
+      if (G.date.endsWith('-01') || i === days - 1) { const p = power() || {}; log.push({ date: G.date, budget: Math.round(G.budget), trust: Math.round(G.trust), off: p.cityOff, water: Math.round(G.water), heat: Math.round(G.heat), transit: Math.round(G.transit), econ: Math.round(G.econ || 0), safety: Math.round(G.safety || 0), morale: Math.round(G.morale || 0), debt: Math.round(G.debt || 0) }); }
+    }
+    simulating = false; hud();
+    return log;
+  }
+
   const api = {
+    simulate, _new: () => { G = fresh(); G.date = '2022-09-30'; inGame = true; queue = []; },
     get G() { return G; }, get H() { return H; }, get IMG() { return IMG; }, get GRID() { return GRID; }, get settings() { return SET; },
     L, t, lang, esc, el, fmtDate, power, applyEffects, hud, toast, boom, queue: item => { queue.push(item); pump(); },
     get inGame() { return inGame; },

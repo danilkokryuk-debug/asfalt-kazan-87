@@ -21,7 +21,7 @@
   async function setLang(l, save = true) {
     if (!LANGS.includes(l)) return;
     const changed = l !== lang;
-    dict = await fetch(`i18n/${l}.json?v=0.5.0`).then((r) => r.json());
+    dict = await fetch(`i18n/${l}.json?v=0.6.0`).then((r) => r.json());
     lang = l;
     if (save) localStorage.setItem(KEY, l);
     apply();

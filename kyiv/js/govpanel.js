@@ -18,7 +18,7 @@
     mobDone: W('Мобілізація: план місяця виконано на', 'Мобилизация: план месяца выполнен на', 'Mobilization: monthly plan fulfilled at'),
     subsidy: W('субвенція від держави', 'субвенция от государства', 'state subvention'), interest: W('відсотки за боргом', 'проценты по долгу', 'debt interest')
   };
-  const income = G => Math.round((G.incomeK || 1) * incomeYear(G.date) * { low: 0.9, normal: 1, high: 1.1 }[G.tax || 'normal'] * (1 - ((window.kyivGame.power() || {}).cityOff || 0) / 48) * (G.policy.sched === 'business' ? 1.04 : 1));
+  const income = G => Math.round((G.econK || 1) * (G.incomeK || 1) * incomeYear(G.date) * { low: 0.9, normal: 1, high: 1.1 }[G.tax || 'normal'] * (1 - ((window.kyivGame.power() || {}).cityOff || 0) / 48) * (G.policy.sched === 'business' ? 1.04 : 1));
 
   let game, win = null, dep = 'finance', sub = null;
   const g = () => game.G, L = o => game.L(o), esc = s => game.esc(s), fmt = n => Math.round(n).toLocaleString();
@@ -136,7 +136,7 @@
           { stats: [[W('План на місяць', 'План на месяц', 'Monthly plan'), '1 200'], [W('Минулого місяця виконано', 'В прошлом месяце выполнено', 'Last month fulfilled'), G.mob.last != null ? pct(G.mob.last) : '—', G.mob.last != null && G.mob.last < 60], [W('Стосунки з державою', 'Отношения с государством', 'State relations'), `${Math.round(G.gov)}/100`]] },
           { note: W('Мобілізацію ведуть ТЦК. Місто може допомагати — або берегти людей для своїх служб.', 'Мобилизацию ведут ТЦК. Город может помогать — или беречь людей для своих служб.', 'Recruitment centres run mobilization. The city can help, or protect staff for its services.') }]],
         bron: [W('Бронювання', 'Бронирование', 'Deferments'), [{ range: { key: 'bron', min: 0, max: 60, step: 5, v: G.mob.bron, t: W('Броня для комунальників', 'Бронь для коммунальщиков', 'Utility worker deferments'), h: W('більше броні — швидший ремонт, але гірше план', 'больше брони — быстрее ремонт, но хуже план', 'more deferments: faster repairs, worse plan'), fmt: v => v + '%' } }]],
-        cp: [W('Блокпости', 'Блокпосты', 'Checkpoints'), [{ range: { key: 'cp', min: 0, max: 12, step: 1, v: G.mob.checkpoints, t: W('Мобільні блокпости', 'Мобильные блокпосты', 'Mobile checkpoints'), h: W('план +, затори й довіра −', 'план +, пробки и доверие −', 'plan +, jams and trust −'), fmt: v => v } }]]
+        cp: [W('Блокпости', 'Блокпосты', 'Checkpoints'), [{ note: W('Блокпости й пункти ТЦК тепер ставляться на мапі — з урахуванням людського потоку.', 'Блокпосты и пункты ТЦК теперь ставятся на карте — с учётом людского потока.', 'Checkpoints and recruitment points are now placed on the map, weighed by foot traffic.') }, { link: { t: W('Відкрити мобілізацію на мапі', 'Открыть мобилизацию на карте', 'Open the mobilization map'), fn: () => open('placement') } }]]
       } },
       social: { ico: '🏥', t: W('Соціальна сфера', 'Социальная сфера', 'Social'), s: () => `${G.med}`, subs: {
         health: [W('Медицина', 'Медицина', 'Health'), [
@@ -160,6 +160,8 @@
           { stats: [[W('Стосунки з державою', 'Отношения с государством', 'State relations'), `${Math.round(G.gov)}/100`, G.gov < 40]] },
           { act: { id: 'askAD', ico: '🛡', t: W('Просити більше ППО для Києва', 'Просить больше ПВО для Киева', 'Ask for more air defence'), h: W('ППО краще, стосунки −3', 'ПВО лучше, отношения −3', 'better AD, relations −3'), cd: 60, off: G.gov < 30 } }]]
       } },
+      ...(window.kyivEconomy ? window.kyivEconomy.pages() : {}),
+      ...(window.kyivPlace ? window.kyivPlace.pages() : {}),
       ...(window.kyivDistricts ? window.kyivDistricts.pages() : {}),
       ...(window.kyivPeople ? window.kyivPeople.pages() : {}),
       build: { ico: '🏗', t: W('Будівництво', 'Строительство', 'Construction'), s: () => Object.values(G.build || {}).filter(b => b.stage !== 'done').length, subs: { go: [W('Проєкти', 'Проекты', 'Projects'), [{ note: W('Проєкти міста проходять етапи: ТЕО, проєкт, тендер, будівництво, введення.', 'Проекты города проходят этапы: ТЭО, проект, тендер, стройка, ввод.', 'City projects go through feasibility, design, tender, construction and commissioning.') }, bld]] } }
@@ -171,6 +173,8 @@
   // ---------- решения ----------
   function doAct(id) {
     if (id.startsWith('pp:')) return window.kyivPeople.act(id);
+    if (id.startsWith('eco:')) return window.kyivEconomy.act(id);
+    if (id.startsWith('pl:')) return window.kyivPlace && window.kyivPlace.act(id);
     const G = g(), eff = fx => game.applyEffects(fx), t = msg => game.toast(L(msg));
     ({
       bond1: () => { G.budget += 1000; G.debt += 1000; },
@@ -317,7 +321,7 @@
       const done = Math.max(0, Math.min(100, Math.round(45 + cp * 5 - G.mob.bron * 0.4 + (G.curfew ? 3 : 0) + (Math.random() * 10 - 5))));
       G.mob.last = done;
       G.gov = Math.max(0, Math.min(100, G.gov + (done - 70) / 5));
-      const subv = Math.round(G.gov * 4);
+      const subv = Math.round(G.gov * 1.3);
       G.budget += subv;
       gm.toast(`${L(U.mobDone)} ${done}% · ${L(U.subsidy)} +${subv} ${L(U.mln)}`);
     }
@@ -325,6 +329,7 @@
   }
 
   (window.kyivDaily ||= []).push(daily);
+  window.kyivGovIncome = income; // экономика берёт доход отсюда для месячного отчёта
   window.kyivGov = { daily, open, close, budgetScreen: () => open('finance') };
   // кнопка на краю экрана
   let edge = null;

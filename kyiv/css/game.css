@@ -424,3 +424,23 @@ body.kg-picking::after { content: ''; position: fixed; inset: 0; border: 3px sol
 .ac small { color: var(--kg-mute); }
 .ac em { font-style: normal; color: var(--kg-acc); font-size: .8em; }
 .kg-clock { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--kg-acc); min-width: 46px; }
+
+/* ===== 0.6.0 ===== */
+.kt-tip { position: fixed; z-index: 90; pointer-events: none; padding: 8px 12px; border-radius: 10px; background: rgba(12, 16, 22, .96); border: 1px solid #3a4758; color: #eef1f4; font: 13px/1.4 system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: kg-fade .15s ease; }
+.kg-m-ico { color: #dfe5ec; }
+/* месячный отчёт */
+.ec-rep { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 10px; }
+.ec-col { background: #0f141b; border: 1px solid #1e2732; border-radius: 10px; padding: 8px 12px; }
+.ec-col h4 { margin: 0 0 6px; font-size: .85em; color: var(--kg-acc); }
+.ec-row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: .92em; border-bottom: 1px dashed #1f2732; }
+.ec-row:last-child { border-bottom: 0; }
+.ec-row span { color: #b8c2cd; }
+.ec-res { display: flex; justify-content: space-between; padding: 10px 14px; border-radius: 10px; font-size: 1.1em; }
+.ec-res.ok { background: #13251a; color: #8ee6a8; } .ec-res.bad { background: #2a1414; color: #ff8a73; }
+.ec-ind { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; color: #c9d2dc; }
+.ec-vote { margin-top: 10px; padding: 10px 12px; border-radius: 10px; display: flex; flex-direction: column; gap: 2px; }
+.ec-vote.ok { background: #13251a; } .ec-vote.bad { background: #2a1414; }
+@media (max-width: 560px) { .ec-rep { grid-template-columns: 1fr; } }
+/* верхняя панель не разрастается на узких экранах */
+@media (max-width: 1100px) { .kg-brand span:last-child { display: none; } .kg-meters { font-size: .88em; gap: 2px 10px; } .kg-date { min-width: 0; } .kg-build-btn span { display: none; } }
+@media (max-width: 900px) { .kg-m b { display: none; } }
