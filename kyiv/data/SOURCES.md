@@ -26,4 +26,4 @@
 
 - `metro.geojson` — станции метро из Wikidata (CC0), линии соединяют соседние станции по прямой.
 
-- `roads.geojson` — главные дороги (motorway/trunk/primary) © участники OpenStreetMap, ODbL 1.0, через Overpass API 2026-12-01; собирает `tools/roads.js` (склейка, упрощение Дугласа — Пекера ~12 м).
+- `roads.geojson` — дороги (motorway…tertiary и съезды) © участники OpenStreetMap, ODbL 1.0, через Overpass API 2026-12-01; собирает `tools/roads.js` (склейка, упрощение Дугласа — Пекера ~3 м, перекрёстки сохранены).
