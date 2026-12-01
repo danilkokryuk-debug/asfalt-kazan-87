@@ -9,8 +9,8 @@
   const MAX_CARS = 550, MAX_H = 12000, CLOSE_H = 2000, VIS_SPEED = 8, LANE = 3.2; // машины едут ×8, иначе с высоты движения не видно
   // тип: моделей в пуле, доля в потоке, файл, запасной файл и оттенок, мигалка (высота и смещение вперёд от центра, м)
   const TYPES = {
-    car: { n: 120, share: 0.82 }, bus: { n: 8, share: 0.05 }, marshrutka: { n: 8, share: 0.05 },
-    trolleybus: { n: 6, share: 0.05 }, tram: { n: 4, share: 0.03 },
+    car: { n: 230, share: 0.82 }, bus: { n: 14, share: 0.05 }, marshrutka: { n: 14, share: 0.05 },
+    trolleybus: { n: 14, share: 0.05 }, tram: { n: 8, share: 0.03 },
     fire: { n: 2, file: 'firetruck', fb: 'bus', tint: '#c81e1e', lamp: [3.15, 3.0] },
     ambulance: { n: 2, file: 'ambulance', fb: 'marshrutka', tint: '#f4f4f4', lamp: [2.95, 1.2] },
     police: { n: 2, file: 'police', fb: 'car', tint: '#eef3ff', lamp: [1.65, -0.45] },
@@ -27,7 +27,7 @@
   function line(coords, props = {}) { // позиции, накопленная длина, свойства дороги
     const P = coords.map(([lon, lat]) => Cesium.Cartesian3.fromDegrees(lon, lat, 0)), D = [0]; // колёса моделей на z=0
     for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Cesium.Cartesian3.distance(P[i - 1], P[i]));
-    return { P, D, len: D[D.length - 1], ow: !!props.ow, ln: props.ln || 2, bridge: !!props.bridge, J: {}, jams: [], block: [] };
+    return { P, D, len: D[D.length - 1], hw: props.hw || '', ow: !!props.ow, ln: props.ln || 2, bridge: !!props.bridge, J: {}, jams: [], block: [] };
   }
   const tmp = new Cesium.Cartesian3(), fwd = new Cesium.Cartesian3(), up = new Cesium.Cartesian3(), left = new Cesium.Cartesian3(), off = new Cesium.Cartesian3(), lampPos = new Cesium.Cartesian3(), rot = new Cesium.Matrix3();
   let seg = 0; // отрезок последнего at()
@@ -64,7 +64,7 @@
 
   async function loadModels() {
     has = n => fetch(`models/${n}.glb?v=0.6.0`, { method: 'HEAD' }).then(x => x.ok, () => false);
-    make = (n, tint, blend = tint ? 0.55 : 0) => Cesium.Model.fromGltfAsync({ url: `models/${n}.glb?v=0.6.0`, minimumPixelSize: 4, maximumScale: 2, show: false,
+    make = (n, tint, blend = tint ? 0.55 : 0) => Cesium.Model.fromGltfAsync({ url: `models/${n}.glb?v=0.6.0`, minimumPixelSize: 12, maximumScale: 4, show: false,
       color: tint ? Cesium.Color.fromCssColorString(tint) : Cesium.Color.WHITE, colorBlendMode: Cesium.ColorBlendMode.MIX, colorBlendAmount: blend })
       .then(m => viewer.scene.primitives.add(m));
     await Promise.all(Object.entries(TYPES).map(async ([t, o]) => {
@@ -126,7 +126,8 @@
       return l;
     });
     for (const list of nodes.values()) if (list.length > 1) for (const [l, v] of list) l.J[v] = list.filter(x => x[0] !== l);
-    for (const l of roads) for (let s = 0; s < l.len; s += 150) samples.push({ l, s, pos: at(l, s, new Cesium.Cartesian3()) });
+    // образцы для появления машин: на магистралях и мостах гуще — там и поток плотнее
+    for (const l of roads) for (let s = 0, st = l.bridge || /motorway|trunk|primary/.test(l.hw) ? 40 : l.hw === 'secondary' ? 90 : 200; s < l.len; s += st) samples.push({ l, s, pos: at(l, s, new Cesium.Cartesian3()) });
     const station = n => m.features.find(f => f.geometry.type === 'Point' && f.properties.name === n);
     for (const [a, b] of SURFACE) {
       const sa = station(a), sb = station(b); if (!sa || !sb) continue;
@@ -134,7 +135,7 @@
       const c = ln.geometry.coordinates, idx = p => c.findIndex(q => q[0] === p[0] && q[1] === p[1]);
       const i = idx(sa.geometry.coordinates), j = idx(sb.geometry.coordinates); if (i < 0 || j < 0) continue;
       const l = line(c.slice(Math.min(i, j), Math.max(i, j) + 1)), color = Cesium.Color.fromCssColorString(ln.properties.colour);
-      for (let k = 0; k < 2; k++) trains.push({ l, s: k * l.len / 2, dir: k ? -1 : 1, color, pts: [] });
+      for (let k = 0; k < 4; k++) trains.push({ l, s: k * l.len / 4, dir: k % 2 ? -1 : 1, color, pts: [] });
     }
     pts = new Cesium.PointPrimitiveCollection(); pts.show = false;
     const scale = new Cesium.NearFarScalar(800, 1.4, MAX_H, 0.7), flow = Object.entries(TYPES).filter(([, o]) => o.share);
@@ -181,13 +182,13 @@
       nextNear = ts + 500;
       const cv = viewer.scene.canvas; // центр кадра (камера смотрит наклонно), иначе — точка под камерой
       center = viewer.camera.pickEllipsoid(new Cesium.Cartesian2(cv.clientWidth / 2, cv.clientHeight / 2)) || Cesium.Cartesian3.fromRadians(cg.longitude, cg.latitude, 0);
-      R = Math.max(500, Math.min(15000, cg.height * 1.5));
+      R = Math.max(800, Math.min(15000, cg.height * 2.5));
       near = samples.filter(x => Cesium.Cartesian3.distance(x.pos, center) < R);
     }
     const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
     const h = game.hour ?? 12, night = h < 6 || h >= 21, dens = hourDensity(h), tr = Math.max(0, Math.min(100, G.transit ?? 60)) / 100;
     // вблизи машин столько, сколько моделей в пулах — каждая видимая машина и каждая пробка из моделей
-    const active = Math.round((close ? 150 : MAX_CARS) * dens * (0.75 + 0.25 * (1 - tr))) + EMERGENCY.length; // плохой транспорт — больше машин
+    const active = Math.round((close ? 280 : MAX_CARS) * dens * (0.75 + 0.25 * (1 - tr))) + EMERGENCY.length; // плохой транспорт — больше машин
     const jam = Math.min(0.95, (1.2 - tr) * dens), speed = 14 * VIS_SPEED * (0.35 + 0.65 * tr), blink = Math.floor(ts / 180) % 2;
     for (let i = 0; i < cars.length; i++) {
       const c = cars[i];
