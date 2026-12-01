@@ -1,7 +1,7 @@
 # Низкополигональные модели воздушных угроз и ракет ПВО для карты.
 # Нос смотрит по +X (Cesium поворачивает +X по скорости), размеры в метрах, Z вверх (экспорт в Y-up).
 # Запуск: blender -b --factory-startup -P kyiv/tools/models.py
-#   → kyiv/models/*.glb (23 файла), превью-листы kyiv/models/preview.png и preview_ground.png
+#   → kyiv/models/*.glb (24 файла), превью-листы kyiv/models/preview.png и preview_ground.png
 import bpy, os, math
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'models')
@@ -444,10 +444,10 @@ def bus():
 
 
 def trolleybus():
-    body = mat('body', (0.2, 0.42, 0.72), rough=0.5)
+    body = mat('body', (0.98, 0.78, 0.05), rough=0.45)  # жёлтый, как киевские троллейбусы
     glass = mat('glass', (0.08, 0.1, 0.12), metal=0.3, rough=0.15)
     tyre = mat('tyre', (0.05, 0.05, 0.05), rough=0.9)
-    stripe = mat('stripe', (0.95, 0.85, 0.2), rough=0.5)
+    stripe = mat('stripe', (0.2, 0.2, 0.22), rough=0.5)
     pole = mat('pole', (0.12, 0.12, 0.12), metal=0.5, rough=0.4)
     axles(tyre, (3.8, -2.2), 2.1, 0.5, 0.3)
     coach(body, glass, stripe, 12.0, 2.55, 3.1)
@@ -471,15 +471,26 @@ def tram():
 
 
 def metro_car():
-    body = mat('body', (0.16, 0.38, 0.72), rough=0.45)
+    body = mat('body', (0.4, 0.66, 0.88), rough=0.45)  # голубой, как киевские вагоны
     glass = mat('glass', (0.08, 0.1, 0.12), metal=0.3, rough=0.15)
-    stripe = mat('stripe', (0.55, 0.78, 0.95), rough=0.45)
+    stripe = mat('stripe', (0.98, 0.8, 0.08), rough=0.45)  # жёлтые полосы
     dark = mat('dark', (0.1, 0.1, 0.1), metal=0.4, rough=0.6)
     for x in (6.3, -6.3):  # тележки
         block(dark, x - 1.3, x + 1.3, 2.3, 0.15, 0.9)
     coach(body, glass, stripe, 19.2, 2.7, 3.65, z0=0.9, nose=0.3)
+    block(stripe, -9.58, 9.58, 2.74, 3.05, 3.15)  # вторая жёлтая полоса над окнами
     for x in (-6.0, -2.0, 2.0, 6.0):  # двери
-        block(dark, x - 0.6, x + 0.6, 2.73, 1.05, 2.95)
+        block(dark, x - 0.6, x + 0.6, 2.76, 1.05, 2.95)
+
+
+def marshrutka():
+    body = mat('body', (0.98, 0.78, 0.05), rough=0.45)  # жёлтая маршрутка
+    glass = mat('glass', (0.08, 0.1, 0.12), metal=0.3, rough=0.15)
+    tyre = mat('tyre', (0.05, 0.05, 0.05), rough=0.9)
+    stripe = mat('stripe', (0.2, 0.2, 0.22), rough=0.5)
+    axles(tyre, (2.4, -2.0), 1.95, 0.42, 0.26)
+    coach(body, glass, stripe, 6.6, 2.3, 2.8, z0=0.3, nose=0.5)
+    block(body, 3.3, 3.85, 2.1, 0.3, 1.15, top=(3.3, 3.75, 2.0))  # короткий капот
 
 
 MODELS = [  # имя файла, построитель, подпись в превью
@@ -493,7 +504,7 @@ GROUND = [
     ('ad_launcher', ad_launcher, 'SAM launcher'), ('ad_radar', ad_radar, 'Radar'),
     ('ad_searchlight', ad_searchlight, 'Searchlight'), ('ad_manpads', ad_manpads, 'MANPADS'),
     ('car', car, 'Car'), ('bus', bus, 'Bus'), ('trolleybus', trolleybus, 'Trolleybus'),
-    ('tram', tram, 'Tram'), ('metro_car', metro_car, 'Metro car'),
+    ('tram', tram, 'Tram'), ('metro_car', metro_car, 'Metro car'), ('marshrutka', marshrutka, 'Marshrutka'),
 ]
 ALIASES = [('cruise', kalibr), ('ballistic', iskander)]  # старые имена файлов
 
