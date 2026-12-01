@@ -7,13 +7,14 @@ html, body, #map { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 }
 
 #panel {
-  position: fixed; z-index: 10; top: 12px; right: 12px; width: 320px; max-height: calc(100% - 24px); overflow: auto;
+  position: fixed; z-index: 10; top: 68px; right: 12px; width: 320px; max-height: calc(100% - 80px); overflow: auto;
   padding: 16px; box-sizing: border-box; border-radius: 8px;
   background: rgba(20, 24, 30, .94); color: #eee; box-shadow: 0 4px 20px rgba(0, 0, 0, .5);
 }
 #panel h2 { margin: 0 32px 4px 0; font-size: 18px; }
 #panel-service { margin: 0 0 10px; color: #9ab; }
 #panel-fig { margin: 0; }
+#panel-desc { margin: 0 0 10px; }
 #panel-img { width: 100%; border-radius: 4px; display: block; }
 #panel-cap { margin-top: 4px; font-size: 12px; color: #9aa; }
 #panel-cap a { color: #8cf; }
@@ -23,7 +24,16 @@ html, body, #map { margin: 0; width: 100%; height: 100%; overflow: hidden; backg
 }
 #panel-close:hover { background: rgba(255, 255, 255, .1); }
 
+/* верхние ~56px — под HUD игры; переключатель языка внизу справа */
+#lang { position: fixed; z-index: 6; right: 12px; bottom: 28px; display: flex; gap: 2px; }
+#lang button {
+  min-width: 40px; height: 32px; border: 0; border-radius: 4px; cursor: pointer;
+  background: rgba(20, 24, 30, .85); color: #ccc; font: 600 13px system-ui, sans-serif;
+}
+#lang button[aria-pressed="true"] { background: #ffcc33; color: #111; }
+
 /* телефон: панель снизу во всю ширину */
 @media (max-width: 600px) {
   #panel { top: auto; bottom: 0; right: 0; left: 0; width: auto; max-height: 55%; border-radius: 12px 12px 0 0; }
+  #lang { bottom: 56px; }
 }

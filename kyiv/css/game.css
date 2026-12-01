@@ -1,61 +1,121 @@
-/* Игровой слой: HUD, титульный экран, карточки событий, тревога */
-.kg-hud, .kg-title, .kg-modal, .kg-alert { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #eef1f4; }
-.kg-hud button, .kg-title button, .kg-modal button { font: inherit; cursor: pointer; }
+/* Игровой слой: HUD, меню, сохранения, настройки, панель управления, события, тревога */
+:root { --kg-ui: 1; --kg-acc: #ffb547; --kg-bg: #151b23; --kg-line: #2c3746; --kg-mute: #8f9bab; }
+.kg-hud, .kg-screen, .kg-modal, .kg-alert, .kg-gp, .kg-toast, .kg-skip { font: calc(14px * var(--kg-ui))/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #eef1f4; }
+.kg-hud button, .kg-screen button, .kg-modal button, .kg-gp button { font: inherit; cursor: pointer; }
+.kg-reduce * { animation: none !important; transition: none !important; }
 
-.kg-hud { position: fixed; top: 0; left: 0; right: 0; min-height: 56px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 14px; background: rgba(14, 18, 24, .88); backdrop-filter: blur(6px); border-bottom: 1px solid #2a3340; }
+/* ---- HUD ---- */
+.kg-hud { position: fixed; top: 0; left: 0; right: 0; min-height: 56px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 14px; background: rgba(14, 18, 24, .9); backdrop-filter: blur(6px); border-bottom: 1px solid #2a3340; box-sizing: border-box; }
+.kg-menu-btn { background: #1f2732; color: #eef1f4; border: 1px solid #334052; border-radius: 6px; width: 36px; height: 32px; }
 .kg-brand { display: flex; flex-direction: column; line-height: 1.1; font-weight: 700; }
-.kg-beta { font-size: 10px; letter-spacing: .2em; color: #ffb547; }
+.kg-beta { font-size: .7em; letter-spacing: .2em; color: var(--kg-acc); }
 .kg-date { font-weight: 600; min-width: 150px; }
 .kg-speed { display: flex; gap: 2px; }
-.kg-speed button, .kg-lang button { background: #1f2732; color: #cfd6de; border: 1px solid #334052; border-radius: 6px; padding: 4px 8px; font-size: 12px; }
-.kg-speed button.on, .kg-lang button.on { background: #ffb547; color: #111; border-color: #ffb547; }
+.kg-speed button { background: #1f2732; color: #cfd6de; border: 1px solid #334052; border-radius: 6px; padding: 4px 8px; font-size: .85em; }
+.kg-speed button.on { background: var(--kg-acc); color: #111; border-color: var(--kg-acc); }
 .kg-meters { display: flex; flex-wrap: wrap; gap: 4px 14px; flex: 1; }
-.kg-m b { font-weight: 500; color: #8f9bab; margin-right: 3px; }
+.kg-m b { font-weight: 500; color: var(--kg-mute); margin-right: 3px; }
 .kg-m.kg-warn { color: #ff8a73; }
-.kg-lang { display: flex; gap: 2px; }
 
-.kg-title { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(10, 14, 20, .55), rgba(10, 14, 20, .9)); }
-.kg-title-box { text-align: center; max-width: 560px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.kg-beta-big { font-weight: 800; letter-spacing: .4em; font-size: 15px; color: #111; background: #ffb547; padding: 3px 10px 3px 14px; border-radius: 4px; }
-.kg-title h1 { margin: 0; font-size: clamp(34px, 7vw, 60px); letter-spacing: .01em; }
-.kg-title p { margin: 0; color: #c3ccd6; font-size: 17px; }
-.kg-title small { color: #8f9bab; max-width: 420px; }
-.kg-title-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 8px 0; }
+/* ---- экраны меню ---- */
+.kg-screen { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(8, 11, 16, .72); backdrop-filter: blur(3px); overflow: auto; padding: 20px; box-sizing: border-box; }
+.kg-main { background: radial-gradient(ellipse at center, rgba(10, 14, 20, .35), rgba(8, 11, 16, .92)); backdrop-filter: none; }
+.kg-screen-box { width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.kg-screen h1 { margin: 0; font-size: clamp(34px, 7vw, 60px); }
+.kg-screen h2 { margin: 0 0 6px; font-size: 1.6em; }
+.kg-sub { margin: 0 0 10px; color: #c3ccd6; font-size: 1.15em; }
+.kg-beta-big { font-weight: 800; letter-spacing: .4em; font-size: 15px; color: #111; background: var(--kg-acc); padding: 3px 10px 3px 14px; border-radius: 4px; }
+.kg-menu-col { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 300px; }
+.kg-ver { color: var(--kg-mute); margin-top: 8px; }
 
-.kg-btn { background: #ffb547; color: #111; border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 600; }
-.kg-btn:hover { filter: brightness(1.08); }
+.kg-btn { background: var(--kg-acc); color: #111; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 600; }
+.kg-btn:hover:not(:disabled) { filter: brightness(1.08); }
 .kg-btn2 { background: #1f2732; color: #eef1f4; border: 1px solid #3a4758; }
-.kg-btn:focus-visible, .kg-hud button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.kg-btn3 { background: #3a1d1d; color: #ffb3a7; border: 1px solid #5a2a2a; }
+.kg-btn-s { padding: 6px 10px; font-size: .9em; }
+button:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
+.kg-slots { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.kg-slot { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: var(--kg-bg); border: 1px solid var(--kg-line); border-radius: 10px; padding: 10px 12px; flex-wrap: wrap; }
+.kg-slot-info { display: flex; flex-direction: column; }
+.kg-slot-info small { color: var(--kg-mute); }
+.kg-slot-acts { display: flex; gap: 6px; }
+
+.kg-settings { width: 100%; text-align: left; background: var(--kg-bg); border: 1px solid var(--kg-line); border-radius: 12px; padding: 6px 16px 14px; box-sizing: border-box; }
+.kg-settings h3 { margin: 14px 0 6px; font-size: .8em; text-transform: uppercase; letter-spacing: .12em; color: var(--kg-acc); }
+.kg-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #222b37; flex-wrap: wrap; }
+.kg-seg { display: flex; gap: 2px; flex-wrap: wrap; }
+.kg-seg button { background: #1f2732; color: #cfd6de; border: 1px solid #334052; border-radius: 6px; padding: 5px 10px; }
+.kg-seg button.on { background: var(--kg-acc); color: #111; border-color: var(--kg-acc); }
+.kg-range { display: flex; align-items: center; gap: 8px; }
+.kg-range input { accent-color: var(--kg-acc); width: 160px; }
+.kg-range output { min-width: 2.5em; text-align: right; color: var(--kg-mute); }
+
+/* ---- события ---- */
 .kg-modal { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(0, 0, 0, .45); padding: 70px 12px 12px; }
-.kg-card { background: #151b23; border: 1px solid #2c3746; border-radius: 12px; max-width: 560px; width: 100%; max-height: calc(100vh - 90px); overflow: auto; padding: 18px 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
-.kg-meta { color: #8f9bab; font-size: 13px; }
-.kg-kind { color: #ffb547; }
+.kg-card { background: var(--kg-bg); border: 1px solid var(--kg-line); border-radius: 12px; max-width: 580px; width: 100%; max-height: calc(100vh - 90px); overflow: auto; padding: 18px 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); box-sizing: border-box; }
+.kg-meta { color: var(--kg-mute); font-size: .9em; }
+.kg-kind { color: var(--kg-acc); }
 .kg-strike, .kg-bridge { color: #ff8a73; }
-.kg-h { margin: 4px 0 10px; font-size: 22px; }
+.kg-h { margin: 4px 0 10px; font-size: 1.55em; }
+.kg-sum { background: #0f141b; border: 1px solid var(--kg-line); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+.kg-sum-row { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding-top: 6px; }
+.kg-sum-row b { font-size: 1.35em; }
+.kg-sum-row small { grid-column: 1 / -1; color: var(--kg-mute); }
+.kg-ok b { color: #7fe0a0; } .kg-bad b { color: #ff8a73; }
 .kg-fig { margin: 0 0 10px; }
 .kg-fig img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; display: block; background: #0d1117; }
-.kg-fig figcaption { font-size: 11px; color: #8f9bab; margin-top: 4px; }
+.kg-fig figcaption { font-size: .8em; color: var(--kg-mute); margin-top: 4px; }
 .kg-fig a, .kg-src { color: #9cc3ff; }
-.kg-text { margin: 0 0 10px; font-size: 15px; }
-.kg-src { font-size: 12px; }
+.kg-text { margin: 0 0 10px; font-size: 1.07em; }
+.kg-src { font-size: .85em; }
 .kg-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 .kg-btns .kg-btn { flex: 1 1 200px; text-align: left; }
 
-.kg-alert { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(120, 0, 0, .35); animation: kg-pulse 1.2s ease-in-out infinite; }
+/* ---- тревога ---- */
+.kg-alert { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(120, 0, 0, .35); animation: kg-pulse 1.2s ease-in-out infinite; pointer-events: none; }
 .kg-alert-box { background: #b3261e; padding: 22px 34px; border-radius: 12px; text-align: center; box-shadow: 0 0 80px rgba(255, 40, 40, .5); }
 .kg-alert-title { font-size: clamp(26px, 5vw, 40px); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .kg-alert.kg-clear { background: rgba(0, 80, 30, .3); animation: none; }
 .kg-clear .kg-alert-box { background: #1e7a3c; box-shadow: none; }
 @keyframes kg-pulse { 50% { background: rgba(120, 0, 0, .15); } }
 @media (prefers-reduced-motion: reduce) { .kg-alert { animation: none; } }
+.kg-skip { position: fixed; z-index: 35; right: 16px; bottom: 40px; width: 52px; height: 44px; border-radius: 10px; border: 1px solid #3a4758; background: rgba(20, 26, 34, .9); color: #fff; font-size: 20px; cursor: pointer; }
+
+.kg-toast { position: fixed; z-index: 60; left: 50%; bottom: 40px; transform: translateX(-50%); background: rgba(20, 26, 34, .95); border: 1px solid #3a4758; border-radius: 10px; padding: 10px 16px; max-width: 90vw; }
+
+/* ---- панель управления городом ---- */
+.kg-gp { position: fixed; z-index: 15; top: 64px; left: 10px; bottom: 30px; width: calc(300px * var(--kg-ui)); display: flex; pointer-events: none; }
+.kg-gp-inner { pointer-events: auto; flex: 1; overflow: auto; background: rgba(16, 21, 28, .94); border: 1px solid var(--kg-line); border-radius: 12px; padding: 10px; }
+.kg-gp-toggle { pointer-events: auto; align-self: flex-start; order: 2; margin-left: 6px; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--kg-line); background: rgba(16, 21, 28, .94); color: #fff; }
+.kg-gp.collapsed { width: auto; }
+.kg-gp.collapsed .kg-gp-inner { display: none; }
+.kg-gp-title { font-weight: 700; font-size: 1.1em; margin: 2px 4px 8px; }
+.kg-gp section { border-top: 1px solid #222b37; }
+.kg-gp-head { width: 100%; text-align: left; background: none; border: 0; color: #eef1f4; padding: 9px 4px; font-weight: 600; }
+.kg-gp-head::after { content: '›'; float: right; color: var(--kg-mute); transition: transform .15s; }
+.kg-gp section.open .kg-gp-head::after { transform: rotate(90deg); }
+.kg-gp-sec { display: none; padding: 0 4px 10px; }
+.kg-gp section.open .kg-gp-sec { display: block; }
+.kg-gp h4 { margin: 10px 0 4px; font-size: .85em; color: var(--kg-mute); font-weight: 500; }
+.kg-gp-row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.kg-gp-row span { color: #c3ccd6; }
+.kg-gp-btn { width: 100%; margin-top: 6px; text-align: left; background: #1f2732; color: #eef1f4; border: 1px solid #334052; border-radius: 8px; padding: 7px 10px; }
+.kg-gp-btn small { float: right; color: var(--kg-acc); }
+.kg-gp-btn:disabled { opacity: .45; cursor: default; }
+.kg-gp-btn.on { background: var(--kg-acc); color: #111; border-color: var(--kg-acc); }
+.kg-gp-pair { display: flex; gap: 4px; }
+.kg-gp input[type=range] { width: 100%; accent-color: var(--kg-acc); }
+
+/* место под HUD: панель объекта и кнопки Cesium ниже верхней полосы */
+#panel { top: 68px; max-height: calc(100% - 80px); }
+.cesium-viewer-toolbar { top: 66px; }
 
 @media (max-width: 700px) {
   .kg-hud { font-size: 12px; gap: 4px 10px; padding: 6px 8px; }
   .kg-date { min-width: 0; }
   .kg-meters { gap: 2px 10px; }
+  .kg-gp { top: 92px; width: calc(100vw - 20px); }
+  .kg-gp.collapsed { width: auto; }
 }
-
-/* место под HUD: панель объекта и кнопки Cesium ниже верхней полосы */
-#panel { top: 68px; max-height: calc(100% - 80px); }
-.cesium-viewer-toolbar { top: 66px; }
+.kg-dl { color: #9cc3ff; font-size: .9em; margin-top: 6px; }
