@@ -25,3 +25,5 @@
   https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9 — подпись выводится на карте.
 
 - `metro.geojson` — станции метро из Wikidata (CC0), линии соединяют соседние станции по прямой.
+
+- `roads.geojson` — главные дороги (motorway/trunk/primary) © участники OpenStreetMap, ODbL 1.0, через Overpass API 2026-12-01; собирает `tools/roads.js` (склейка, упрощение Дугласа — Пекера ~12 м).
