@@ -127,6 +127,9 @@
     // антикоррупционные органы замечают нечестных
     for (const [id, p] of Object.entries(G.staff)) if (p && p.hon <= 4 && Math.random() < (5 - p.hon) * 0.0012 * (G.antiCorr ? 1.6 : 1)) openCase(G, id, pick(['НАБУ', 'СБУ', 'ДБР', 'Нацполіція']));
     advanceCases(G);
+    // вакансия дольше 20 дней — назначается исполняющий обязанности (обычный чиновник)
+    G.vacant ||= {};
+    for (const [id] of POSTS) { if (G.staff[id]) { delete G.vacant[id]; continue; } G.vacant[id] = (G.vacant[id] || 0) + 1; if (G.vacant[id] > 20) { G.staff[id] = Object.assign(person('career'), { acting: true }); delete G.vacant[id]; } }
     // олигархи раз в ~3 недели приходят с предложением
     const settled = G.date > '2022-10-10'; // первые дни — без случайных визитёров
     if (settled && Math.random() < 1 / 22) {
@@ -137,8 +140,9 @@
           { label: T.refuse, onPick: () => { G.olig[o.id] = Math.max(0, G.olig[o.id] - 25); gm.applyEffects({ trust: 2 }); } }] } });
     }
     // мажоры: скандалы с детьми чиновников и бизнеса
-    if (settled && Math.random() < 1 / 40) {
-      const p = pick(Object.values(G.staff).filter(Boolean));
+    const filled = Object.values(G.staff).filter(Boolean);
+    if (settled && filled.length && Math.random() < 1 / 40) {
+      const p = pick(filled);
       gm.queue({ ev: { kind: 'corruption', date: G.date, title: W('Скандал з «мажором»', 'Скандал с «мажором»', 'A “golden youth” scandal'),
         text: W(`Син чиновника (${p.name}) на дорогому позашляховику влетів у зупинку під час комендантської години. Відео в мережі.`, `Сын чиновника (${p.name}) на дорогом внедорожнике влетел в остановку во время комендантского часа. Видео в сети.`, `The son of an official (${p.name}) crashed an expensive SUV into a bus stop during curfew. The video is online.`),
         options: [{ label: W('Вимагати відставки посадовця', 'Требовать отставки чиновника', 'Demand the official resign'), onPick: () => { const id = Object.keys(G.staff).find(k => G.staff[k] === p); if (id) G.staff[id] = null; gm.applyEffects({ trust: 3 }); } }, { label: W('Це справа поліції, не міста', 'Это дело полиции, не города', 'A police matter, not the city’s'), effects: { trust: -3 } }] } });

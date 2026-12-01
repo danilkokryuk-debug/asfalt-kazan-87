@@ -33,17 +33,47 @@
   function hit(id, n) { const G = game && game.G; if (!G || !G.dist || !G.dist[id]) return; G.dist[id].off -= n * 1.5; G.dist[id].dmg += n; }
   function boost(id, v) { const G = game && game.G; if (!G || !G.dist || !G.dist[id]) return; G.dist[id].off += v; }
 
+  // своя жизнь районов: местные события раз в несколько дней, со своими решениями
+  const LOC = { holosiivskyi: ['Голосіївському', 'Голосеевском', 'Holosiivskyi'], darnytskyi: ['Дарницькому', 'Дарницком', 'Darnytskyi'], desnianskyi: ['Деснянському', 'Деснянском', 'Desnianskyi'], dniprovskyi: ['Дніпровському', 'Днепровском', 'Dniprovskyi'], obolonskyi: ['Оболонському', 'Оболонском', 'Obolonskyi'], pecherskyi: ['Печерському', 'Печерском', 'Pecherskyi'], podilskyi: ['Подільському', 'Подольском', 'Podilskyi'], sviatoshynskyi: ['Святошинському', 'Святошинском', 'Sviatoshynskyi'], solomianskyi: ['Солом’янському', 'Соломенском', 'Solomianskyi'], shevchenkivskyi: ['Шевченківському', 'Шевченковском', 'Shevchenkivskyi'] };
+  const LOCAL = [
+    [['Прорив водогону', 'Прорыв водопровода', 'Water main burst'], ['Вода б’є з-під асфальту, кілька будинків без води.', 'Вода бьёт из-под асфальта, несколько домов без воды.', 'Water gushes from the asphalt; several blocks are dry.'],
+      [[['Аварійна бригада зараз (−30 млн)', 'Аварийная бригада сейчас (−30 млн)', 'Emergency crew now (−30m)'], { budget: -30 }, 2], [['У плановому порядку', 'В плановом порядке', 'Scheduled repair'], { water: -3 }, -3]]],
+    [['Протест проти забудови скверу', 'Протест против застройки сквера', 'Protest against building on a park'], ['Мешканці стали живим ланцюгом перед парканом забудовника.', 'Жители встали живой цепью перед забором застройщика.', 'Residents form a human chain at the developer’s fence.'],
+      [[['Зупинити будівництво', 'Остановить стройку', 'Halt the construction'], { econ: -1 }, 5], [['Дозволити: інвестиції важливі (+60 млн)', 'Разрешить: инвестиции важны (+60 млн)', 'Allow it: investment matters (+60m)'], { budget: 60 }, -5]]],
+    [['Двори без світла після аварії', 'Дворы без света после аварии', 'Blocks dark after a fault'], ['Згоріла кабельна лінія, кілька кварталів без світла.', 'Сгорела кабельная линия, несколько кварталов без света.', 'A cable burned out; several blocks lost power.'],
+      [[['Пересувні генератори у двори (−15 млн)', 'Передвижные генераторы во дворы (−15 млн)', 'Mobile generators to the yards (−15m)'], { budget: -15, morale: 1 }, 3], [['Чекати енергетиків', 'Ждать энергетиков', 'Wait for the grid crews'], {}, -2]]],
+    [['Сміттєвий колапс', 'Мусорный коллапс', 'Rubbish piling up'], ['Через пальне й блекаути сміття не вивозять тиждень.', 'Из-за топлива и блэкаутов мусор не вывозят неделю.', 'Fuel shortages and blackouts halted collection for a week.'],
+      [[['Додаткові сміттєвози (−20 млн)', 'Дополнительные мусоровозы (−20 млн)', 'Extra trucks (−20m)'], { budget: -20 }, 2], [['Звернутися до підрядника', 'Обратиться к подрядчику', 'Lean on the contractor'], {}, -3]]],
+    [['Волонтери відкрили хаб допомоги', 'Волонтёры открыли хаб помощи', 'Volunteers open an aid hub'], ['У колишньому кінотеатрі — їжа, зарядка, психологи.', 'В бывшем кинотеатре — еда, зарядка, психологи.', 'In a former cinema: food, charging, counsellors.'],
+      [[['Передати приміщення безкоштовно', 'Передать помещение бесплатно', 'Give them the premises free'], { morale: 2 }, 4], [['Надати грант (−10 млн)', 'Дать грант (−10 млн)', 'Give a grant (−10m)'], { budget: -10, morale: 3 }, 5]]],
+    [['Нічні вечірки під час комендантської', 'Ночные вечеринки во время комендантского', 'Curfew-breaking parties'], ['Сусіди скаржаться на шум і «мажорів» на дорогих авто.', 'Соседи жалуются на шум и «мажоров» на дорогих авто.', 'Neighbours complain about noise and rich kids in fancy cars.'],
+      [[['Рейди поліції', 'Рейды полиции', 'Police raids'], { safety: 2 }, 2], [['Не втручатися', 'Не вмешиваться', 'Stay out of it'], {}, -2]]],
+    [['Школа просить ремонт укриття', 'Школа просит ремонт укрытия', 'A school asks for a shelter repair'], ['Батьки зібрали підписи: діти сидять у підвалі без вентиляції.', 'Родители собрали подписи: дети сидят в подвале без вентиляции.', 'Parents petition: children shelter in a basement without ventilation.'],
+      [[['Відремонтувати (−25 млн)', 'Отремонтировать (−25 млн)', 'Repair it (−25m)'], { budget: -25, safety: 1 }, 4], [['У наступному бюджеті', 'В следующем бюджете', 'Next year’s budget'], {}, -3]]],
+    [['Безпритульні тварини після обстрілів', 'Бездомные животные после обстрелов', 'Animals left homeless by strikes'], ['Зоозахисники просять місце для тимчасового притулку.', 'Зоозащитники просят место для временного приюта.', 'Animal-welfare groups ask for a temporary shelter.'],
+      [[['Виділити приміщення (−5 млн)', 'Выделить помещение (−5 млн)', 'Provide premises (−5m)'], { budget: -5, morale: 1 }, 2], [['Нема ресурсу', 'Нет ресурса', 'No resources'], {}, -1]]]
+  ];
+  function localEvent(G, gm) {
+    const id = IDS[Math.floor(Math.random() * IDS.length)], [title, text, opts] = LOCAL[Math.floor(Math.random() * LOCAL.length)], loc = LOC[id];
+    gm.queue({ ev: { kind: 'district', date: G.date, district: id,
+      title: { uk: `${title[0]} у ${loc[0]} районі`, ru: `${title[1]} в ${loc[1]} районе`, en: `${title[2]} in ${loc[2]} district` }, text: { uk: text[0], ru: text[1], en: text[2] },
+      options: opts.map(([label, fx, dOff]) => ({ label: { uk: label[0], ru: label[1], en: label[2] }, effects: fx, onPick: () => boost(id, dOff) })) } });
+  }
+
   (window.kyivDaily ||= []).push((G, gm) => {
     game = gm; init(G);
     for (const id of IDS) {
       const d = G.dist[id];
       d.off *= 0.985; // местные обиды и симпатии со временем сглаживаются
+      const head = G.staff && G.staff['rda' + IDS.indexOf(id)]; // глава РДА: компетентный быстрее разгребает и меньше раздражает людей
+      if (head) { d.off += (head.comp - 5) * 0.01; d.dmg = Math.max(0, d.dmg - (head.comp - 5) * 0.03); } else d.off -= 0.03;
       d.dmg = Math.max(0, d.dmg - 0.15 * (1 + (G.rescue || 0) / 3));
       if (d.dmg > 5) d.off -= 0.05;
       // население реагирует на долгие блэкауты: часть уезжает, весной возвращается
       const s = state(G, id);
       if (s.hours > 14) d.pop = Math.round(d.pop * 0.9995); else if (d.pop < (game.GRID.districts.find(x => x.id === id) || {}).pop) d.pop = Math.round(d.pop * 1.0002);
     }
+    if (G.date > '2022-10-10' && Math.random() < 1 / 6) localEvent(G, gm);
     paint();
   });
 

@@ -21,9 +21,14 @@
   }
   function applyNight() {
     const v = window.kyivViewer, G = window.kyivGame && window.kyivGame.G; if (!v) return;
-    const mode = set().night, want = mode === 'always' || (mode !== 'never' && (cinematic || Date.now() < nightUntil));
+    const mode = set().night, h = window.kyivGame ? window.kyivGame.hour : 12, slow = G && G.speed <= 4;
+    const dark = cinematic || Date.now() < nightUntil ? 1 : mode === 'always' ? 1 : mode === 'never' || !slow ? 0 : h < 5 || h >= 21 ? 1 : h < 7 ? (7 - h) / 2 : h > 19 ? (h - 19) / 2 : 0;
+    const want = dark > 0.5;
     const layer = v.imageryLayers.get(0);
-    if (layer) Object.assign(layer, want ? { brightness: 0.32, contrast: 1.25, saturation: 0.55, gamma: 1.15 } : { brightness: 1, contrast: 1, saturation: 1, gamma: 1 });
+    // плавные сумерки: яркость и насыщенность по степени темноты
+    if (layer) Object.assign(layer, { brightness: 1 - 0.68 * dark, contrast: 1 + 0.25 * dark, saturation: 1 - 0.45 * dark, gamma: 1 + 0.15 * dark });
+    if (Math.abs(dark - (applyNight.last ?? -1)) < 0.04 && want === isNight) return;
+    applyNight.last = dark;
     buildLights();
     if (lights) {
       lights.show = want;
@@ -36,7 +41,8 @@
   }
   window.addEventListener('kyiv:cinematic', e => { cinematic = e.detail; if (!e.detail) nightUntil = Date.now() + 25000; applyNight(); setTimeout(applyNight, 25500); });
   window.addEventListener('kyiv:settings', applyNight);
-  window.addEventListener('kyiv:tick', () => { if (isNight) applyNight(); });
+  window.addEventListener('kyiv:tick', () => { if (isNight) { applyNight.last = -1; applyNight(); } });
+  window.addEventListener('kyiv:hour', () => applyNight());
   window.addEventListener('kyiv:menu', () => { cinematic = false; nightUntil = 0; applyNight(); if (lights) lights.show = false; });
 
   // ---------- звук ----------
