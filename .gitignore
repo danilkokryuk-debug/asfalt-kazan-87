@@ -15,3 +15,5 @@ android-app/signing/
 android-app/out/
 yandex/www/
 yandex/*.zip
+
+kyiv/js/config.js

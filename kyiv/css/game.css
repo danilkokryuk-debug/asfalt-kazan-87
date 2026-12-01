@@ -1,0 +1,61 @@
+/* Игровой слой: HUD, титульный экран, карточки событий, тревога */
+.kg-hud, .kg-title, .kg-modal, .kg-alert { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #eef1f4; }
+.kg-hud button, .kg-title button, .kg-modal button { font: inherit; cursor: pointer; }
+
+.kg-hud { position: fixed; top: 0; left: 0; right: 0; min-height: 56px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 6px 14px; background: rgba(14, 18, 24, .88); backdrop-filter: blur(6px); border-bottom: 1px solid #2a3340; }
+.kg-brand { display: flex; flex-direction: column; line-height: 1.1; font-weight: 700; }
+.kg-beta { font-size: 10px; letter-spacing: .2em; color: #ffb547; }
+.kg-date { font-weight: 600; min-width: 150px; }
+.kg-speed { display: flex; gap: 2px; }
+.kg-speed button, .kg-lang button { background: #1f2732; color: #cfd6de; border: 1px solid #334052; border-radius: 6px; padding: 4px 8px; font-size: 12px; }
+.kg-speed button.on, .kg-lang button.on { background: #ffb547; color: #111; border-color: #ffb547; }
+.kg-meters { display: flex; flex-wrap: wrap; gap: 4px 14px; flex: 1; }
+.kg-m b { font-weight: 500; color: #8f9bab; margin-right: 3px; }
+.kg-m.kg-warn { color: #ff8a73; }
+.kg-lang { display: flex; gap: 2px; }
+
+.kg-title { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(10, 14, 20, .55), rgba(10, 14, 20, .9)); }
+.kg-title-box { text-align: center; max-width: 560px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.kg-beta-big { font-weight: 800; letter-spacing: .4em; font-size: 15px; color: #111; background: #ffb547; padding: 3px 10px 3px 14px; border-radius: 4px; }
+.kg-title h1 { margin: 0; font-size: clamp(34px, 7vw, 60px); letter-spacing: .01em; }
+.kg-title p { margin: 0; color: #c3ccd6; font-size: 17px; }
+.kg-title small { color: #8f9bab; max-width: 420px; }
+.kg-title-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 8px 0; }
+
+.kg-btn { background: #ffb547; color: #111; border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 600; }
+.kg-btn:hover { filter: brightness(1.08); }
+.kg-btn2 { background: #1f2732; color: #eef1f4; border: 1px solid #3a4758; }
+.kg-btn:focus-visible, .kg-hud button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.kg-modal { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(0, 0, 0, .45); padding: 70px 12px 12px; }
+.kg-card { background: #151b23; border: 1px solid #2c3746; border-radius: 12px; max-width: 560px; width: 100%; max-height: calc(100vh - 90px); overflow: auto; padding: 18px 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.kg-meta { color: #8f9bab; font-size: 13px; }
+.kg-kind { color: #ffb547; }
+.kg-strike, .kg-bridge { color: #ff8a73; }
+.kg-h { margin: 4px 0 10px; font-size: 22px; }
+.kg-fig { margin: 0 0 10px; }
+.kg-fig img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; display: block; background: #0d1117; }
+.kg-fig figcaption { font-size: 11px; color: #8f9bab; margin-top: 4px; }
+.kg-fig a, .kg-src { color: #9cc3ff; }
+.kg-text { margin: 0 0 10px; font-size: 15px; }
+.kg-src { font-size: 12px; }
+.kg-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.kg-btns .kg-btn { flex: 1 1 200px; text-align: left; }
+
+.kg-alert { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(120, 0, 0, .35); animation: kg-pulse 1.2s ease-in-out infinite; }
+.kg-alert-box { background: #b3261e; padding: 22px 34px; border-radius: 12px; text-align: center; box-shadow: 0 0 80px rgba(255, 40, 40, .5); }
+.kg-alert-title { font-size: clamp(26px, 5vw, 40px); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.kg-alert.kg-clear { background: rgba(0, 80, 30, .3); animation: none; }
+.kg-clear .kg-alert-box { background: #1e7a3c; box-shadow: none; }
+@keyframes kg-pulse { 50% { background: rgba(120, 0, 0, .15); } }
+@media (prefers-reduced-motion: reduce) { .kg-alert { animation: none; } }
+
+@media (max-width: 700px) {
+  .kg-hud { font-size: 12px; gap: 4px 10px; padding: 6px 8px; }
+  .kg-date { min-width: 0; }
+  .kg-meters { gap: 2px 10px; }
+}
+
+/* место под HUD: панель объекта и кнопки Cesium ниже верхней полосы */
+#panel { top: 68px; max-height: calc(100% - 80px); }
+.cesium-viewer-toolbar { top: 66px; }

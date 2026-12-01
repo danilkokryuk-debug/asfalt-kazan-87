@@ -16,7 +16,7 @@ self.addEventListener('activate', e => e.waitUntil(
 // Чего нет в кэше (картинки сцен) — из сети, и сразу в кэш.
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
-  if (r.method !== 'GET' || u.origin !== location.origin) return;
+  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/kyiv/')) return; // kyiv/ — отдельная игра со своими версиями
   e.respondWith(caches.match(r, { ignoreSearch: true }).then(hit => hit || fetch(r).then(res => {
     if (res.ok) { const c = res.clone(); caches.open(VERSION).then(x => x.put(r, c)); }
     return res;

@@ -1,0 +1,2103 @@
+{
+ "about": "Тексты title/text/choice — {uk,ru,en}. Реальные события Киева 01.10.2022–01.12.2026 — опора кампании. Люди обезличены (только должности), задержания = подозрения, не приговоры. effects — черновик баланса: power/water/heat — доля города без услуги в % (отрицательно), transit — % сети, trust — очки доверия, budget — млн грн. attack — сколько целей в волне (если известно из источника). Картинки — только Wikimedia Commons, метаданные: node kyiv/tools/history-check.js --commons",
+ "districts": [
+  "holosiivskyi",
+  "darnytskyi",
+  "desnianskyi",
+  "dniprovskyi",
+  "obolonskyi",
+  "pecherskyi",
+  "podilskyi",
+  "sviatoshynskyi",
+  "solomianskyi",
+  "shevchenkivskyi",
+  "city",
+  "oblast"
+ ],
+ "kinds": [
+  "strike",
+  "energy",
+  "water",
+  "heat",
+  "metro",
+  "bridge",
+  "civil",
+  "protest",
+  "corruption",
+  "security",
+  "politics",
+  "aid",
+  "construction",
+  "culture",
+  "truce"
+ ],
+ "events": [
+  {
+   "id": "2022-10-10-strike",
+   "date": "2022-10-10",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Ранок ракет",
+    "ru": "Утро ракет",
+    "en": "Morning of missiles"
+   },
+   "text": {
+    "uk": "Перший масований ракетний удар по центру Києва в годину пік, зокрема Х-101. Влучання біля парку Шевченка та на перехрестях, місто частково без світла.",
+    "ru": "Первый массированный ракетный удар по центру Киева в час пик, в том числе Х-101. Попадания возле парка Шевченко и на перекрёстках, город частично без света.",
+    "en": "The first massive missile strike on central Kyiv at rush hour, including Kh-101s. Hits near Shevchenko Park and at intersections; parts of the city lose power."
+   },
+   "effects": {
+    "power": -30,
+    "trust": 5
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2022-10-17-shahed",
+   "date": "2022-10-17",
+   "kind": "strike",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "Перша хвиля «шахедів»",
+    "ru": "Первая волна «шахедов»",
+    "en": "First wave of Shaheds"
+   },
+   "text": {
+    "uk": "Близько 28 ударних дронів Shahed-136 вранці атакують місто. Більшість збито, але є влучання в житловий будинок.",
+    "ru": "Около 28 ударных дронов Shahed-136 утром атакуют город. Большинство сбиты, но есть попадания в жилой дом.",
+    "en": "About 28 Shahed-136 attack drones hit the city in the morning. Most are shot down, but one strikes an apartment building."
+   },
+   "attack": {
+    "drones": 28
+   },
+   "effects": {
+    "trust": 3
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2022-10-31-water",
+   "date": "2022-10-31",
+   "kind": "water",
+   "district": "city",
+   "title": {
+    "uk": "Місто без води",
+    "ru": "Город без воды",
+    "en": "City without water"
+   },
+   "text": {
+    "uk": "Удар по енергетиці області: близько 80% споживачів Києва без води, лівий берег, Печерський, Солом'янський і Голосіївський райони — без водопостачання й частково без світла.",
+    "ru": "Удар по энергетике области: около 80% потребителей Киева без воды, левый берег, Печерский, Соломенский и Голосеевский районы — без водоснабжения и частично без света.",
+    "en": "A strike on the region's power grid leaves about 80% of Kyiv without water; the left bank, Pecherskyi, Solomianskyi and Holosiivskyi districts lose water and partly power."
+   },
+   "effects": {
+    "water": -80,
+    "power": -40,
+    "trust": -5
+   },
+   "source": "https://www.bbc.com/ukrainian/news-63453604",
+   "image": null
+  },
+  {
+   "id": "2022-11-22-punkty",
+   "date": "2022-11-22",
+   "kind": "civil",
+   "district": "city",
+   "title": {
+    "uk": "Пункти незламності",
+    "ru": "Пункты несокрушимости",
+    "en": "Invincibility Points"
+   },
+   "text": {
+    "uk": "Запускаються пункти незламності: тепло, зв'язок, зарядка телефонів і гарячий чай у школах та ДСНС. Місту треба відкрити сотні таких точок до морозів.",
+    "ru": "Запускаются пункты несокрушимости: тепло, связь, зарядка телефонов и горячий чай в школах и ГСЧС. Городу нужно открыть сотни таких точек до морозов.",
+    "en": "Invincibility Points open: heat, connectivity, phone charging and hot tea in schools and emergency service sites. The city must open hundreds before the frost."
+   },
+   "effects": {
+    "budget": -150,
+    "trust": 8
+   },
+   "source": "https://uk.wikipedia.org/wiki/Пункти_незламності",
+   "image": null
+  },
+  {
+   "id": "2022-11-23-blackout",
+   "date": "2022-11-23",
+   "kind": "energy",
+   "district": "city",
+   "title": {
+    "uk": "Повний блекаут",
+    "ru": "Полный блэкаут",
+    "en": "Total blackout"
+   },
+   "text": {
+    "uk": "Після удару Х-101 по енергосистемі Київ повністю без світла, вода й тепло зникають слідом за насосами. Відновлення триває кілька днів.",
+    "ru": "После удара Х-101 по энергосистеме Киев целиком без света, вода и тепло отключаются вслед за насосами. Восстановление занимает дни.",
+    "en": "After Kh-101 strikes on the grid all of Kyiv is without power; water and heat fail as the pumps stop. Restoration takes days."
+   },
+   "effects": {
+    "power": -100,
+    "water": -70,
+    "heat": -50,
+    "trust": -5
+   },
+   "source": "https://uk.wikipedia.org/wiki/Удари_по_об'єктах_енергетичної_інфраструктури_України_під_час_російсько-української_війни",
+   "image": null
+  },
+  {
+   "id": "2022-12-14-drones",
+   "date": "2022-12-14",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "13 дронів — 13 збитих",
+    "ru": "13 дронов — 13 сбитых",
+    "en": "13 drones, 13 downed"
+   },
+   "text": {
+    "uk": "Ранкова атака 13 дронами, ППО збиває всі. Постраждалих немає.",
+    "ru": "Утренняя атака 13 дронами, ПВО сбивает все. Пострадавших нет.",
+    "en": "A morning attack by 13 drones; air defence downs them all. No casualties."
+   },
+   "attack": {
+    "drones": 13
+   },
+   "effects": {
+    "trust": 5
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2022-12-16-massive",
+   "date": "2022-12-16",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "60 ракет по країні",
+    "ru": "60 ракет по стране",
+    "en": "60 missiles across the country"
+   },
+   "text": {
+    "uk": "38 крилатих ракет повітряного базування і 22 «Калібри» по енергетиці. Київ знову на аварійних відключеннях, метро зупиняється.",
+    "ru": "38 крылатых ракет воздушного базирования и 22 «Калибра» по энергетике. Киев снова на аварийных отключениях, метро останавливается.",
+    "en": "38 air-launched cruise missiles and 22 Kalibrs hit the grid. Kyiv is back on emergency outages; the metro stops."
+   },
+   "attack": {
+    "cruise": 60
+   },
+   "effects": {
+    "power": -60,
+    "transit": -40
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2022-12-19-shahed",
+   "date": "2022-12-19",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Дрони з Азову",
+    "ru": "Дроны с Азова",
+    "en": "Drones from the Azov coast"
+   },
+   "text": {
+    "uk": "23 «шахеди», запущені з узбережжя Азовського моря; 18 збито над Києвом. Пошкоджено об'єкти критичної інфраструктури.",
+    "ru": "23 «шахеда», запущенных с побережья Азовского моря; 18 сбиты над Киевом. Повреждены объекты критической инфраструктуры.",
+    "en": "23 Shaheds launched from the Sea of Azov coast; 18 downed over Kyiv. Critical infrastructure damaged."
+   },
+   "attack": {
+    "drones": 23
+   },
+   "effects": {
+    "power": -15
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2022-12-29-power",
+   "date": "2022-12-29",
+   "kind": "energy",
+   "district": "city",
+   "title": {
+    "uk": "40% без світла",
+    "ru": "40% без света",
+    "en": "40% without power"
+   },
+   "text": {
+    "uk": "Ракетний удар перед Новим роком: 16 ракет збито над містом, але 40% киян без електрики.",
+    "ru": "Ракетный удар перед Новым годом: 16 ракет сбиты над городом, но 40% киевлян без электричества.",
+    "en": "A pre-New Year missile strike: 16 missiles downed over the city, yet 40% of residents lose electricity."
+   },
+   "attack": {
+    "cruise": 16
+   },
+   "effects": {
+    "power": -40
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2023-01-02-drones",
+   "date": "2023-01-02",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Новорічна ніч дронів",
+    "ru": "Новогодняя ночь дронов",
+    "en": "New Year night of drones"
+   },
+   "text": {
+    "uk": "Щонайменше 60 дронів у перші ночі року; частина проривається крізь ППО.",
+    "ru": "Не менее 60 дронов в первые ночи года; часть прорывается сквозь ПВО.",
+    "en": "At least 60 drones in the first nights of the year; some get through air defence."
+   },
+   "attack": {
+    "drones": 60
+   },
+   "effects": {
+    "power": -10
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Kyiv_after_Russian_attack,_2023-01-02_(02).jpg"
+  },
+  {
+   "id": "2023-01-14-s400",
+   "date": "2023-01-14",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Ракети С-400 з Брянська",
+    "ru": "Ракеты С-400 из Брянска",
+    "en": "S-400 missiles from Bryansk"
+   },
+   "text": {
+    "uk": "По Києву б'ють ракетами С-400 з Брянської області — підлітний час мінімальний, тривога майже не встигає.",
+    "ru": "По Киеву бьют ракетами С-400 с территории Брянской области — подлётное время минимальное, тревога почти не успевает.",
+    "en": "S-400 missiles fired from Bryansk Oblast: flight time is so short the siren barely sounds in time."
+   },
+   "attack": {
+    "ballistic": 2
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2023-04-28-pause-end",
+   "date": "2023-04-28",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Кінець затишшя",
+    "ru": "Конец затишья",
+    "en": "End of the lull"
+   },
+   "text": {
+    "uk": "Перша атака на Київ після майже двомісячної паузи.",
+    "ru": "Первая атака на Киев после почти двухмесячной паузы.",
+    "en": "The first attack on Kyiv after a pause of almost two months."
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2023-05-16-kinzhal",
+   "date": "2023-05-16",
+   "kind": "strike",
+   "district": "solomianskyi",
+   "title": {
+    "uk": "Ніч «Кинджалів»",
+    "ru": "Ночь «Кинжалов»",
+    "en": "Night of the Kinzhals"
+   },
+   "text": {
+    "uk": "18 ракет за кілька хвилин: 9 «Калібрів», 6 «Кинджалів», 3 «Іскандери». Майже все збито, уламки падають на Солом'янський район.",
+    "ru": "18 ракет за несколько минут: 9 «Калибров», 6 «Кинжалов», 3 «Искандера». Почти всё сбито, обломки падают на Соломенский район.",
+    "en": "18 missiles in minutes: 9 Kalibrs, 6 Kinzhals, 3 Iskanders. Nearly all downed; debris falls on Solomianskyi district."
+   },
+   "attack": {
+    "cruise": 9,
+    "ballistic": 9
+   },
+   "effects": {
+    "trust": 5
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Kyiv_after_Russian_attack,_2023-05-16_(01).webp"
+  },
+  {
+   "id": "2023-05-28-kyiv-day",
+   "date": "2023-05-28",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Атака в День Києва",
+    "ru": "Атака в День Киева",
+    "en": "Attack on Kyiv Day"
+   },
+   "text": {
+    "uk": "59 «шахедів» у ніч на День Києва, 36 збито в місті та області.",
+    "ru": "59 «шахедов» в ночь на День Киева, 36 сбиты в городе и области.",
+    "en": "59 Shaheds on the night before Kyiv Day; 36 downed over the city and region."
+   },
+   "attack": {
+    "drones": 59
+   },
+   "effects": {
+    "trust": 2
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Kyiv_after_Russian_attack,_2023-05-28_(01).jpg"
+  },
+  {
+   "id": "2023-05-29-daylight",
+   "date": "2023-05-29",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Балістика вдень",
+    "ru": "Баллистика днём",
+    "en": "Ballistics in daylight"
+   },
+   "text": {
+    "uk": "Денний удар «Іскандерами» в робочий час — люди біжать у метро.",
+    "ru": "Дневной удар «Искандерами» в рабочее время — люди бегут в метро.",
+    "en": "A daytime Iskander strike during working hours: people run to the metro."
+   },
+   "attack": {
+    "ballistic": 11
+   },
+   "effects": {
+    "transit": -10
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2023-06-01-shelter",
+   "date": "2023-06-01",
+   "kind": "civil",
+   "district": "desnianskyi",
+   "title": {
+    "uk": "Зачинене укриття",
+    "ru": "Закрытое укрытие",
+    "en": "The locked shelter"
+   },
+   "text": {
+    "uk": "Уночі троє людей, серед них дитина, гинуть біля замкненого укриття поліклініки в Деснянському районі. Скандал: місто перевіряє всі укриття, вимагає цілодобового доступу, згодом чотирьох посадовців судять за службову недбалість.",
+    "ru": "Ночью трое людей, в том числе ребёнок, погибают у запертого укрытия поликлиники в Деснянском районе. Скандал: город проверяет все укрытия, требует круглосуточного доступа, позже четверых должностных лиц судят за служебную халатность.",
+    "en": "At night three people, including a child, die outside a clinic's locked shelter in Desnianskyi district. Scandal: the city inspects every shelter and demands 24/7 access; four officials are later tried for negligence."
+   },
+   "effects": {
+    "trust": -15
+   },
+   "choice": {
+    "uk": "Позапланова перевірка всіх укриттів (дорого, але поверне довіру) чи обмежитися районом",
+    "ru": "Внеплановая проверка всех укрытий (дорого, но вернёт доверие) или ограничиться районом",
+    "en": "Inspect every shelter now (costly, restores trust) or only this district"
+   },
+   "source": "https://suspilne.media/kyiv/741053-zagibel-ludej-bila-zacinenogo-ukritta-v-kievi-sud-rozglane-obvinuvacenna-sodo-posadovciv-i-kerivnictva-polikliniki/",
+   "image": "File:Kyiv_after_Russian_attack,_2023-06-01_(01).jpg"
+  },
+  {
+   "id": "2023-06-13-kh101",
+   "date": "2023-06-13",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Ту-95 з Каспію",
+    "ru": "Ту-95 с Каспия",
+    "en": "Tu-95s from the Caspian"
+   },
+   "text": {
+    "uk": "Крилаті Х-101/Х-555 з бомбардувальників Ту-95МС; усі збито.",
+    "ru": "Крылатые Х-101/Х-555 с бомбардировщиков Ту-95МС; все сбиты.",
+    "en": "Kh-101/Kh-555 cruise missiles from Tu-95MS bombers; all downed."
+   },
+   "effects": {
+    "trust": 3
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2023-06-16-delegation",
+   "date": "2023-06-16",
+   "kind": "politics",
+   "district": "city",
+   "title": {
+    "uk": "Удар під час візиту",
+    "ru": "Удар во время визита",
+    "en": "Strike during a visit"
+   },
+   "text": {
+    "uk": "6 «Калібрів» і 6 «Кинджалів» за годину до приїзду африканської мирної делегації. Протокол безпеки для іноземних гостей.",
+    "ru": "6 «Калибров» и 6 «Кинжалов» за час до приезда африканской мирной делегации. Протокол безопасности для иностранных гостей.",
+    "en": "6 Kalibrs and 6 Kinzhals an hour before an African peace delegation arrives. Security protocol for foreign guests."
+   },
+   "attack": {
+    "cruise": 6,
+    "ballistic": 6
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2023-09-21-strike",
+   "date": "2023-09-21",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Осінній удар по інфраструктурі",
+    "ru": "Осенний удар по инфраструктуре",
+    "en": "Autumn strike on infrastructure"
+   },
+   "text": {
+    "uk": "43 крилаті ракети з 10 бомбардувальників по об'єктах усієї країни, частина — на Київ. Пожежі, постраждалі.",
+    "ru": "43 крылатые ракеты с 10 бомбардировщиков по объектам по всей стране, часть — на Киев. Пожары, пострадавшие.",
+    "en": "43 cruise missiles from 10 bombers against targets nationwide, some at Kyiv. Fires and casualties."
+   },
+   "attack": {
+    "cruise": 43
+   },
+   "effects": {
+    "power": -10
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2023-09-21_(04).webp"
+  },
+  {
+   "id": "2023-11-25-75drones",
+   "date": "2023-11-25",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "75 дронів",
+    "ru": "75 дронов",
+    "en": "75 drones"
+   },
+   "text": {
+    "uk": "Найбільша на той момент дронова атака — близько 75 «шахедів», 71 збито, переважно над Києвом та областю. Знеструмлено будинки в центрі.",
+    "ru": "Крупнейшая на тот момент дроновая атака — около 75 «шахедов», 71 сбит, в основном над Киевом и областью. Обесточены дома в центре.",
+    "en": "The largest drone attack so far: about 75 Shaheds, 71 downed, mostly over Kyiv and the region. Buildings in the centre lose power."
+   },
+   "attack": {
+    "drones": 75
+   },
+   "effects": {
+    "power": -5
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2023-11-25_(01).webp"
+  },
+  {
+   "id": "2023-12-01-podilskyi",
+   "date": "2023-12-01",
+   "kind": "bridge",
+   "district": "podilskyi",
+   "title": {
+    "uk": "Подільський міст: перший проїзд",
+    "ru": "Подольский мост: первый проезд",
+    "en": "Podilskyi Bridge: first crossing"
+   },
+   "text": {
+    "uk": "Через 20 років будівництва Подільсько-Воскресенський міст відкривають — поки лише для спецтранспорту й одного автобусного маршруту.",
+    "ru": "Через 20 лет стройки Подольско-Воскресенский мост открывают — пока только для спецтранспорта и одного автобусного маршрута.",
+    "en": "After 20 years of construction the Podilsko-Voskresenskyi Bridge opens, for now only to service vehicles and one bus route."
+   },
+   "effects": {
+    "transit": 2,
+    "trust": 5
+   },
+   "source": "https://tykyiv.com/news/ofitsiino-podilskii-mist-vidkriiut-dlia-legkovikh-avto-1-grudnia/",
+   "image": null
+  },
+  {
+   "id": "2023-12-08-metro-tunnel",
+   "date": "2023-12-08",
+   "kind": "metro",
+   "district": "holosiivskyi",
+   "title": {
+    "uk": "Протікання в тунелі синьої гілки",
+    "ru": "Течь в тоннеле синей ветки",
+    "en": "Leak in the Blue Line tunnel"
+   },
+   "text": {
+    "uk": "Розгерметизація тунелю між «Деміївською» і «Либідською»: з 9 грудня поїзди між «Деміївською» і «Теремками» не ходять, запускають автобуси. Ремонт затягнеться на місяці.",
+    "ru": "Разгерметизация тоннеля между «Демеевской» и «Лыбедской»: с 9 декабря поезда между «Демеевской» и «Теремками» не ходят, запускают автобусы. Ремонт затянется на месяцы.",
+    "en": "The tunnel between Demiivska and Lybidska loses its seal: from 9 December no trains run between Demiivska and Teremky; buses replace them. Repairs will take months."
+   },
+   "effects": {
+    "transit": -15,
+    "trust": -10,
+    "budget": -300
+   },
+   "choice": {
+    "uk": "Терміновий ремонт підрядником (дорого, швидко) чи власними силами метрополітену",
+    "ru": "Срочный ремонт подрядчиком (дорого, быстро) или своими силами метрополитена",
+    "en": "Urgent repair by a contractor (expensive, fast) or by the metro's own crews"
+   },
+   "source": "https://kyivcity.gov.ua/news/rukh_pozdiv_mizh_stantsiyami_metro_demivska_ta_teremki_zakriyut_iz_9_grudnya_dlya_terminovogo_provedennya_remontu_pereginnogo_tunelyu/",
+   "image": null
+  },
+  {
+   "id": "2023-12-29-lukianivska",
+   "date": "2023-12-29",
+   "kind": "strike",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "Удар по «Лук'янівській»",
+    "ru": "Удар по «Лукьяновской»",
+    "en": "Strike on Lukianivska"
+   },
+   "text": {
+    "uk": "Дрони та ракети пошкоджують станцію метро «Лук'янівська» і кілька багатоповерхівок.",
+    "ru": "Дроны и ракеты повреждают станцию метро «Лукьяновская» и несколько многоэтажек.",
+    "en": "Drones and missiles damage Lukianivska metro station and several apartment blocks."
+   },
+   "effects": {
+    "transit": -5,
+    "power": -5
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2023-12-29_(01).jpg"
+  },
+  {
+   "id": "2024-03-21-ballistic",
+   "date": "2024-03-21",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "31 ракета за раз",
+    "ru": "31 ракета за раз",
+    "en": "31 missiles at once"
+   },
+   "text": {
+    "uk": "Дві балістичні та 29 крилатих ракет збито над Київщиною після довгої паузи.",
+    "ru": "Две баллистические и 29 крылатых ракет сбиты над Киевской областью после долгой паузы.",
+    "en": "Two ballistic and 29 cruise missiles downed over the Kyiv region after a long pause."
+   },
+   "attack": {
+    "ballistic": 2,
+    "cruise": 29
+   },
+   "effects": {
+    "trust": 3
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2024-04-11-trypillia",
+   "date": "2024-04-11",
+   "kind": "energy",
+   "district": "oblast",
+   "title": {
+    "uk": "Знищена Трипільська ТЕС",
+    "ru": "Уничтожена Трипольская ТЭС",
+    "en": "Trypillia power plant destroyed"
+   },
+   "text": {
+    "uk": "Ракети повністю знищують Трипільську ТЕС — найбільшого постачальника електрики для Києва й області. Попереду літо графіків відключень.",
+    "ru": "Ракеты полностью уничтожают Трипольскую ТЭС — крупнейшего поставщика электричества для Киева и области. Впереди лето графиков отключений.",
+    "en": "Missiles completely destroy the Trypillia thermal plant, the largest power supplier for Kyiv and the region. A summer of outage schedules lies ahead."
+   },
+   "effects": {
+    "power": -20,
+    "trust": -3
+   },
+   "source": "https://epravda.com.ua/news/2024/04/11/712300/",
+   "image": null
+  },
+  {
+   "id": "2024-07-08-okhmatdyt",
+   "date": "2024-07-08",
+   "kind": "strike",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "Удар по «Охматдиту»",
+    "ru": "Удар по «Охматдету»",
+    "en": "Strike on Okhmatdyt"
+   },
+   "text": {
+    "uk": "Близько 30 ракет по Києву та інших містах удень. Ракета влучає в дитячу лікарню «Охматдит». Загиблих по країні щонайменше 22, тисячі волонтерів розбирають завали.",
+    "ru": "Около 30 ракет по Киеву и другим городам днём. Ракета попадает в детскую больницу «Охматдет». Погибших в стране не меньше 22, тысячи волонтёров разбирают завалы.",
+    "en": "About 30 missiles hit Kyiv and other cities in daytime. A missile strikes the Okhmatdyt children's hospital. At least 22 dead nationwide; thousands of volunteers clear the rubble."
+   },
+   "attack": {
+    "cruise": 30
+   },
+   "effects": {
+    "trust": 5,
+    "budget": -500
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2024-07-08_(01).jpg"
+  },
+  {
+   "id": "2024-08-29-drones",
+   "date": "2024-08-29",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Ніч дронів",
+    "ru": "Ночь дронов",
+    "en": "Night of drones"
+   },
+   "text": {
+    "uk": "Дронова атака вночі; поліція оглядає місця падіння уламків у приватному секторі.",
+    "ru": "Дроновая атака ночью; полиция обследует места падения обломков в частном секторе.",
+    "en": "A night drone attack; police inspect debris sites in the private housing area."
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2024-08-29_(02).jpg"
+  },
+  {
+   "id": "2024-09-12-metro-open",
+   "date": "2024-09-12",
+   "kind": "metro",
+   "district": "holosiivskyi",
+   "title": {
+    "uk": "Синя гілка знову ціла",
+    "ru": "Синяя ветка снова целая",
+    "en": "Blue Line whole again"
+   },
+   "text": {
+    "uk": "Після дев'яти місяців ремонту тунель «Деміївська» — «Либідська» відкрито, поїзди йдуть до «Теремків».",
+    "ru": "После девяти месяцев ремонта тоннель «Демеевская» — «Лыбедская» открыт, поезда идут до «Теремков».",
+    "en": "After nine months of repairs the Demiivska–Lybidska tunnel reopens; trains run to Teremky."
+   },
+   "effects": {
+    "transit": 15,
+    "trust": 8
+   },
+   "source": "https://investigator.org.ua/ua/novosti-zhizn/269914/",
+   "image": null
+  },
+  {
+   "id": "2024-10-26-missiles",
+   "date": "2024-10-26",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Ракети по Києву та Дніпру",
+    "ru": "Ракеты по Киеву и Днепру",
+    "en": "Missiles at Kyiv and Dnipro"
+   },
+   "text": {
+    "uk": "Нічний ракетний удар, двоє загиблих у Києві.",
+    "ru": "Ночной ракетный удар, двое погибших в Киеве.",
+    "en": "A night missile strike; two dead in Kyiv."
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2024-11-03-powerlines",
+   "date": "2024-11-03",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Порвані дроти",
+    "ru": "Порваны провода",
+    "en": "Torn power lines"
+   },
+   "text": {
+    "uk": "Дрони пошкоджують будівлі, дороги та лінії електропередачі — бригадам Київавтодору й електромереж роботи на добу.",
+    "ru": "Дроны повреждают здания, дороги и линии электропередачи — бригадам Киевавтодора и электросетей работа на сутки.",
+    "en": "Drones damage buildings, roads and power lines: a full day's work for road and grid crews."
+   },
+   "effects": {
+    "power": -5,
+    "transit": -3
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2024-11-03_(01).jpg"
+  },
+  {
+   "id": "2024-11-13-iskander",
+   "date": "2024-11-13",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Перша балістика за 73 дні",
+    "ru": "Первая баллистика за 73 дня",
+    "en": "First ballistics in 73 days"
+   },
+   "text": {
+    "uk": "Чотири ракети, зокрема два «Іскандери» — збито.",
+    "ru": "Четыре ракеты, в том числе два «Искандера» — сбиты.",
+    "en": "Four missiles, including two Iskanders, all downed."
+   },
+   "attack": {
+    "ballistic": 2,
+    "cruise": 2
+   },
+   "effects": {
+    "trust": 3
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2024-12-01-podilskyi-cars",
+   "date": "2024-12-01",
+   "kind": "bridge",
+   "district": "podilskyi",
+   "title": {
+    "uk": "Подільським мостом поїхали авто",
+    "ru": "По Подольскому мосту поехали машины",
+    "en": "Cars on Podilskyi Bridge"
+   },
+   "text": {
+    "uk": "Подільський міст відкрито для легковиків — затори на мосту Метро й Північному трохи меншають.",
+    "ru": "Подольский мост открыт для легковых авто — пробки на мосту Метро и Северном слегка падают.",
+    "en": "Podilskyi Bridge opens to cars; jams on the Metro and Pivnichnyi bridges ease a little."
+   },
+   "effects": {
+    "transit": 5,
+    "trust": 5
+   },
+   "source": "https://24tv.ua/auto/na_podilskomu_mostovomu_perekhodi_povnistiu_vidkryiut_rukh_n65480",
+   "image": null
+  },
+  {
+   "id": "2024-12-20-kinzhal",
+   "date": "2024-12-20",
+   "kind": "strike",
+   "district": "pecherskyi",
+   "title": {
+    "uk": "Ранковий «Кинджал»",
+    "ru": "Утренний «Кинжал»",
+    "en": "Morning Kinzhal"
+   },
+   "text": {
+    "uk": "Вісім ракет, зокрема «Кинджали», «Іскандери» та північнокорейські Hwasong-11A. Уламки пошкоджують посольства в центрі.",
+    "ru": "Восемь ракет, в том числе «Кинжалы», «Искандеры» и северокорейские Hwasong-11A. Обломки повреждают посольства в центре.",
+    "en": "Eight missiles, including Kinzhals, Iskanders and North Korean Hwasong-11As. Debris damages embassies in the centre."
+   },
+   "attack": {
+    "ballistic": 8
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2025-01-01-nbu",
+   "date": "2025-01-01",
+   "kind": "strike",
+   "district": "pecherskyi",
+   "title": {
+    "uk": "Новий рік і Нацбанк",
+    "ru": "Новый год и Нацбанк",
+    "en": "New Year and the National Bank"
+   },
+   "text": {
+    "uk": "72 дрони в новорічну ніч: двоє загиблих, пошкоджено головну будівлю Національного банку.",
+    "ru": "72 дрона в новогоднюю ночь: два человека погибли, повреждено главное здание Национального банка.",
+    "en": "72 drones on New Year's night: two dead, the National Bank's main building damaged."
+   },
+   "attack": {
+    "drones": 72
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_January_2025_–_31_May_2025)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-01-01_(01).jpg"
+  },
+  {
+   "id": "2025-01-18-lukianivska",
+   "date": "2025-01-18",
+   "kind": "strike",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "Знову «Лук'янівська»",
+    "ru": "Опять «Лукьяновская»",
+    "en": "Lukianivska again"
+   },
+   "text": {
+    "uk": "Ракета пошкоджує будинки, станцію метро «Лук'янівська» і найстаріший у країні McDonald's. Троє загиблих.",
+    "ru": "Ракета повреждает дома, станцию метро «Лукьяновская» и старейший в стране McDonald's. Трое погибших.",
+    "en": "A missile damages homes, Lukianivska metro station and the country's oldest McDonald's. Three dead."
+   },
+   "attack": {
+    "drones": 39,
+    "ballistic": 4
+   },
+   "effects": {
+    "transit": -5
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_January_2025_–_31_May_2025)",
+   "image": null
+  },
+  {
+   "id": "2025-02-12-ballistic",
+   "date": "2025-02-12",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Сім балістичних",
+    "ru": "Семь баллистических",
+    "en": "Seven ballistic missiles"
+   },
+   "text": {
+    "uk": "7 балістичних ракет і 71 дрон; шість ракет збито.",
+    "ru": "7 баллистических ракет и 71 дрон; шесть ракет сбиты.",
+    "en": "7 ballistic missiles and 71 drones; six missiles downed."
+   },
+   "attack": {
+    "ballistic": 7,
+    "drones": 71
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-02-12_(01).webp"
+  },
+  {
+   "id": "2025-02-19-avtodor",
+   "date": "2025-02-19",
+   "kind": "corruption",
+   "district": "city",
+   "title": {
+    "uk": "Обшуки в Київавтодорі",
+    "ru": "Обыски в Киевавтодоре",
+    "en": "Raids at Kyivavtodor"
+   },
+   "text": {
+    "uk": "Обшуки в департаменті транспортної інфраструктури КМДА та в Київавтодорі у справі про земельну корупцію: десятьом людям повідомлено про підозру, семеро затримані.",
+    "ru": "Обыски в департаменте транспортной инфраструктуры КГГА и в Киевавтодоре по делу о земельной коррупции: десяти людям сообщено о подозрении, семеро задержаны.",
+    "en": "Searches at the KCSA transport infrastructure department and Kyivavtodor in a land corruption case: ten people are named suspects, seven detained."
+   },
+   "effects": {
+    "trust": -8
+   },
+   "choice": {
+    "uk": "Відсторонити керівництво на час слідства (дороги стануть) чи чекати рішення суду",
+    "ru": "Отстранить руководство на время следствия (дороги встанут) или ждать решения суда",
+    "en": "Suspend management during the investigation (road works stall) or wait for the court"
+   },
+   "source": "https://suspilne.media/kyiv/946039-u-departamenti-transportnoi-infrastrukturi-ta-v-kiivavtodori-provodat-obsuki-kmda/",
+   "image": null
+  },
+  {
+   "id": "2025-04-24-11hours",
+   "date": "2025-04-24",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Одинадцять годин тривоги",
+    "ru": "Одиннадцать часов тревоги",
+    "en": "Eleven hours of alert"
+   },
+   "text": {
+    "uk": "Дрони, балістика й крилаті ракети з першої ночі до полудня; серед ракет — північнокорейські.",
+    "ru": "Дроны, баллистика и крылатые ракеты с часу ночи до полудня; среди ракет — северокорейские.",
+    "en": "Drones, ballistic and cruise missiles from 1 a.m. until noon; North Korean missiles among them."
+   },
+   "effects": {
+    "trust": -2
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-04-24_(01).webp"
+  },
+  {
+   "id": "2025-06-10-sophia",
+   "date": "2025-06-10",
+   "kind": "strike",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "Постраждала Софія Київська",
+    "ru": "Пострадала София Киевская",
+    "en": "Saint Sophia damaged"
+   },
+   "text": {
+    "uk": "315 дронів за п'ять годин, влучання в семи з десяти районів. Пошкоджено собор Святої Софії — об'єкт ЮНЕСКО.",
+    "ru": "315 дронов за пять часов, попадания в семи из десяти районов. Повреждён собор Святой Софии — объект ЮНЕСКО.",
+    "en": "315 drones over five hours, hits in seven of ten districts. Saint Sophia Cathedral, a UNESCO site, is damaged."
+   },
+   "attack": {
+    "drones": 315
+   },
+   "effects": {
+    "trust": 2
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2025-06-17-collapse",
+   "date": "2025-06-17",
+   "kind": "strike",
+   "district": "solomianskyi",
+   "title": {
+    "uk": "Обвал під'їзду",
+    "ru": "Обрушение подъезда",
+    "en": "Stairwell collapse"
+   },
+   "text": {
+    "uk": "Понад 400 дронів і ракет за ніч. Влучання обвалює під'їзд багатоповерхівки; найсмертоносніша атака на столицю майже за рік — 28 загиблих.",
+    "ru": "Более 400 дронов и ракет за ночь. Попадание обрушивает подъезд многоэтажки; самая смертоносная атака на столицу почти за год — 28 погибших.",
+    "en": "Over 400 drones and missiles in one night. A hit collapses a section of an apartment block: the deadliest attack on the capital in almost a year, 28 dead."
+   },
+   "attack": {
+    "drones": 400
+   },
+   "effects": {
+    "budget": -400
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-06-17_(01).jpg"
+  },
+  {
+   "id": "2025-06-23-strike",
+   "date": "2025-06-23",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Ніч сотень цілей",
+    "ru": "Ночь сотен целей",
+    "en": "Night of hundreds of targets"
+   },
+   "text": {
+    "uk": "Сотні дронів і ракет за ніч, 10 загиблих.",
+    "ru": "Сотни дронов и ракет за ночь, 10 погибших.",
+    "en": "Hundreds of drones and missiles in one night; 10 dead."
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2025-07-04-record",
+   "date": "2025-07-04",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Рекорд: 539 дронів",
+    "ru": "Рекорд: 539 дронов",
+    "en": "Record: 539 drones"
+   },
+   "text": {
+    "uk": "539 дронів і 11 ракет майже по всіх районах Києва, тривога триває 8 годин.",
+    "ru": "539 дронов и 11 ракет почти по всем районам Киева, тревога длится 8 часов.",
+    "en": "539 drones and 11 missiles against almost every district; the alert lasts 8 hours."
+   },
+   "attack": {
+    "drones": 539,
+    "ballistic": 11
+   },
+   "effects": {
+    "power": -5
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-07-04_(01).jpg"
+  },
+  {
+   "id": "2025-07-17-bribe",
+   "date": "2025-07-17",
+   "kind": "corruption",
+   "district": "city",
+   "title": {
+    "uk": "Хабар $25 тисяч",
+    "ru": "Взятка $25 тысяч",
+    "en": "A $25,000 bribe"
+   },
+   "text": {
+    "uk": "Прокурори та СБУ затримують посадовицю КМДА і директора столичного ринку на хабарі у 25 тисяч доларів.",
+    "ru": "Прокуроры и СБУ задерживают чиновницу КГГА и директора столичного рынка на взятке в 25 тысяч долларов.",
+    "en": "Prosecutors and the SBU detain a KCSA official and a city market director over a $25,000 bribe."
+   },
+   "effects": {
+    "trust": -5
+   },
+   "source": "https://gp.gov.ua/ua/posts/prokurori-spilno-z-sbu-vikrili-i-zatrimali-posadovicyu-kmda-ta-direktora-stolicnogo-rinku-na-xabari-u-25-tisyac-dolariv",
+   "image": null
+  },
+  {
+   "id": "2025-07-22-sbu-ex-director",
+   "date": "2025-07-22",
+   "kind": "corruption",
+   "district": "city",
+   "title": {
+    "uk": "75 мільйонів для тяжкохворих",
+    "ru": "75 миллионов для тяжелобольных",
+    "en": "75 million meant for the seriously ill"
+   },
+   "text": {
+    "uk": "СБУ затримує колишнього директора одного з департаментів КМДА: його підозрюють у привласненні 75 млн грн, призначених на допомогу тяжкохворим.",
+    "ru": "СБУ задерживает бывшего директора одного из департаментов КГГА: его подозревают в присвоении 75 млн грн, выделенных на помощь тяжелобольным.",
+    "en": "The SBU detains a former KCSA department director suspected of embezzling UAH 75 million meant for seriously ill patients."
+   },
+   "effects": {
+    "trust": -8,
+    "budget": -75
+   },
+   "source": "https://suspilne.media/kyiv/1073781-ekscinovnika-kmda-pidozruut-u-privlasnenni-75-mln-grn-sbu/",
+   "image": null
+  },
+  {
+   "id": "2025-07-22-protest",
+   "date": "2025-07-22",
+   "kind": "protest",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "Картонкові протести",
+    "ru": "Картонные протесты",
+    "en": "The cardboard protests"
+   },
+   "text": {
+    "uk": "Тисячі молодих людей із картонними плакатами виходять на площу Івана Франка проти закону, що обмежив незалежність антикорупційних органів. За кілька днів закон скасовують.",
+    "ru": "Тысячи молодых людей с картонными плакатами выходят на площадь Ивана Франко против закона, ограничившего независимость антикоррупционных органов. Через несколько дней закон отменяют.",
+    "en": "Thousands of young people with cardboard signs gather on Ivan Franko Square against a law curbing anti-corruption agencies' independence. Within days the law is reversed."
+   },
+   "effects": {
+    "trust": -3
+   },
+   "choice": {
+    "uk": "Публічно підтримати протестувальників чи промовчати",
+    "ru": "Поддержать протестующих публично или промолчать",
+    "en": "Publicly back the protesters or stay silent"
+   },
+   "source": "https://www.kyivpost.com/post/66532",
+   "image": null
+  },
+  {
+   "id": "2025-07-31-sviatoshyn",
+   "date": "2025-07-31",
+   "kind": "strike",
+   "district": "sviatoshynskyi",
+   "title": {
+    "uk": "Удар по Святошину",
+    "ru": "Удар по Святошину",
+    "en": "Strike on Sviatoshyn"
+   },
+   "text": {
+    "uk": "Ракети й дрони — найбільше постраждали Святошинський і Солом'янський райони: 31 загиблий, серед них п'ятеро дітей.",
+    "ru": "Ракеты и дроны — сильнее всего пострадали Святошинский и Соломенский районы: 31 погибший, среди них пятеро детей.",
+    "en": "Missiles and drones; Sviatoshynskyi and Solomianskyi districts hit hardest: 31 dead, five of them children."
+   },
+   "effects": {
+    "budget": -400
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2025-08-28-600",
+   "date": "2025-08-28",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "600 дронів і 30 ракет",
+    "ru": "600 дронов и 30 ракет",
+    "en": "600 drones and 30 missiles"
+   },
+   "text": {
+    "uk": "Майже 600 дронів і понад 30 балістичних і крилатих ракет по житлових кварталах: щонайменше 23 загиблих.",
+    "ru": "Почти 600 дронов и более 30 баллистических и крылатых ракет по жилым кварталам: не меньше 23 погибших.",
+    "en": "Nearly 600 drones and over 30 ballistic and cruise missiles against residential areas: at least 23 dead."
+   },
+   "attack": {
+    "drones": 600,
+    "ballistic": 15,
+    "cruise": 15
+   },
+   "effects": {
+    "budget": -400
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2025-09-07-cabmin",
+   "date": "2025-09-07",
+   "kind": "strike",
+   "district": "pecherskyi",
+   "title": {
+    "uk": "Горить Кабмін",
+    "ru": "Горит Кабмин",
+    "en": "Cabinet building on fire"
+   },
+   "text": {
+    "uk": "Найбільша атака по країні — 810 дронів. У Києві вперше пошкоджено будівлю Кабінету міністрів.",
+    "ru": "Самая большая атака по стране — 810 дронов. В Киеве впервые повреждено здание Кабинета министров.",
+    "en": "The largest attack on the country: 810 drones. In Kyiv the Cabinet of Ministers building is damaged for the first time."
+   },
+   "attack": {
+    "drones": 810,
+    "ballistic": 4,
+    "cruise": 9
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-09-07_(01).jpg"
+  },
+  {
+   "id": "2025-09-28-12hours",
+   "date": "2025-09-28",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Дванадцять годин",
+    "ru": "Двенадцать часов",
+    "en": "Twelve hours"
+   },
+   "text": {
+    "uk": "500 дронів і 40 ракет, зокрема «Кинджали», атака триває 12 годин: Дарницький, Святошинський, Солом'янський, Голосіївський і Дніпровський райони.",
+    "ru": "500 дронов и 40 ракет, в том числе «Кинжалы», атака длится 12 часов: Дарницкий, Святошинский, Соломенский, Голосеевский и Днепровский районы.",
+    "en": "500 drones and 40 missiles including Kinzhals; the attack lasts 12 hours across Darnytskyi, Sviatoshynskyi, Solomianskyi, Holosiivskyi and Dniprovskyi districts."
+   },
+   "attack": {
+    "drones": 500,
+    "ballistic": 20,
+    "cruise": 20
+   },
+   "effects": {
+    "power": -5
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-09-28_(01).jpg"
+  },
+  {
+   "id": "2025-10-10-energy",
+   "date": "2025-10-10",
+   "kind": "energy",
+   "district": "city",
+   "title": {
+    "uk": "Осінь блекаутів",
+    "ru": "Осень блэкаутов",
+    "en": "Autumn of blackouts"
+   },
+   "text": {
+    "uk": "Хвиля ракет і дронів по енергетиці Києва та області — починається нова зима відключень.",
+    "ru": "Волна ракет и дронов по энергетике Киева и области — начинается новая зима отключений.",
+    "en": "A wave of missiles and drones against Kyiv's and the region's grid: a new winter of outages begins."
+   },
+   "effects": {
+    "power": -40,
+    "water": -10
+   },
+   "source": "https://acleddata.com/update/ukraine-war-situation-update-4-10-october-2025",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-10-10_(01).jpg"
+  },
+  {
+   "id": "2025-10-22-plants",
+   "date": "2025-10-22",
+   "kind": "energy",
+   "district": "city",
+   "title": {
+    "uk": "Удар по електростанціях",
+    "ru": "Удар по электростанциям",
+    "en": "Strike on power plants"
+   },
+   "text": {
+    "uk": "Удари по електростанціях Києва, шестеро загиблих.",
+    "ru": "Удары по электростанциям Киева, шесть погибших.",
+    "en": "Strikes on Kyiv's power plants; six dead."
+   },
+   "effects": {
+    "power": -25
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-10-22_(01).jpg"
+  },
+  {
+   "id": "2025-11-10-energy-scandal",
+   "date": "2025-11-10",
+   "kind": "corruption",
+   "district": "city",
+   "title": {
+    "uk": "Корупція в енергетиці",
+    "ru": "Коррупция в энергетике",
+    "en": "Corruption in energy"
+   },
+   "text": {
+    "uk": "Антикорупційні органи оголошують про схему відкатів у державній атомній енергетиці. Недовіра до енергетиків зростає посеред відключень.",
+    "ru": "Антикоррупционные органы объявляют о схеме откатов в государственной атомной энергетике. Общественное недоверие к энергетикам растёт посреди отключений.",
+    "en": "Anti-corruption agencies reveal a kickback scheme in the state nuclear energy company. Distrust of the energy sector grows amid outages."
+   },
+   "effects": {
+    "trust": -5
+   },
+   "source": "https://www.kyivpost.com/post/66532",
+   "image": null
+  },
+  {
+   "id": "2025-11-14-embassy",
+   "date": "2025-11-14",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Пошкоджено посольство",
+    "ru": "Повреждено посольство",
+    "en": "Embassy damaged"
+   },
+   "text": {
+    "uk": "Ракети й дрони б'ють по житлових кварталах та енергетиці, пошкоджено посольство Азербайджану; 6 загиблих.",
+    "ru": "Ракеты и дроны бьют по жилым кварталам и энергетике, повреждено посольство Азербайджана; 6 погибших.",
+    "en": "Missiles and drones hit residential areas and energy sites; the Azerbaijani embassy is damaged; 6 dead."
+   },
+   "effects": {
+    "power": -10
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-11-14_(01).jpg"
+  },
+  {
+   "id": "2025-11-29-kinzhal",
+   "date": "2025-11-29",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "«Кинджали» наприкінці листопада",
+    "ru": "«Кинжалы» в конце ноября",
+    "en": "Late-November Kinzhals"
+   },
+   "text": {
+    "uk": "Ракетно-дроновий удар із «Кинджалами»: троє загиблих, 29 поранених.",
+    "ru": "Ракетно-дроновый удар с «Кинжалами»: трое погибших, 29 раненых.",
+    "en": "A missile and drone strike with Kinzhals: three dead, 29 injured."
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-11-29_(05).webp"
+  },
+  {
+   "id": "2025-12-23-energy",
+   "date": "2025-12-23",
+   "kind": "energy",
+   "district": "city",
+   "title": {
+    "uk": "Передріздвяний блекаут",
+    "ru": "Предрождественский блэкаут",
+    "en": "Pre-Christmas blackout"
+   },
+   "text": {
+    "uk": "Удар по енергетиці — відключення по всьому місту.",
+    "ru": "Удар по энергетике — отключения по всему городу.",
+    "en": "A strike on the grid: outages across the city."
+   },
+   "effects": {
+    "power": -50
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-12-23_(01).jpg"
+  },
+  {
+   "id": "2025-12-27-strike",
+   "date": "2025-12-27",
+   "kind": "strike",
+   "district": "darnytskyi",
+   "title": {
+    "uk": "40 ракет і 500 дронів",
+    "ru": "40 ракет и 500 дронов",
+    "en": "40 missiles and 500 drones"
+   },
+   "text": {
+    "uk": "Удар по Дарниці, Голосієву та Оболоні: житлові будинки, один загиблий, 22 поранені.",
+    "ru": "Удар по Дарнице, Голосееву и Оболони: жилые дома, один погибший, 22 раненых.",
+    "en": "Strikes on Darnytsia, Holosiiv and Obolon: residential buildings hit, one dead, 22 injured."
+   },
+   "attack": {
+    "drones": 500,
+    "ballistic": 20,
+    "cruise": 20
+   },
+   "effects": {
+    "power": -15
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2025-12-27_(01).jpg"
+  },
+  {
+   "id": "2026-01-04-carbomb",
+   "date": "2026-01-04",
+   "kind": "security",
+   "district": "obolonskyi",
+   "title": {
+    "uk": "Підрив авто на Оболоні",
+    "ru": "Подрыв машины на Оболони",
+    "en": "Car bomb in Obolon"
+   },
+   "text": {
+    "uk": "Вибух автомобіля: поранено двох, серед них офіцера Нацгвардії. Підозрюваного затримують.",
+    "ru": "Взрыв автомобиля: ранены двое, среди них офицер Нацгвардии. Подозреваемого задерживают.",
+    "en": "A car explodes, injuring two, including a National Guard officer. A suspect is detained."
+   },
+   "effects": {
+    "trust": -2
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_January_2026_–_31_May_2026)",
+   "image": null
+  },
+  {
+   "id": "2026-01-09-heat",
+   "date": "2026-01-09",
+   "kind": "heat",
+   "district": "city",
+   "title": {
+    "uk": "Половина Києва без тепла",
+    "ru": "Половина Киева без тепла",
+    "en": "Half of Kyiv without heat"
+   },
+   "text": {
+    "uk": "Нічний удар по енергетиці в мороз: половина житлових будинків без опалення, пошкоджено будівлю з посольством Катару, четверо загиблих. За словами мера, після цього з міста виїжджають близько 600 тисяч мешканців.",
+    "ru": "Ночной удар по энергетике в мороз: половина жилых домов без отопления, повреждено здание с посольством Катара, четверо погибших. По словам мэра, после этого из города уезжают около 600 тысяч жителей.",
+    "en": "A night strike on energy during frost: half of all apartment buildings lose heating, the building housing the Qatari embassy is damaged, four dead. According to the mayor, about 600,000 residents leave the city afterwards."
+   },
+   "effects": {
+    "heat": -50,
+    "power": -40,
+    "trust": -10
+   },
+   "choice": {
+    "uk": "Злити воду з систем опалення (будинки не розморозить, але запуск буде довгим) чи тримати тиск і ризикувати аваріями",
+    "ru": "Слить воду из систем отопления (дома не разморозит, но запуск будет долгим) или держать давление и рисковать авариями",
+    "en": "Drain the heating systems (no frozen pipes, but a slow restart) or keep pressure and risk failures"
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-01-09_(01).jpg"
+  },
+  {
+   "id": "2026-01-20-troieshchyna",
+   "date": "2026-01-20",
+   "kind": "heat",
+   "district": "desnianskyi",
+   "title": {
+    "uk": "Троєщина знову в холоді",
+    "ru": "Троещина снова в холоде",
+    "en": "Troieshchyna freezing again"
+   },
+   "text": {
+    "uk": "Тепло на Троєщині майже повернули після 9 січня — і нова атака: близько 6000 багатоповерхівок знову без опалення.",
+    "ru": "Тепло на Троещине почти вернули после 9 января — и новая атака: около 6000 многоэтажек снова без отопления.",
+    "en": "Heat had almost returned to Troieshchyna after 9 January when a new attack hits: about 6,000 apartment blocks lose heating again."
+   },
+   "effects": {
+    "heat": -30,
+    "trust": -8
+   },
+   "source": "https://kyiv.news/energy/troyeshchyna-teplo-vidnovlennia-kvartaly/",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-01-20_(01).jpg"
+  },
+  {
+   "id": "2026-01-24-lavra",
+   "date": "2026-01-24",
+   "kind": "heat",
+   "district": "desnianskyi",
+   "title": {
+    "uk": "ТЕЦ Троєщини і Лавра",
+    "ru": "ТЭЦ Троещины и Лавра",
+    "en": "Troieshchyna plant and the Lavra"
+   },
+   "text": {
+    "uk": "ТЕЦ, що гріє Троєщину, критично пошкоджена — для пів мільйона людей опалювальний сезон фактично завершено. Дрони вперше від Другої світової пошкоджують дві будівлі Києво-Печерської лаври.",
+    "ru": "ТЭЦ, обогревающая Троещину, критически повреждена — для полумиллиона людей отопительный сезон фактически окончен. Дроны впервые со Второй мировой повреждают два здания Киево-Печерской лавры.",
+    "en": "The plant heating Troieshchyna is critically damaged: for half a million people the heating season is effectively over. Drones damage two buildings of the Kyiv Pechersk Lavra, the first war damage there since World War II."
+   },
+   "effects": {
+    "heat": -25,
+    "trust": -5
+   },
+   "source": "https://lb.ua/kyiv/2026/01/26/718819_opalyuvalniy_sezon_zaversheno.html",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-01-24_(01).jpg"
+  },
+  {
+   "id": "2026-01-30-pause",
+   "date": "2026-01-30",
+   "kind": "truce",
+   "district": "city",
+   "title": {
+    "uk": "Пауза до 1 лютого",
+    "ru": "Пауза до 1 февраля",
+    "en": "Pause until 1 February"
+   },
+   "text": {
+    "uk": "Кремль заявляє, що припинить удари по Києву до 1 лютого на прохання президента США. Шанс відновити мережі без нових влучань.",
+    "ru": "Кремль заявляет, что прекратит удары по Киеву до 1 февраля по просьбе президента США. Шанс восстановить сети без новых попаданий.",
+    "en": "The Kremlin says it will halt strikes on Kyiv until 1 February at the US president's request: a chance to repair networks without new hits."
+   },
+   "effects": {
+    "trust": 2
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_January_2026_–_31_May_2026)",
+   "image": null
+  },
+  {
+   "id": "2026-02-03-darnytsia",
+   "date": "2026-02-03",
+   "kind": "heat",
+   "district": "darnytskyi",
+   "title": {
+    "uk": "Зруйнована Дарницька ТЕЦ",
+    "ru": "Разрушена Дарницкая ТЭЦ",
+    "en": "Darnytsia plant destroyed"
+   },
+   "text": {
+    "uk": "Одразу після паузи удар тяжко пошкоджує Дарницьку ТЕЦ; іноземні дипломати оглядають руїни.",
+    "ru": "Сразу после паузы удар тяжело повреждает Дарницкую ТЭЦ; иностранные дипломаты осматривают руины.",
+    "en": "Right after the pause a strike severely damages the Darnytsia combined heat and power plant; foreign diplomats inspect the ruins."
+   },
+   "effects": {
+    "heat": -20,
+    "power": -15
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_January_2026_–_31_May_2026)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-02-03_(01).jpg"
+  },
+  {
+   "id": "2026-03-16-rushhour",
+   "date": "2026-03-16",
+   "kind": "strike",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "Атака в годину пік",
+    "ru": "Атака в час пик",
+    "en": "Rush-hour attack"
+   },
+   "text": {
+    "uk": "Дрони атакують Київ у ранкову годину пік, уламки падають на Майдан Незалежності.",
+    "ru": "Дроны атакуют Киев в утренний час пик, обломки падают на Майдан Независимости.",
+    "en": "Drones attack Kyiv during the morning rush hour; debris falls on Maidan Nezalezhnosti."
+   },
+   "effects": {
+    "transit": -10
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_January_2026_–_31_May_2026)",
+   "image": null
+  },
+  {
+   "id": "2026-04-16-podil",
+   "date": "2026-04-16",
+   "kind": "strike",
+   "district": "podilskyi",
+   "title": {
+    "uk": "700 дронів, удар по Подолу",
+    "ru": "700 дронов, удар по Подолу",
+    "en": "700 drones, Podil hit"
+   },
+   "text": {
+    "uk": "Близько 700 дронів і десятки ракет по країні, у Києві під ударом Поділ; четверо загиблих, серед них 12-річний хлопчик.",
+    "ru": "Около 700 дронов и десятки ракет по стране, в Киеве под ударом Подол; четверо погибших, среди них 12-летний мальчик.",
+    "en": "About 700 drones and dozens of missiles across the country; in Kyiv, Podil is struck. Four dead, including a 12-year-old boy."
+   },
+   "attack": {
+    "drones": 700,
+    "ballistic": 20,
+    "cruise": 20
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-04-16_(01).jpg"
+  },
+  {
+   "id": "2026-05-14-darnytsia",
+   "date": "2026-05-14",
+   "kind": "strike",
+   "district": "darnytskyi",
+   "title": {
+    "uk": "Обвал на Дарниці",
+    "ru": "Обрушение на Дарнице",
+    "en": "Collapse in Darnytsia"
+   },
+   "text": {
+    "uk": "Удар починається о 3 ночі й триває вдень; у Дарницькому районі обвалюється багатоповерхівка. 24 загиблих.",
+    "ru": "Удар начинается в 3 ночи и продолжается днём; в Дарницком районе обрушивается многоэтажка. 24 погибших.",
+    "en": "The attack starts at 3 a.m. and continues into the day; an apartment block collapses in Darnytskyi district. 24 dead."
+   },
+   "effects": {
+    "budget": -500
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-05-14_(01).webp"
+  },
+  {
+   "id": "2026-05-24-oreshnik",
+   "date": "2026-05-24",
+   "kind": "strike",
+   "district": "oblast",
+   "title": {
+    "uk": "«Орєшнік» по Білій Церкві",
+    "ru": "«Орешник» по Белой Церкви",
+    "en": "Oreshnik on Bila Tserkva"
+   },
+   "text": {
+    "uk": "Одна з наймасштабніших атак на Київ за війну; по Білій Церкві — гіперзвуковий «Орєшнік».",
+    "ru": "Одна из крупнейших атак на Киев за войну; по Белой Церкви — гиперзвуковой «Орешник».",
+    "en": "One of the largest attacks on Kyiv of the war; a hypersonic Oreshnik hits Bila Tserkva."
+   },
+   "effects": {
+    "trust": -2
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2026-05-25-sbu-agent",
+   "date": "2026-05-25",
+   "kind": "security",
+   "district": "city",
+   "title": {
+    "uk": "Коригувальнику 18 років",
+    "ru": "Корректировщик 18 лет",
+    "en": "An 18-year-old spotter"
+   },
+   "text": {
+    "uk": "СБУ затримує 18-річного киянина, якого підозрюють у коригуванні нічного удару 24 травня.",
+    "ru": "СБУ задерживает 18-летнего киевлянина, которого подозревают в корректировке ночного удара 24 мая.",
+    "en": "The SBU detains an 18-year-old Kyiv resident suspected of guiding the 24 May night strike."
+   },
+   "effects": {
+    "trust": 2
+   },
+   "source": "https://suspilne.media/kyiv/1315341-koriguvav-udari-po-kievu-24-travna-sbu-zaavila-pro-zatrimanna-agenta-rf/",
+   "image": null
+  },
+  {
+   "id": "2026-06-02-petrol",
+   "date": "2026-06-02",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Ніч балістики",
+    "ru": "Ночь баллистики",
+    "en": "Night of ballistics"
+   },
+   "text": {
+    "uk": "Влучання в АЗС, будмайданчик і багатоповерхівки, відключення світла по місту; семеро загиблих у Києві.",
+    "ru": "Попадания в АЗС, стройплощадку и многоэтажки, отключения света по городу; семь погибших в Киеве.",
+    "en": "Hits on a petrol station, a construction site and apartment blocks; citywide outages; seven dead in Kyiv."
+   },
+   "effects": {
+    "power": -15
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-06-02_(01).jpg"
+  },
+  {
+   "id": "2026-06-08-hur-plot",
+   "date": "2026-06-08",
+   "kind": "security",
+   "district": "city",
+   "title": {
+    "uk": "Замах на речника ГУР",
+    "ru": "Покушение на представителя ГУР",
+    "en": "Plot against the HUR spokesman"
+   },
+   "text": {
+    "uk": "Нацполіція затримує киянина, якого підозрюють у підготовці вбивства речника ГУР на замовлення Росії.",
+    "ru": "Нацполиция задерживает киевлянина, которого подозревают в подготовке убийства официального представителя ГУР по заданию России.",
+    "en": "National Police detain a Kyiv resident suspected of plotting, on Russia's orders, to kill the military intelligence (HUR) spokesman."
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_June_2026_–_31_August_2026)",
+   "image": null
+  },
+  {
+   "id": "2026-06-15-lavra-fire",
+   "date": "2026-06-15",
+   "kind": "culture",
+   "district": "pecherskyi",
+   "title": {
+    "uk": "Горить Успенський собор",
+    "ru": "Горит Успенский собор",
+    "en": "Dormition Cathedral on fire"
+   },
+   "text": {
+    "uk": "Масований удар (70 ракет і 611 дронів по країні): у Лаврі горить Успенський собор, пошкоджено Музей історичних коштовностей.",
+    "ru": "Массированный удар (70 ракет и 611 дронов по стране): в Лавре горит Успенский собор, повреждён Музей исторических драгоценностей.",
+    "en": "A massive strike (70 missiles and 611 drones nationwide): the Dormition Cathedral in the Lavra burns and the Museum of Historical Treasures is damaged."
+   },
+   "attack": {
+    "drones": 611,
+    "ballistic": 35,
+    "cruise": 35
+   },
+   "effects": {
+    "trust": -2
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Dormition_Cathedral,_Kyiv_Pechersk_Lavra_on_fire_4.jpg"
+  },
+  {
+   "id": "2026-07-02-33sites",
+   "date": "2026-07-02",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "33 місця влучань",
+    "ru": "33 места попаданий",
+    "en": "33 impact sites"
+   },
+   "text": {
+    "uk": "74 ракети і 496 дронів переважно по Києву: 25 балістичних прорвалися, влучання в 33 місцях, щонайменше 31 загиблий.",
+    "ru": "74 ракеты и 496 дронов в основном по Киеву: 25 баллистических прорвались, попадания в 33 местах, не меньше 31 погибшего.",
+    "en": "74 missiles and 496 drones, mostly at Kyiv: 25 ballistic missiles get through, hitting 33 sites; at least 31 dead."
+   },
+   "attack": {
+    "drones": 496,
+    "ballistic": 40,
+    "cruise": 34
+   },
+   "effects": {
+    "power": -20,
+    "budget": -700
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-07-02_(80).jpg"
+  },
+  {
+   "id": "2026-07-14-fare",
+   "date": "2026-07-14",
+   "kind": "protest",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "Метро по 30",
+    "ru": "Метро по 30",
+    "en": "Metro at 30"
+   },
+   "text": {
+    "uk": "Кияни виходять під стіни КМДА проти підвищення ціни проїзду до 30 гривень.",
+    "ru": "Киевляне выходят под стены КГГА против повышения цены проезда до 30 гривен.",
+    "en": "Kyiv residents protest outside the city administration against raising the fare to 30 hryvnias."
+   },
+   "effects": {
+    "trust": -6,
+    "budget": 200
+   },
+   "choice": {
+    "uk": "Скасувати підвищення (мінус бюджет транспорту) чи залишити й пояснити розрахунки",
+    "ru": "Отменить повышение (минус бюджет транспорта) или оставить и объяснить расчёты",
+    "en": "Cancel the increase (transport budget suffers) or keep it and explain the numbers"
+   },
+   "source": "https://www.rfi.fr/uk/україна/20260714-відео-метро-по-30-кияни-вийшли-на-протест-щодо-збільшення-цін-на-проїзд",
+   "image": null
+  },
+  {
+   "id": "2026-07-16-minister-protest",
+   "date": "2026-07-16",
+   "kind": "protest",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "Протест проти відставки міністра",
+    "ru": "Протест против отставки министра",
+    "en": "Protest against a minister's dismissal"
+   },
+   "text": {
+    "uk": "Багатоденні протести на площі Івана Франка й ходи центром проти відставки міністра оборони. Перекриті вулиці, поліція, рух у центрі паралізовано.",
+    "ru": "Многодневные протесты на площади Ивана Франко и шествия по центру против отставки министра обороны. Перекрытые улицы, полиция, движение в центре парализовано.",
+    "en": "Days of protests on Ivan Franko Square and marches through the centre against the defence minister's dismissal. Streets closed, police deployed, central traffic paralysed."
+   },
+   "effects": {
+    "transit": -5
+   },
+   "source": "https://suspilne.media/1358550-u-kievi-ta-insih-mistah-tretij-den-pospil-projsli-protesti-proti-vidstavki-fedorova/",
+   "image": null
+  },
+  {
+   "id": "2026-07-19-40-ballistic",
+   "date": "2026-07-19",
+   "kind": "strike",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "40 балістичних",
+    "ru": "40 баллистических",
+    "en": "40 ballistic missiles"
+   },
+   "text": {
+    "uk": "«Іскандери-М» і гіперзвукові «Циркони», п'ять годин бомбардування; горить будинок у центрі.",
+    "ru": "«Искандеры-М» и гиперзвуковые «Цирконы», пять часов бомбардировки; горит дом в центре.",
+    "en": "Iskander-Ms and hypersonic Zircons, five hours of bombardment; a building in the centre burns."
+   },
+   "attack": {
+    "ballistic": 40
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-07-19_(01).jpg"
+  },
+  {
+   "id": "2026-07-24-expo",
+   "date": "2026-07-24",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Удар по виставці озброєнь",
+    "ru": "Удар по выставке вооружений",
+    "en": "Strike on an arms expo"
+   },
+   "text": {
+    "uk": "Балістична ракета влучає в полігон, де тривала виставка озброєнь: щонайменше 10 загиблих і близько 100 поранених.",
+    "ru": "Баллистическая ракета попадает по полигону, где проходила выставка вооружений: не меньше 10 погибших и около 100 раненых.",
+    "en": "A ballistic missile hits a training ground hosting an arms expo: at least 10 dead and about 100 injured."
+   },
+   "effects": {
+    "trust": -3
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_June_2026_–_31_August_2026)",
+   "image": null
+  },
+  {
+   "id": "2026-08-05-no-patriot",
+   "date": "2026-08-05",
+   "kind": "strike",
+   "district": "city",
+   "title": {
+    "uk": "Жодної збитої балістики",
+    "ru": "Ни одной сбитой баллистики",
+    "en": "Not one ballistic missile downed"
+   },
+   "text": {
+    "uk": "Через брак Patriot не перехоплено жодної балістичної ракети: 17 загиблих. Для гри — тиждень слабкої ППО.",
+    "ru": "Из-за нехватки Patriot не перехвачена ни одна баллистическая ракета: 17 погибших. Для игры — неделя слабого ПВО.",
+    "en": "With Patriots in short supply not a single ballistic missile is intercepted: 17 dead. In game terms, a week of weak air defence."
+   },
+   "effects": {
+    "trust": -5
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-08-05_(01).jpg"
+  },
+  {
+   "id": "2026-08-29-myla",
+   "date": "2026-08-29",
+   "kind": "strike",
+   "district": "oblast",
+   "title": {
+    "uk": "Вибух складу в Милій",
+    "ru": "Взрыв склада в Миле",
+    "en": "Depot blast in Myla"
+   },
+   "text": {
+    "uk": "Дрон влучає в склад боєприпасів у селі Мила під Києвом: 130 будинків і будинок для людей похилого віку пошкоджено, сотні евакуйовано.",
+    "ru": "Дрон попадает в склад боеприпасов в селе Мила под Киевом: 130 домов и дом престарелых повреждены, сотни эвакуированы.",
+    "en": "A drone hits an ammunition depot in Myla village near Kyiv: 130 homes and a care home damaged, hundreds evacuated."
+   },
+   "effects": {
+    "budget": -200
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-08-29_(01).jpg"
+  },
+  {
+   "id": "2026-09-02-shootout",
+   "date": "2026-09-02",
+   "kind": "security",
+   "district": "city",
+   "title": {
+    "uk": "Перестрілка СБУ і ГУР",
+    "ru": "Перестрелка СБУ и ГУР",
+    "en": "SBU–HUR shootout"
+   },
+   "text": {
+    "uk": "У Києві перестрілка між підрозділами СБУ та ГУР: троє співробітників ГУР поранені. Місто перекриває квартал, у соцмережах чутки.",
+    "ru": "В Киеве перестрелка между подразделениями СБУ и ГУР: трое сотрудников ГУР ранены. Город перекрывает квартал, слухи в соцсетях.",
+    "en": "A shootout between SBU and HUR units in Kyiv: three HUR officers wounded. The city seals off the block; rumours spread online."
+   },
+   "effects": {
+    "trust": -4
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_September_2026_–_present)",
+   "image": null
+  },
+  {
+   "id": "2026-09-04-sbu-hq",
+   "date": "2026-09-04",
+   "kind": "strike",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "Дрон по штабу СБУ",
+    "ru": "Дрон по штабу СБУ",
+    "en": "Drone hits SBU headquarters"
+   },
+   "text": {
+    "uk": "Дрон влучає в будівлю СБУ в центрі, 12 поранених.",
+    "ru": "Дрон попадает в здание СБУ в центре, 12 раненых.",
+    "en": "A drone hits the SBU building in the centre; 12 injured."
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_September_2026_–_present)",
+   "image": null
+  },
+  {
+   "id": "2026-09-05-pause",
+   "date": "2026-09-05",
+   "kind": "truce",
+   "district": "city",
+   "title": {
+    "uk": "Три дні тиші",
+    "ru": "Три дня тишины",
+    "en": "Three quiet days"
+   },
+   "text": {
+    "uk": "Перед візитом американських посланців удари по Києву зупиняють на три дні. Вікно для ремонту мереж.",
+    "ru": "Перед визитом американских посланников удары по Киеву останавливают на три дня. Окно для ремонта сетей.",
+    "en": "Strikes on Kyiv pause for three days ahead of a visit by US envoys: a window for network repairs."
+   },
+   "effects": {
+    "trust": 2
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_September_2026_–_present)",
+   "image": null
+  },
+  {
+   "id": "2026-09-28-academy",
+   "date": "2026-09-28",
+   "kind": "culture",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "Удар по Академії наук",
+    "ru": "Удар по Академии наук",
+    "en": "Academy of Sciences hit"
+   },
+   "text": {
+    "uk": "Реактивні дрони вражають історичну будівлю Президії Національної академії наук, фармкомпанію та АЗС.",
+    "ru": "Реактивные дроны поражают историческое здание Президиума Национальной академии наук, фармкомпанию и АЗС.",
+    "en": "Jet-powered drones strike the historic Presidium building of the National Academy of Sciences, a pharmaceutical company and petrol stations."
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-09-28_(01).jpg"
+  },
+  {
+   "id": "2026-10-04-aid",
+   "date": "2026-10-04",
+   "kind": "aid",
+   "district": "city",
+   "title": {
+    "uk": "350 мільйонів євро на енергетику",
+    "ru": "350 миллионов евро на энергетику",
+    "en": "€350 million for energy"
+   },
+   "text": {
+    "uk": "Канцлер Німеччини в Києві обіцяє €350 млн на відновлення енергетики. Того ж дня удар по Північному мосту.",
+    "ru": "Канцлер Германии в Киеве обещает €350 млн на восстановление энергетики. В тот же день удар по Северному мосту.",
+    "en": "Germany's chancellor in Kyiv pledges €350 million for energy repairs. The same day Pivnichnyi Bridge is hit."
+   },
+   "effects": {
+    "budget": 3000,
+    "trust": 3
+   },
+   "choice": {
+    "uk": "Куди спрямувати гроші: когенерація в районах, захист підстанцій чи ремонт ТЕЦ",
+    "ru": "Куда направить деньги: когенерация в районах, защита подстанций или ремонт ТЭЦ",
+    "en": "Where to spend it: district cogeneration, substation protection or plant repairs"
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_September_2026_–_present)",
+   "image": null
+  },
+  {
+   "id": "2026-10-06-repeaters",
+   "date": "2026-10-06",
+   "kind": "security",
+   "district": "city",
+   "title": {
+    "uk": "Ретранслятори для дронів",
+    "ru": "Ретрансляторы для дронов",
+    "en": "Repeaters for drones"
+   },
+   "text": {
+    "uk": "СБУ затримує чоловіка, якого підозрюють у встановленні ретрансляторів у Києві для наведення дронів «Герань-5» і балістики.",
+    "ru": "СБУ задерживает мужчину, которого подозревают в установке ретрансляторов в Киеве для наведения дронов «Герань-5» и баллистики.",
+    "en": "The SBU detains a man suspected of installing repeaters in Kyiv to guide Geran-5 drones and ballistic missiles."
+   },
+   "effects": {
+    "trust": 2
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_September_2026_–_present)",
+   "image": null
+  },
+  {
+   "id": "2026-10-14-energy",
+   "date": "2026-10-14",
+   "kind": "energy",
+   "district": "city",
+   "title": {
+    "uk": "Енергооб'єкти у вогні",
+    "ru": "Энергообъекты в огне",
+    "en": "Energy sites ablaze"
+   },
+   "text": {
+    "uk": "Нічний удар по кількох енергооб'єктах: один загиблий, частина столиці знеструмлена.",
+    "ru": "Ночной удар по нескольким энергообъектам: один погибший, часть столицы обесточена.",
+    "en": "A night strike on several energy facilities: one dead, part of the capital without power."
+   },
+   "effects": {
+    "power": -30
+   },
+   "source": "https://www.slovoidilo.ua/2026/10/14/novyna/suspilstvo/okupanty-atakuvaly-enerhoobyekty-kyyevi-zahynula-lyudyna-ta-znestrumleno-chastynu-stolyczi",
+   "image": null
+  },
+  {
+   "id": "2026-10-19-metro-dc",
+   "date": "2026-10-19",
+   "kind": "metro",
+   "district": "dniprovskyi",
+   "title": {
+    "uk": "Лівобережне метро і дата-центр",
+    "ru": "Левобережное метро и дата-центр",
+    "en": "Left-bank metro and a data centre"
+   },
+   "text": {
+    "uk": "Балістика пошкоджує станції метро на лівому березі, залізничні колії та енергетику. Знищено дата-центр DataGroup — у частини киян зникає інтернет.",
+    "ru": "Баллистика повреждает станции метро на левом берегу, ж/д пути и энергетику. Уничтожен дата-центр DataGroup — у части киевлян пропадает интернет.",
+    "en": "Ballistic missiles damage left-bank metro stations, rail tracks and power infrastructure. The DataGroup data centre is destroyed; some residents lose internet."
+   },
+   "effects": {
+    "transit": -15,
+    "power": -10,
+    "trust": -3
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_September_2026_–_present)",
+   "image": null
+  },
+  {
+   "id": "2026-10-19-tcc",
+   "date": "2026-10-19",
+   "kind": "security",
+   "district": "pecherskyi",
+   "title": {
+    "uk": "Стрілянина в ТЦК",
+    "ru": "Стрельба в ТЦК",
+    "en": "Shooting at a recruitment centre"
+   },
+   "text": {
+    "uk": "Чоловік, якого викликали до Печерського ТЦК, відкриває вогонь: шестеро поранених.",
+    "ru": "Мужчина, вызванный в Печерский ТЦК, открывает огонь: шестеро раненых.",
+    "en": "A man summoned to the Pechersk recruitment centre opens fire: six wounded."
+   },
+   "effects": {
+    "trust": -3
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_September_2026_–_present)",
+   "image": null
+  },
+  {
+   "id": "2026-10-27-south-bridge",
+   "date": "2026-10-27",
+   "kind": "bridge",
+   "district": "holosiivskyi",
+   "title": {
+    "uk": "Удар по Південному мосту",
+    "ru": "Удар по Южному мосту",
+    "en": "Strike on Pivdennyi Bridge"
+   },
+   "text": {
+    "uk": "16 балістичних ракет і майже 280 дронів; влучання в Південний міст — затори на всіх переправах.",
+    "ru": "16 баллистических ракет и почти 280 дронов; попадание в Южный мост — пробки на всех переправах.",
+    "en": "16 ballistic missiles and almost 280 drones; Pivdennyi (South) Bridge is hit, jamming every crossing."
+   },
+   "attack": {
+    "ballistic": 16,
+    "drones": 280
+   },
+   "effects": {
+    "transit": -20
+   },
+   "choice": {
+    "uk": "Пустити мостом лише громадський транспорт чи закрити повністю до експертизи",
+    "ru": "Пустить по мосту только общественный транспорт или закрыть полностью до экспертизы",
+    "en": "Allow only public transport on the bridge or close it fully until inspected"
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_September_2026_–_present)",
+   "image": null
+  },
+  {
+   "id": "2026-11-07-north-bridge",
+   "date": "2026-11-07",
+   "kind": "bridge",
+   "district": "obolonskyi",
+   "title": {
+    "uk": "Північний міст і енергетика",
+    "ru": "Северный мост и энергетика",
+    "en": "Pivnichnyi Bridge and the grid"
+   },
+   "text": {
+    "uk": "Нічний удар: пошкоджено Північний міст та енергооб'єкти, постраждав дитячий садок.",
+    "ru": "Ночной удар: повреждены Северный мост и энергообъекты, пострадал детский сад.",
+    "en": "A night strike damages Pivnichnyi (North) Bridge and energy facilities; a kindergarten is hit."
+   },
+   "effects": {
+    "transit": -10,
+    "power": -20
+   },
+   "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_September_2026_–_present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-11-07_(01).webp"
+  },
+  {
+   "id": "2026-11-13-trauma",
+   "date": "2026-11-13",
+   "kind": "strike",
+   "district": "shevchenkivskyi",
+   "title": {
+    "uk": "Удар по Інституту травматології",
+    "ru": "Удар по Институту травматологии",
+    "en": "Trauma institute hit"
+   },
+   "text": {
+    "uk": "Дрон влучає в другий поверх Національного інституту травматології та ортопедії, троє пацієнтів поранені.",
+    "ru": "Дрон попадает во второй этаж Национального института травматологии и ортопедии, трое пациентов ранены.",
+    "en": "A drone hits the second floor of the National Institute of Traumatology and Orthopedics; three patients injured."
+   },
+   "effects": {},
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": null
+  },
+  {
+   "id": "2026-11-20-bridges",
+   "date": "2026-11-20",
+   "kind": "bridge",
+   "district": "city",
+   "title": {
+    "uk": "Три мости за ніч",
+    "ru": "Три моста за ночь",
+    "en": "Three bridges in one night"
+   },
+   "text": {
+    "uk": "Ракети й дрони хвилями кожні 20–30 хвилин: пошкоджено три мости через Дніпро, об'єкт водоканалу й електростанції.",
+    "ru": "Ракеты и дроны волнами каждые 20–30 минут: повреждены три моста через Днепр, объект водоканала и электростанции.",
+    "en": "Missiles and drones in waves every 20–30 minutes: three Dnipro bridges, a water utility site and power stations damaged."
+   },
+   "effects": {
+    "transit": -30,
+    "water": -20,
+    "power": -25
+   },
+   "source": "https://en.wikipedia.org/wiki/Kyiv_strikes_(2022–present)",
+   "image": "File:Destructions_in_Kyiv_after_Russian_attack,_2026-11-19_(01).jpg"
+  },
+  {
+   "id": "2026-11-30-energy",
+   "date": "2026-11-30",
+   "kind": "energy",
+   "district": "city",
+   "title": {
+    "uk": "Удар перед зустріччю ЄС і НАТО",
+    "ru": "Удар перед встречей ЕС и НАТО",
+    "en": "Strike before an EU–NATO meeting"
+   },
+   "text": {
+    "uk": "Атака по енергетиці шести областей напередодні зустрічі представників ЄС і НАТО в Києві.",
+    "ru": "Атака по энергетике шести областей накануне встречи представителей ЕС и НАТО в Киеве.",
+    "en": "An attack on the energy grid in six regions on the eve of an EU and NATO officials' meeting in Kyiv."
+   },
+   "effects": {
+    "power": -20
+   },
+   "source": "https://www.audacy.com/krld/news/world/russia-ukraine-war-energy-attacks-8cc882d6e15214e161dbd3990936a6f3",
+   "image": null
+  }
+ ]
+}

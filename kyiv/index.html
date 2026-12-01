@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Київ. Вистояти — BETA</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.147.0/Build/Cesium/Widgets/widgets.css">
+  <link rel="stylesheet" href="css/map.css?v=0.1.2">
+  <link rel="stylesheet" href="css/game.css?v=0.1.2">
+  <script src="https://cdn.jsdelivr.net/npm/cesium@1.147.0/Build/Cesium/Cesium.js"></script>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="tip" hidden></div>
+  <aside id="panel" hidden>
+    <button id="panel-close" aria-label="Закрыть">×</button>
+    <h2 id="panel-name"></h2>
+    <p id="panel-service"></p>
+    <figure id="panel-fig">
+      <img id="panel-img" alt="">
+      <figcaption id="panel-cap"></figcaption>
+    </figure>
+  </aside>
+  <!-- config.js необязателен (ключи, в git не попадает) -->
+  <script src="js/config.js" onerror="window.KYIV_CONFIG = {}"></script>
+  <script src="js/map.js?v=0.1.2"></script>
+  <script src="sim/power.js?v=0.1.2"></script>
+  <script src="js/game.js?v=0.1.2"></script>
+</body>
+</html>
