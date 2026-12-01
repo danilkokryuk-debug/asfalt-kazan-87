@@ -117,11 +117,19 @@
     "en": "Invincibility Points open: heat, connectivity, phone charging and hot tea in schools and emergency service sites. The city must open hundreds before the frost."
    },
    "effects": {
-    "budget": -150,
-    "trust": 8
+    "trust": 6
    },
    "source": "https://uk.wikipedia.org/wiki/Пункти_незламності",
-   "image": null
+   "image": null,
+   "split": {
+    "total": 600,
+    "from": "budget",
+    "targets": [
+     "punkty",
+     "shelters",
+     "gens"
+    ]
+   }
   },
   {
    "id": "2022-11-23-blackout",
@@ -1887,16 +1895,20 @@
     "en": "Germany's chancellor in Kyiv pledges €350 million for energy repairs. The same day Pivnichnyi Bridge is hit."
    },
    "effects": {
-    "budget": 3000,
     "trust": 3
    },
-   "choice": {
-    "uk": "Куди спрямувати гроші: когенерація в районах, захист підстанцій чи ремонт ТЕЦ",
-    "ru": "Куда направить деньги: когенерация в районах, защита подстанций или ремонт ТЭЦ",
-    "en": "Where to spend it: district cogeneration, substation protection or plant repairs"
-   },
    "source": "https://en.wikipedia.org/wiki/Timeline_of_the_Russo-Ukrainian_war_(1_September_2026_–_present)",
-   "image": null
+   "image": null,
+   "split": {
+    "total": 15000,
+    "from": "donor",
+    "targets": [
+     "gens",
+     "protect",
+     "repair",
+     "heat"
+    ]
+   }
   },
   {
    "id": "2026-10-06-repeaters",

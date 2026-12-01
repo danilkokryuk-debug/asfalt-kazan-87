@@ -42,11 +42,25 @@
     incident: ['Конфлікт на блокпосту', 'Конфликт на блокпосту', 'Checkpoint confrontation'],
     incidentText: ['На блокпосту біля мосту сутичка між патрулем і перехожими. Відео розлітається соцмережами.', 'На блокпосту у моста стычка между патрулём и прохожими. Видео разлетается по соцсетям.', 'A scuffle breaks out at a bridge checkpoint between a patrol and passers-by. The video goes viral.'],
     incA: ['Перевірка і публічний звіт', 'Проверка и публичный отчёт', 'Investigate and report publicly'], incB: ['Промовчати', 'Промолчать', 'Stay silent'],
-    subsidy: ['Субвенція від держави', 'Субвенция от государства', 'State subvention']
+    subsidy: ['Субвенція від держави', 'Субвенция от государства', 'State subvention'],
+    budget: ['Бюджет міста', 'Бюджет города', 'City budget'],
+    income: ['Доходи на день', 'Доходы в день', 'Income per day'], toReserve: ['У резерв', 'В резерв', 'To reserve'],
+    tax: ['Місцеві податки', 'Местные налоги', 'Local taxes'], tLow: ['Знижені', 'Сниженные', 'Low'], tNorm: ['Звичайні', 'Обычные', 'Normal'], tHigh: ['Підвищені', 'Повышенные', 'High'],
+    taxHint: ['вищі податки — більше грошей, але менше довіри', 'выше налоги — больше денег, но меньше доверия', 'higher taxes: more money, less trust'],
+    a_energy: ['Енергетика', 'Энергетика', 'Energy'], a_utilities: ['Вода й тепло (ЖКГ)', 'Вода и тепло (ЖКХ)', 'Water & heat'], a_transport: ['Транспорт', 'Транспорт', 'Transport'],
+    a_health: ['Медицина', 'Медицина', 'Health'], a_education: ['Освіта', 'Образование', 'Education'], a_civil: ['Цивільний захист', 'Гражданская защита', 'Civil defence'],
+    a_security: ['Безпека', 'Безопасность', 'Security'], a_army: ['Підтримка армії', 'Поддержка армии', 'Army support'], a_reserve: ['Резерв', 'Резерв', 'Reserve'],
+    h_energy: ['швидкість ремонту мереж', 'скорость ремонта сетей', 'grid repair speed'], h_utilities: ['відновлення води й тепла', 'восстановление воды и тепла', 'water & heat recovery'],
+    h_transport: ['відновлення транспорту', 'восстановление транспорта', 'transit recovery'], h_health: ['довіра щодня', 'доверие каждый день', 'daily trust'],
+    h_education: ['довіра щодня', 'доверие каждый день', 'daily trust'], h_civil: ['менше шкоди від ударів', 'меньше урона от ударов', 'less strike damage'],
+    h_security: ['менше інцидентів', 'меньше инцидентов', 'fewer incidents'], h_army: ['стосунки з державою', 'отношения с государством', 'state relations'], h_reserve: ['накопичення бюджету', 'накопление бюджета', 'budget savings']
   };
+  const DEF = { energy: 14, utilities: 18, transport: 14, health: 16, education: 14, civil: 8, security: 6, army: 6, reserve: 4 };
+  const INCOME = 275; // млн грн в день — порядок реального бюджета Киева (~100 млрд в год)
+  const income = G => Math.round(INCOME * { low: 0.9, normal: 1, high: 1.1 }[G.tax || 'normal'] * (1 - ((window.kyivGame.power() || {}).cityOff || 0) / 48));
   const BR = [['pivdennyi', ['Південний міст', 'Южный мост', 'Pivdennyi Bridge']], ['pivnichnyi', ['Північний міст', 'Северный мост', 'Pivnichnyi Bridge']], ['metro', ['Міст Метро', 'Мост Метро', 'Metro Bridge']], ['patona', ['Міст Патона', 'Мост Патона', 'Paton Bridge']], ['podilskyi', ['Подільський міст', 'Подольский мост', 'Podilskyi Bridge']], ['darnytskyi', ['Дарницький міст', 'Дарницкий мост', 'Darnytskyi Bridge']]];
 
-  let game, root, openSec = 'energy';
+  let game, root, openSec = 'budget';
   const g = () => game.G;
   const tt = k => game.L(T[k]);
 
@@ -61,7 +75,11 @@
     const btn = (label, cost, fn, dis) => `<button class="kg-gp-btn" data-act="${fn}"${dis ? ' disabled' : ''}>${esc(label)}${cost ? ` <small>−${fmt(cost)} ${esc(game.t('mln'))}</small>` : ''}</button>`;
     const row = (k, v) => `<div class="kg-gp-row"><span>${esc(k)}</span><b>${v}</b></div>`;
     const plants = game.GRID ? game.GRID.plants.filter(x => !(x.destroyed && G.date >= x.destroyed)).map(x => row(L(x.name), `${Math.round(100 - 100 * (G.damage[x.id] || 0))}%`)).join('') : '';
+    const inc = income(G);
     return {
+      budget: row(game.t('budget'), `${fmt(G.budget)} ${esc(game.t('mln'))}`) + row(tt('income'), `${fmt(inc)} ${esc(game.t('mln'))}`)
+        + `<h4>${esc(tt('tax'))}</h4><div class="kg-gp-pair">${[['low', 'tLow'], ['normal', 'tNorm'], ['high', 'tHigh']].map(([v, k]) => `<button class="kg-gp-btn${G.tax === v ? ' on' : ''}" data-act="tax:${v}">${esc(tt(k))}</button>`).join('')}</div><small class="kg-gp-hint">${esc(tt('taxHint'))}</small>`
+        + Object.keys(DEF).map(k => `<div class="kg-alloc"><div class="kg-gp-row"><span>${esc(tt('a_' + k))}</span><b>${G.alloc[k]}% · ${fmt(inc * G.alloc[k] / 100)}</b></div><input type="range" min="0" max="40" value="${G.alloc[k]}" data-act="alloc:${k}"><small class="kg-gp-hint">${esc(tt('h_' + k))}</small></div>`).join(''),
       kmda: row(game.t('budget'), `${fmt(G.budget)} ${esc(game.t('mln'))}`) + row(game.t('trust'), `${Math.round(G.trust)}%`) + row(tt('gov'), `${Math.round(G.gov)}/100`),
       energy: row(game.t('power'), p ? (p.cityOff ? `${p.cityOff} ${esc(game.t('offh'))}` : esc(game.t('noout'))) : '—')
         + (p ? row('MW', `${fmt(p.supplyMW)} / ${fmt(p.demandMW)}`) : '') + `<h4>${esc(tt('plants'))}</h4>` + plants
@@ -99,6 +117,15 @@
     else if (a === 'bron') { G.mob.bron = +value; render(); }
     else if (a === 'cp') { G.mob.checkpoints = +value; render(); window.dispatchEvent(new CustomEvent('kyiv:checkpoints', { detail: G.mob.checkpoints })); }
     else if (a === 'curfew') { G.curfew = !!value; }
+    else if (a.startsWith('tax:')) { G.tax = a.slice(4); render(); }
+    else if (a.startsWith('alloc:')) {
+      // одна статья меняется — остальные пропорционально, сумма всегда 100%
+      const k = a.slice(6), v = Math.max(0, Math.min(40, +value)), rest = Object.keys(G.alloc).filter(x => x !== k);
+      const sum = rest.reduce((s, x) => s + G.alloc[x], 0) || 1;
+      G.alloc[k] = v; let left = 100 - v;
+      rest.forEach((x, i) => { const n = i === rest.length - 1 ? left : Math.round((100 - v) * G.alloc[x] / sum); G.alloc[x] = n; left -= n; });
+      render();
+    }
   }
   const addDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 
@@ -129,6 +156,12 @@
   // ---------- день ----------
   function daily(G, gm) {
     const cp = G.mob.checkpoints;
+    // экономика: доход по налогам, расходы по статьям; эффект статьи — доля относительно нормы
+    const k = x => G.alloc[x] / DEF[x];
+    G.eff = { energy: k('energy'), utilities: k('utilities'), transport: k('transport'), civil: k('civil') };
+    G.budget += income(G) * G.alloc.reserve / 100 - G.crews * 1.5;
+    G.trust = Math.max(0, Math.min(100, G.trust + (k('health') - 1) * 0.06 + (k('education') - 1) * 0.04 + { low: 0.03, normal: 0, high: -0.05 }[G.tax || 'normal']));
+    G.gov = Math.max(0, Math.min(100, G.gov + (k('army') - 1) * 0.05));
     // мосты: режим влияет на транспорт; ремонт идёт по сроку
     for (const [id] of BR) {
       const b = G.bridges[id]; if (!b) continue;
@@ -138,7 +171,7 @@
     G.transit = Math.min(G.transit, 100 - cp * 1.5);
     G.trust = Math.max(0, G.trust - cp * 0.03 - (G.fare - 8) * 0.004 + (G.curfew ? 0 : -0.01));
     G.budget += (G.fare - 8) * 0.3; // выручка от проезда
-    if (cp && Math.random() < cp * 0.003) gm.queue({ ev: { kind: 'mobilization', date: G.date, title: T.incident, text: T.incidentText,
+    if (cp && Math.random() < cp * 0.003 / Math.max(0.3, k('security')) * (G.patrolUntil > G.date ? 0.5 : 1)) gm.queue({ ev: { kind: 'mobilization', date: G.date, title: T.incident, text: T.incidentText,
       options: [{ label: T.incA, effects: { trust: 2, budget: -20 } }, { label: T.incB, effects: { trust: -5 } }] } });
     // раз в месяц: итог плана государства, субвенция по отношениям
     if (G.date.endsWith('-01') && G.date !== '2022-10-01') { // первый день игры — ещё нечего подводить
@@ -150,7 +183,9 @@
     }
   }
 
-  window.kyivGov = { daily };
+  function budgetScreen() { if (!root) return; root.classList.remove('collapsed'); openSec = 'budget'; render(); }
+  window.kyivGov = { daily, budgetScreen };
+  (window.kyivDaily ||= []).push(daily);
   const init = () => { game = window.kyivGame; if (!game) return setTimeout(init, 100); };
   init();
   window.addEventListener('kyiv:start', () => { game = window.kyivGame; build(); });

@@ -23,3 +23,5 @@
 
 - Спутник без ключа: Esri World Imagery (Esri, Maxar, Earthstar Geographics, GIS User Community),
   https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9 — подпись выводится на карте.
+
+- `metro.geojson` — станции метро из Wikidata (CC0), линии соединяют соседние станции по прямой.

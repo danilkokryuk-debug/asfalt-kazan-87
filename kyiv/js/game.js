@@ -2,7 +2,7 @@
 // Нужны: window.i18n (js/i18n.js), data/*.json, sim/power.js. Атаки рисует js/attack.js, панель управления — js/govpanel.js.
 (function () {
   'use strict';
-  const VERSION = '0.2.1';
+  const VERSION = '0.3.0';
   const START = '2022-10-01';
   const TEST = new URLSearchParams(location.search).has('test'); // ?test — отдельные ячейки, игра игрока не трогается
   const KEY = s => `kyiv.${TEST ? 'test.' : ''}save.${s}`;
@@ -70,7 +70,29 @@
     t_drones: ['дронів', 'дронов', 'drones'], t_cruise: ['крилатих', 'крылатых', 'cruise'], t_ballistic: ['балістичних', 'баллистических', 'ballistic'],
     menu: ['Меню', 'Меню', 'Menu'],
     install: ['Встановити гру на комп’ютер', 'Установить игру на компьютер', 'Install the game on this computer'],
-    download: ['Завантажити файл запуску для ПК', 'Скачать файл запуска для ПК', 'Download the PC launcher']
+    download: ['Завантажити файл запуску для ПК', 'Скачать файл запуска для ПК', 'Download the PC launcher'],
+    confirm: ['Підтвердити рішення', 'Подтвердить решение', 'Confirm decision'],
+    optA: ['Потребує коштів — оберіть суму нижче', 'Требует средств — выберите сумму ниже', 'Needs funding — choose the amount below'],
+    optB: ['Без витрат, але люди це запам’ятають', 'Без затрат, но люди это запомнят', 'No cost, but people will remember'],
+    fund: ['Виділити з бюджету', 'Выделить из бюджета', 'Allocate from budget'],
+    noMoney: ['Не вистачає бюджету', 'Не хватает бюджета', 'Not enough budget'],
+    splitDonor: ['Розподіліть допомогу донорів', 'Распределите помощь доноров', 'Allocate donor aid'],
+    splitBudget: ['Розподіліть кошти бюджету', 'Распределите средства бюджета', 'Allocate budget funds'],
+    clicks: ['Звуки інтерфейсу', 'Звуки интерфейса', 'Interface sounds'],
+    playSub: ['Продовжити з автозбереження', 'Продолжить с автосохранения', 'Continue from your autosave'],
+    playNew: ['Почати з 1 жовтня 2022 року', 'Начать с 1 октября 2022 года', 'Start on 1 October 2022'],
+    savesSub: ['Завантажити або видалити', 'Загрузить или удалить', 'Load or delete'],
+    settingsSub: ['Графіка, звук, мова', 'Графика, звук, язык', 'Graphics, sound, language'],
+    installSub: ['Ярлик на робочому столі', 'Ярлык на рабочем столе', 'Desktop shortcut']
+  };
+  // направления для распределения денег в событиях
+  const SPLIT = {
+    gens: { label: ['Когенерація в районах', 'Когенерация в районах', 'District cogeneration'], hint: ['+МВт власної генерації', '+МВт своей генерации', '+MW own generation'], apply: a => { G.gens += Math.round(a / 50); } },
+    protect: { label: ['Захист підстанцій і ТЕЦ', 'Защита подстанций и ТЭЦ', 'Protect substations & plants'], hint: ['менше шкоди від ударів', 'меньше урона от ударов', 'less strike damage'], apply: a => { G.protect = Math.min(0.6, G.protect + a / 25000); } },
+    repair: { label: ['Ремонт пошкодженого', 'Ремонт повреждённого', 'Repair damage'], hint: ['одразу відновлює мережі', 'сразу восстанавливает сети', 'restores networks now'], apply: a => { for (const id in G.damage) G.damage[id] = Math.max(0, G.damage[id] - a / 15000); } },
+    heat: { label: ['Модульні котельні', 'Модульные котельные', 'Modular boilers'], hint: ['тепло відновлюється швидше', 'тепло восстанавливается быстрее', 'heat recovers faster'], apply: a => { G.boilers = Math.min(6, G.boilers + Math.round(a / 3000)); G.heat = Math.min(100, G.heat + a / 500); } },
+    punkty: { label: ['Пункти незламності', 'Пункты несокрушимости', 'Invincibility points'], hint: ['менше втрати довіри в блекаут', 'меньше потери доверия в блэкаут', 'less trust loss in blackouts'], apply: a => { G.punkty += Math.round(a / 150); } },
+    shelters: { label: ['Укриття', 'Укрытия', 'Shelters'], hint: ['безпека людей під час тривог', 'безопасность людей во время тревог', 'safety during alerts'], apply: a => { G.shelters = Math.min(100, G.shelters + Math.round(a / 20)); } }
   };
   let installEvt = null; // Chrome/Edge: «установить приложение» — ярлык на рабочем столе, обновляется сам
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!inGame && document.querySelector('.kg-main')) mainMenu(); });
@@ -91,7 +113,7 @@
 
   // ---------- настройки ----------
   const SET_KEY = 'kyiv.settings';
-  const DEF = { quality: 'medium', volume: 80, siren: 70, cinematic: true, sway: true, speed0: 1, ui: 100, motion: false };
+  const DEF = { quality: 'medium', volume: 80, siren: 70, sfx: 60, cinematic: true, sway: true, speed0: 1, ui: 100, motion: false };
   let SET = Object.assign({}, DEF, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })());
   function applySettings() {
     localStorage.setItem(SET_KEY, JSON.stringify(SET));
@@ -113,7 +135,10 @@
     speed: SET.speed0, over: false, sandboxShown: false,
     // рычаги панели управления (js/govpanel.js)
     gens: 0, protect: 0, crews: 2, boilers: 0, pumpsBackup: false, fare: 8, shelters: 0, punkty: 0,
-    mob: { bron: 20, checkpoints: 0, last: null }, curfew: true, gov: 60, bridges: {}
+    mob: { bron: 20, checkpoints: 0, last: null }, curfew: true, gov: 60, bridges: {},
+    // объекты, поручения, откаты действий, бюджет по статьям (js/objects.js, js/govpanel.js)
+    fac: {}, orders: [], cd: {}, tax: 'normal', med: 0, rescue: 0, culture: 0,
+    alloc: { energy: 14, utilities: 18, transport: 14, health: 16, education: 14, civil: 8, security: 6, army: 6, reserve: 4 }, eff: {}
   });
   let G = null, H = null, IMG = {}, GRID = null;
   let paused = true, acc = 0, last = 0, queue = [], modalOpen = false, audio = null, inGame = false;
@@ -133,7 +158,7 @@
   }
   function hitGrid(pct) { // pct < 0 — доля города без света по сценарию события; защита подстанций смягчает
     if (!GRID) return;
-    const k = Math.abs(pct) / 100 * (1 - 0.6 * G.protect), all = [...GRID.plants, ...GRID.imports];
+    const k = Math.abs(pct) / 100 * (1 - 0.6 * G.protect) / ((0.75 + 0.25 * (G.eff.civil || 1)) * (1 + 0.06 * G.rescue)), all = [...GRID.plants, ...GRID.imports];
     for (const p of all) G.damage[p.id] = clamp((G.damage[p.id] || 0) + k * (0.4 + Math.random() * 0.6), 0, 1);
     const target = Math.round(k * 24);
     for (let i = 0; i < 80 && power().cityOff < target; i++) {
@@ -146,7 +171,8 @@
     if (fx.water) G.water = clamp(G.water + fx.water * (G.pumpsBackup && fx.water < 0 ? 0.5 : 1), 0, 100);
     if (fx.heat) G.heat = clamp(G.heat + fx.heat, 0, 100);
     if (fx.transit) G.transit = clamp(G.transit + fx.transit, 0, 100);
-    if (fx.trust) G.trust = clamp(G.trust + fx.trust, 0, 100);
+    // медикаменты, спасатели и защита памятников смягчают удар по доверию
+    if (fx.trust) G.trust = clamp(G.trust + (fx.trust < 0 ? fx.trust / (1 + 0.1 * (G.med + G.rescue + (fx.culture ? G.culture : 0))) : fx.trust), 0, 100);
     if (fx.budget) G.budget += fx.budget;
     if (fx.gov) G.gov = clamp(G.gov + fx.gov, 0, 100);
   }
@@ -158,18 +184,18 @@
   // ---------- день ----------
   function newDay() {
     G.date = addDay(G.date);
+    const E = Object.assign({ energy: 1, utilities: 1, transport: 1 }, G.eff); // финансирование статей бюджета
     const crewK = 0.6 + G.mob.bron / 100 * 0.8; // бронь сохраняет людей в бригадах
-    const repair = (0.02 + 0.012 * G.crews) * crewK;
+    const repair = (0.02 + 0.012 * G.crews) * crewK * (0.5 + 0.5 * E.energy);
     for (const id in G.damage) G.damage[id] = Math.max(0, G.damage[id] - repair);
     G.national = Math.min(1, G.national + 0.01);
-    G.water = Math.min(100, G.water + 4 + (G.pumpsBackup ? 2 : 0));
-    G.heat = Math.min(100, G.heat + 3 + G.boilers);
-    G.transit = Math.min(100, G.transit + 3);
+    G.water = Math.min(100, G.water + (4 + (G.pumpsBackup ? 2 : 0)) * E.utilities);
+    G.heat = Math.min(100, G.heat + (3 + G.boilers) * E.utilities);
+    G.transit = Math.min(100, G.transit + 3 * E.transport);
     const p = power();
-    G.budget += 12 - (p ? p.cityOff : 0) * 2 - G.crews * 1.5; // shortcut: плоский доход, заменить бюджетом по статьям (налоги, трансферты)
     if (p && p.cityOff > 8) G.trust = clamp(G.trust - 0.3 + G.punkty * 0.05, 0, 100);
     if (p && p.criticalServed < 1) G.water = Math.min(G.water, Math.round(100 * p.criticalServed) + (G.pumpsBackup ? 30 : 0));
-    if (window.kyivGov) window.kyivGov.daily(G, api);
+    for (const f of (window.kyivDaily || [])) f(G, api); // бюджет, мобилизация, поручения
 
     while (G.next < H.length && H[G.next].date <= G.date) queue.push({ ev: H[G.next++] });
     if (G.next >= H.length && !G.sandboxShown) { G.sandboxShown = true; queue.push({ info: t('sandbox') }); }
@@ -204,7 +230,7 @@
         document.body.append(c);
         setTimeout(() => { c.remove(); item.stats = stats; card(item); }, 1400);
       };
-      if (window.kyivAttack) window.kyivAttack.play(item.ev, { cinematic: SET.cinematic && !SET.motion, ad: 0.85 + G.gov / 400 }).then(done);
+      if (window.kyivAttack) window.kyivAttack.play(item.ev, { cinematic: SET.cinematic && !SET.motion, ad: 0.85 + G.gov / 400 + (G.spottersUntil > G.date ? 0.05 : 0) }).then(done);
       else done(null);
     }, 3500);
   }
@@ -227,7 +253,7 @@
       if (img) c.append(el('figure', 'kg-fig', `<img src="${esc(img.thumb)}" alt="" loading="lazy"><figcaption>${esc(t('photo'))}: <a href="${esc(img.page)}" target="_blank" rel="noopener">${esc(img.author || 'Wikimedia Commons')}</a>, ${esc(img.license)}</figcaption>`));
       c.append(el('p', 'kg-text', esc(L(e.text))));
       if (e.source) c.append(el('div', '', `<a class="kg-src" href="${esc(e.source)}" target="_blank" rel="noopener">${esc(t('source'))}</a>`));
-      applyEffects(e.effects);
+      applyEffects(Object.assign({}, e.effects, e.kind === 'culture' ? { culture: 1 } : {}));
       if (e.kind === 'bridge') bridgeHit(e);
     }
     const btns = el('div', 'kg-btns');
@@ -236,17 +262,52 @@
       if (item.end) { G = null; localStorage.removeItem(KEY('auto')); return mainMenu(); }
       pump();
     };
-    const options = item.ev && item.ev.options; // свои варианты события (govpanel и др.)
-    const choice = !options && item.ev && item.ev.choice && L(item.ev.choice);
+    const ev = item.ev, options = ev && ev.options;
+    const choice = !options && ev && ev.choice && L(ev.choice);
     const parts = choice ? choice.split(/\s+(?:или|чи|or)\s+/) : [];
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const confirmBtn = (fn, label = t('confirm')) => { const b = el('button', 'kg-btn kg-btn-wide', esc(label)); b.onclick = fn; return b; };
     if (options) for (const o of options) { const b = el('button', 'kg-btn', esc(L(o.label))); b.onclick = () => done(o.effects); btns.append(b); }
-    else if (parts.length === 2) {
-      // shortcut: у реальных выборов пока одинаковые последствия (A — дорого и честно, B — дёшево и рискованно); дать каждому событию свои effects
-      const a = el('button', 'kg-btn', esc(cap(parts[0]))); a.onclick = () => done({ trust: 4, budget: -150 });
-      const b = el('button', 'kg-btn kg-btn2', esc(cap(parts[1]))); b.onclick = () => done({ trust: -4 });
-      btns.append(a, b);
-    } else { const ok = el('button', 'kg-btn', esc(t('ok'))); ok.onclick = () => done(); btns.append(ok); }
+    else if (ev && ev.split) {
+      // распределение денег по направлениям: ползунки всегда в сумме дают 100%
+      const sp = ev.split, keys = sp.targets, share = Object.fromEntries(keys.map(k => [k, Math.round(100 / keys.length)]));
+      const w = el('div', 'kg-split', `<b>${esc(t(sp.from === 'budget' ? 'splitBudget' : 'splitDonor'))}: ${sp.total.toLocaleString()} ${esc(t('mln'))}</b>`);
+      const rows = {};
+      const paint = () => { for (const k of keys) { rows[k].querySelector('input').value = share[k]; rows[k].querySelector('output').textContent = `${share[k]}% · ${Math.round(sp.total * share[k] / 100).toLocaleString()}`; } };
+      for (const k of keys) {
+        const r = el('label', 'kg-split-row', `<span>${esc(L(SPLIT[k].label))}<small>${esc(L(SPLIT[k].hint))}</small></span><input type="range" min="0" max="100" step="5"><output></output>`);
+        r.querySelector('input').oninput = e => {
+          const v = +e.target.value, rest = keys.filter(x => x !== k), sum = rest.reduce((a, x) => a + share[x], 0);
+          share[k] = v; let left = 100 - v;
+          rest.forEach((x, i) => { const n = i === rest.length - 1 ? left : Math.round((100 - v) * (sum ? share[x] / sum : 1 / rest.length)); share[x] = n; left -= n; });
+          paint();
+        };
+        rows[k] = r; w.append(r);
+      }
+      paint(); c.append(w);
+      btns.append(confirmBtn(() => {
+        if (sp.from === 'budget' && sp.total > G.budget) return toast(t('noMoney'));
+        for (const k of keys) SPLIT[k].apply(sp.total * share[k] / 100);
+        done(sp.from === 'budget' ? { budget: -sp.total, trust: 2 } : { trust: 2 });
+      }));
+    } else if (parts.length === 2) {
+      // два варианта: первый требует денег — сколько выделить, решает игрок; чем больше, тем сильнее эффект
+      let pick = 0, amount = 150;
+      const opts = el('div', 'kg-opts');
+      const fund = el('label', 'kg-fund', `<span>${esc(t('fund'))}</span><input type="range" min="0" max="600" step="10" value="${amount}"><output>${amount} ${esc(t('mln'))}</output>`);
+      const mk = (i, label, sub) => { const b = el('button', 'kg-opt' + (i === pick ? ' on' : ''), `<b>${esc(cap(label))}</b><small>${esc(sub)}</small>`); b.onclick = () => { pick = i; opts.querySelectorAll('.kg-opt').forEach((x, j) => x.classList.toggle('on', j === i)); fund.hidden = i !== 0; }; return b; };
+      opts.append(mk(0, parts[0], t('optA')), mk(1, parts[1], t('optB')));
+      fund.querySelector('input').oninput = e => { amount = +e.target.value; fund.querySelector('output').textContent = `${amount} ${t('mln')}`; };
+      c.append(opts, fund);
+      const metric = { heat: 'heat', water: 'water', metro: 'transit', bridge: 'transit', civil: 'trust' }[ev.kind];
+      btns.append(confirmBtn(() => {
+        if (pick === 1) return done({ trust: -4 });
+        if (amount > G.budget) return toast(t('noMoney'));
+        const fx = { budget: -amount, trust: Math.min(8, 0.5 + amount / 80) };
+        if (metric && metric !== 'trust') fx[metric] = Math.round(amount / 40);
+        done(fx);
+      }));
+    } else { const ok = el('button', 'kg-btn kg-btn-wide', esc(t('ok'))); ok.onclick = () => done(); btns.append(ok); }
     c.append(btns); box.append(c); document.body.append(box);
     hud();
   }
@@ -277,6 +338,21 @@
       src.buffer = buf; src.connect(f).connect(g).connect(ctx.destination); src.start();
     } catch (e) { /* нет звука */ }
   }
+
+  function tick(hi) { // тихий мягкий щелчок
+    try {
+      const vol = SET.volume / 100 * SET.sfx / 100 * 0.08; if (!vol) return;
+      const ctx = siren.ctx || (siren.ctx = new (window.AudioContext || window.webkitAudioContext)()), t0 = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(hi ? 880 : 620, t0); o.frequency.exponentialRampToValueAtTime(hi ? 520 : 380, t0 + 0.07);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+      o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + 0.1);
+    } catch (e) { /* без звука */ }
+  }
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('button:not(:disabled), [data-cat]');
+    if (b) tick(b.classList.contains('kg-btn') && !b.classList.contains('kg-btn2'));
+  });
 
   // ---------- HUD ----------
   let hudEl;
@@ -320,7 +396,7 @@
       if (!raw) return null;
       const g = raw.G || raw; // старое сохранение 0.1.x лежало без обёртки
       const f = fresh();
-      return { savedAt: raw.savedAt || 0, G: Object.assign(f, g, { mob: Object.assign(f.mob, g.mob) }) };
+      return { savedAt: raw.savedAt || 0, G: Object.assign(f, g, { mob: Object.assign(f.mob, g.mob), alloc: Object.assign(f.alloc, g.alloc) }) };
     } catch (e) { return null; }
   }
   // переносим автосохранение 0.1.x
@@ -333,13 +409,23 @@
 
   // ---------- экраны меню ----------
   function screen(inner, cls = '') {
-    document.querySelector('.kg-screen')?.remove();
-    const w = el('div', 'kg-screen ' + cls), box = el('div', 'kg-screen-box');
+    const prev = document.querySelector('.kg-screen:not(.kg-out)');
+    prev?.remove();
+    const w = el('div', 'kg-screen ' + cls + (prev ? ' kg-noanim' : '')), box = el('div', 'kg-screen-box'); // перерисовка того же экрана — без анимации
     w.append(box); inner(box); document.body.append(w);
     return w;
   }
   const btn = (label, fn, cls = 'kg-btn') => { const b = el('button', cls, esc(label)); b.onclick = fn; return b; };
-  const closeScreens = () => document.querySelectorAll('.kg-screen').forEach(e => e.remove());
+  const ICON = {
+    play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>',
+    gear: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    pc: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'
+  };
+  const svg = n => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+  const mbtn = (icon, label, sub, fn, primary) => { const b = el('button', 'kg-mbtn' + (primary ? ' kg-mbtn-main' : ''), `<span class="kg-mbtn-ico">${svg(icon)}</span><span class="kg-mbtn-txt"><b>${esc(label)}</b><small>${esc(sub)}</small></span>`); b.onclick = fn; return b; };
+  const closeScreens = () => document.querySelectorAll('.kg-screen').forEach(e => { e.classList.add('kg-out'); setTimeout(() => e.remove(), 180); });
 
   function mainMenu() {
     inGame = false; paused = true;
@@ -349,11 +435,11 @@
     screen(box => {
       box.innerHTML = `<div class="kg-beta-big">${esc(t('beta'))}</div><h1>${esc(t('title'))}</h1><p class="kg-sub">${esc(t('sub'))}</p>`;
       const auto = read('auto'), col = el('div', 'kg-menu-col');
-      col.append(btn(t('play'), () => begin(auto ? auto.G : fresh())));
-      if (auto) col.append(btn(t('newgame'), () => { if (confirm(t('confirmNew'))) begin(fresh()); }, 'kg-btn kg-btn2'));
-      col.append(btn(t('saves'), () => savesScreen(mainMenu), 'kg-btn kg-btn2'));
-      col.append(btn(t('settings'), () => settingsScreen(mainMenu), 'kg-btn kg-btn2'));
-      if (installEvt) col.append(btn(t('install'), () => { installEvt.prompt(); installEvt = null; mainMenu(); }, 'kg-btn kg-btn2'));
+      col.append(mbtn('play', t('play'), auto ? `${t('playSub')} · ${fmtDate(auto.G.date)}` : t('playNew'), () => begin(auto ? auto.G : fresh()), true));
+      if (auto) col.append(mbtn('plus', t('newgame'), t('playNew'), () => { if (confirm(t('confirmNew'))) begin(fresh()); }));
+      col.append(mbtn('save', t('saves'), t('savesSub'), () => savesScreen(mainMenu)));
+      col.append(mbtn('gear', t('settings'), t('settingsSub'), () => settingsScreen(mainMenu)));
+      if (installEvt) col.append(mbtn('pc', t('install'), t('installSub'), () => { installEvt.prompt(); installEvt = null; mainMenu(); }));
       box.append(col, el('a', 'kg-dl', esc(t('download'))), el('small', 'kg-ver', `v${VERSION}`));
       box.querySelector('.kg-dl').href = 'download/Kyiv-Vystoiaty.cmd';
       box.querySelector('.kg-dl').setAttribute('download', '');
@@ -416,7 +502,7 @@
       const tog = key => seg(key, [[true, t('on')], [false, t('off')]]);
 
       group('gfx'); row(t('gfx'), seg('quality', [['low', t('q_low')], ['medium', t('q_medium')], ['high', t('q_high')]]));
-      group('sound'); row(t('vol'), range('volume', 0, 100)); row(t('sirenvol'), range('siren', 0, 100));
+      group('sound'); row(t('vol'), range('volume', 0, 100)); row(t('sirenvol'), range('siren', 0, 100)); row(t('clicks'), range('sfx', 0, 100));
       group('language');
       const lw = el('div', 'kg-seg');
       for (const l of ['uk', 'ru', 'en']) { const b = el('button', l === lang() ? 'on' : '', { uk: 'Українська', ru: 'Русский', en: 'English' }[l]); b.onclick = e => { e.preventDefault(); window.i18n.setLang(l); }; lw.append(b); }
