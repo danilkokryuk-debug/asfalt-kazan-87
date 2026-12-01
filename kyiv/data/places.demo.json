@@ -1,0 +1,15 @@
+[
+  {
+    "id": "demo-kmda",
+    "name": "Киевская городская государственная администрация (Крещатик, 36)",
+    "service": "КГГА",
+    "lat": 50.4469,
+    "lon": 30.5218,
+    "image": {
+      "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/%D0%9A%D1%80%D0%B5%D1%89%D0%B0%D1%82%D0%B8%D0%BA%2C_36_%2801%29_-_%D0%9C%D1%8D%D1%80%D0%B8%D1%8F.jpg/500px-%D0%9A%D1%80%D0%B5%D1%89%D0%B0%D1%82%D0%B8%D0%BA%2C_36_%2801%29_-_%D0%9C%D1%8D%D1%80%D0%B8%D1%8F.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:%D0%9A%D1%80%D0%B5%D1%89%D0%B0%D1%82%D0%B8%D0%BA,_36_(01)_-_%D0%9C%D1%8D%D1%80%D0%B8%D1%8F.jpg",
+      "license": "CC BY-SA 3.0",
+      "author": "Alexostrov"
+    }
+  }
+]
