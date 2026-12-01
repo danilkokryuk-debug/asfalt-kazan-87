@@ -70,7 +70,7 @@
     t_drones: ['дронів', 'дронов', 'drones'], t_cruise: ['крилатих', 'крылатых', 'cruise'], t_ballistic: ['балістичних', 'баллистических', 'ballistic'],
     menu: ['Меню', 'Меню', 'Menu'],
     install: ['Встановити гру на комп’ютер', 'Установить игру на компьютер', 'Install the game on this computer'],
-    download: ['Завантажити файл запуску для ПК', 'Скачать файл запуска для ПК', 'Download the PC launcher'],
+    download: ['Завантажити гру для ПК (.exe)', 'Скачать игру для ПК (.exe)', 'Download for PC (.exe)'],
     confirm: ['Підтвердити рішення', 'Подтвердить решение', 'Confirm decision'],
     optA: ['Потребує коштів — оберіть суму нижче', 'Требует средств — выберите сумму ниже', 'Needs funding — choose the amount below'],
     optB: ['Без витрат, але люди це запам’ятають', 'Без затрат, но люди это запомнят', 'No cost, but people will remember'],
@@ -514,7 +514,7 @@
       col.append(mbtn('gear', t('settings'), t('settingsSub'), () => settingsScreen(mainMenu)));
       if (installEvt) col.append(mbtn('pc', t('install'), t('installSub'), () => { installEvt.prompt(); installEvt = null; mainMenu(); }));
       box.append(col, el('a', 'kg-dl', esc(t('download'))), el('small', 'kg-ver', `v${VERSION}`));
-      box.querySelector('.kg-dl').href = 'download/Kyiv-Vystoiaty.cmd';
+      box.querySelector('.kg-dl').href = 'download/Kyiv-Vystoiaty.exe';
       box.querySelector('.kg-dl').setAttribute('download', '');
     }, 'kg-main');
   }
