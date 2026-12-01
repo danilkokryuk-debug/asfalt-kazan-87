@@ -91,13 +91,23 @@
 
   // --- объекты ---
   // ?places=data/places.demo.json — загрузить другой список (для проверки)
-  const placesUrl = new URLSearchParams(location.search).get('places') || 'data/places.json';
+  const placesUrl = new URLSearchParams(location.search).get('places') || 'data/places.json?v=0.2.1';
   let places = [];
   try {
     const r = await fetch(placesUrl);
     if (r.ok) places = await r.json();
   } catch (_) { /* нет файла — пустой список */ }
 
+  const SERVICE = {
+    kmda: { uk: 'КМДА', ru: 'КГГА', en: 'City administration' }, council: { uk: 'Київрада', ru: 'Киевсовет', en: 'City council' },
+    water: { uk: 'Київводоканал', ru: 'Киевводоканал', en: 'Water utility' }, heat: { uk: 'Київтеплоенерго', ru: 'Киевтеплоэнерго', en: 'District heating' },
+    power: { uk: 'Енергетика', ru: 'Энергетика', en: 'Power' }, metro: { uk: 'Метрополітен', ru: 'Метрополитен', en: 'Metro' },
+    transport: { uk: 'Транспорт', ru: 'Транспорт', en: 'Transport' }, roads: { uk: 'Дороги й мости', ru: 'Дороги и мосты', en: 'Roads & bridges' },
+    health: { uk: 'Медицина', ru: 'Медицина', en: 'Health' }, education: { uk: 'Освіта', ru: 'Образование', en: 'Education' },
+    civil: { uk: 'ДСНС', ru: 'ГСЧС', en: 'Emergency service' }, police: { uk: 'Поліція', ru: 'Полиция', en: 'Police' },
+    sbu: { uk: 'СБУ', ru: 'СБУ', en: 'SBU' }, landmark: { uk: 'Пам’ятка', ru: 'Достопримечательность', en: 'Landmark' },
+  };
+  const svcName = (s) => L(SERVICE[s] || s);
   const pins = new Cesium.PinBuilder();
   const colors = {};
   const palette = ['#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#00897b', '#6d4c41', '#3949ab'];
@@ -107,7 +117,7 @@
     const e = viewer.entities.add({
       position: Cesium.Cartesian3.fromDegrees(p.lon, p.lat),
       billboard: {
-        image: pins.fromText((L(p.service) || '?')[0].toUpperCase(), Cesium.Color.fromCssColorString(color), 40),
+        image: pins.fromText((svcName(p.service) || '?')[0].toUpperCase(), Cesium.Color.fromCssColorString(color), 40),
         verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
         heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
         disableDepthTestDistance: Number.POSITIVE_INFINITY,
@@ -159,7 +169,7 @@
   function openPanel(p) {
     opened = p;
     $('panel-name').textContent = L(p.name);
-    $('panel-service').textContent = L(p.service);
+    $('panel-service').textContent = svcName(p.service);
     $('panel-desc').textContent = L(p.desc);
     $('panel-desc').hidden = !p.desc;
     const img = p.image || {};

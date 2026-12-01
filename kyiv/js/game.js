@@ -2,7 +2,7 @@
 // Нужны: window.i18n (js/i18n.js), data/*.json, sim/power.js. Атаки рисует js/attack.js, панель управления — js/govpanel.js.
 (function () {
   'use strict';
-  const VERSION = '0.2.0';
+  const VERSION = '0.2.1';
   const START = '2022-10-01';
   const TEST = new URLSearchParams(location.search).has('test'); // ?test — отдельные ячейки, игра игрока не трогается
   const KEY = s => `kyiv.${TEST ? 'test.' : ''}save.${s}`;
