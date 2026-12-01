@@ -20,7 +20,17 @@ python -m http.server 8790 --directory kyiv
 - `js/map.js` — камера, слои, районы, значки, панель объекта.
 - `data/districts.geojson` — 10 районов из OpenStreetMap (ODbL), см. `data/SOURCES.md`.
 - `data/places.json` — объекты (делает другая сессия); формат элемента
-  `{id, name, service, lat, lon, image:{thumb, page, license, author}}`. Нет файла — пустой список.
+  `{id, name, desc, service, lat, lon, image:{thumb, page, license, author}}`, где `name`/`desc`
+  (и при желании `service`) — `{"uk":..,"ru":..,"en":..}` или просто строка. Нет файла — пустой список.
+
+## Языки (uk / ru / en)
+
+- Строки интерфейса — `i18n/uk.json`, `ru.json`, `en.json` (одинаковые ключи); в разметке `data-i18n="ключ"`.
+- `js/i18n.js`: `t(key)`, `L(obj)` (текущий язык → uk → первый доступный; строку отдаёт как есть),
+  `i18n.setLang(l)`, `i18n.lang`, `await i18n.ready`.
+- Язык по умолчанию из `navigator.language` (uk/ru, иначе en); выбор — в `localStorage['kyiv.lang']`,
+  при смене шлётся событие `window` → `kyiv:lang`.
+- `window.kyivViewer` — Cesium.Viewer для игрового слоя. Верхние ~56px экрана свободны под HUD.
   Значок — булавка с первой буквой службы, цвет по службе.
 
 ## Google Photorealistic 3D Tiles: что выяснили (на 2026-12-01)

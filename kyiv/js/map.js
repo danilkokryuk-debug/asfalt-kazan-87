@@ -1,5 +1,7 @@
 // Прототип карты Киева на CesiumJS. Без сборки: Cesium берётся с CDN.
 (async () => {
+  const { t, L } = window.i18n;
+  await window.i18n.ready;
   const cfg = window.KYIV_CONFIG || {};
   const google = !!cfg.googleMapsKey;
   if (cfg.cesiumIonToken) Cesium.Ion.defaultAccessToken = cfg.cesiumIonToken;
@@ -9,12 +11,13 @@
     baseLayer: google ? false : new Cesium.ImageryLayer(new Cesium.UrlTemplateImageryProvider({
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       maximumLevel: 19,
-      credit: new Cesium.Credit('Спутник: Esri, Maxar, Earthstar Geographics и сообщество пользователей ГИС', true),
+      credit: new Cesium.Credit('Esri, Maxar, Earthstar Geographics, GIS User Community', true),
     })),
     baseLayerPicker: false, geocoder: false, homeButton: false, sceneModePicker: false,
     navigationHelpButton: false, animation: false, timeline: false, fullscreenButton: false,
     infoBox: false, selectionIndicator: false,
   });
+  window.kyivViewer = viewer; // для игрового слоя (game.js)
   const scene = viewer.scene;
   viewer.cesiumWidget.creditContainer.style.fontSize = '11px';
 
@@ -37,9 +40,11 @@
     clampToGround: true, fill: DISTRICT.withAlpha(0.2), stroke: DISTRICT,
   });
   viewer.dataSources.add(districts);
-  viewer.creditDisplay.addStaticCredit(new Cesium.Credit('Районы: © участники OpenStreetMap (ODbL)', true));
+  viewer.creditDisplay.addStaticCredit(new Cesium.Credit('© OpenStreetMap contributors (ODbL)', true));
   for (const e of districts.entities.values) {
     e.kind = 'district';
+    const pr = e.properties;
+    e.names = { uk: pr.name.getValue(), ru: pr.name_ru.getValue(), en: pr.name_en.getValue() };
     e.polygon.outline = false;
     // у прижатых к земле полигонов нет контура — рисуем границу линией
     const ring = e.polygon.hierarchy.getValue().positions;
@@ -64,7 +69,7 @@
     const e = viewer.entities.add({
       position: Cesium.Cartesian3.fromDegrees(p.lon, p.lat),
       billboard: {
-        image: pins.fromText((p.service || '?')[0].toUpperCase(), Cesium.Color.fromCssColorString(color), 40),
+        image: pins.fromText((L(p.service) || '?')[0].toUpperCase(), Cesium.Color.fromCssColorString(color), 40),
         verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
         heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
         disableDepthTestDistance: Number.POSITIVE_INFINITY,
@@ -88,7 +93,7 @@
     if (hovered) hovered.polygon.material = DISTRICT.withAlpha(0.45);
   };
   const showTip = (e, pos) => {
-    const text = e && (e.kind === 'place' ? e.place.name : e.name);
+    const text = e && (L(e.kind === 'place' ? e.place.name : e.names));
     tip.hidden = !text;
     if (!text) return;
     tip.textContent = text;
@@ -112,13 +117,17 @@
 
   // --- панель объекта ---
   const $ = (id) => document.getElementById(id);
+  let opened = null;
   function openPanel(p) {
-    $('panel-name').textContent = p.name || '';
-    $('panel-service').textContent = p.service || '';
+    opened = p;
+    $('panel-name').textContent = L(p.name);
+    $('panel-service').textContent = L(p.service);
+    $('panel-desc').textContent = L(p.desc);
+    $('panel-desc').hidden = !p.desc;
     const img = p.image || {};
     $('panel-fig').hidden = !img.thumb;
     $('panel-img').src = img.thumb || '';
-    $('panel-img').alt = p.name || '';
+    $('panel-img').alt = L(p.name);
     const cap = $('panel-cap');
     cap.textContent = [img.author, img.license].filter(Boolean).join(', ');
     if (img.page) {
@@ -128,7 +137,8 @@
     }
     $('panel').hidden = false;
   }
-  $('panel-close').onclick = () => { $('panel').hidden = true; };
+  $('panel-close').onclick = () => { $('panel').hidden = true; opened = null; };
+  window.addEventListener('kyiv:lang', () => { if (opened) openPanel(opened); tip.hidden = true; });
 
   window.kyivMap = { viewer, places }; // для отладки из консоли
 })();
