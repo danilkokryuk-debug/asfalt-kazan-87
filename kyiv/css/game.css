@@ -423,3 +423,4 @@ body.kg-picking::after { content: ''; position: fixed; inset: 0; border: 3px sol
 .ac span { font-size: 26px; }
 .ac small { color: var(--kg-mute); }
 .ac em { font-style: normal; color: var(--kg-acc); font-size: .8em; }
+.kg-clock { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--kg-acc); min-width: 46px; }

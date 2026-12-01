@@ -7,7 +7,7 @@
   const TEST = new URLSearchParams(location.search).has('test'); // ?test — отдельные ячейки, игра игрока не трогается
   const KEY = s => `kyiv.${TEST ? 'test.' : ''}save.${s}`;
   const SLOTS = ['auto', '1', '2', '3'];
-  const DAY_MS = 3000; // игровой день при скорости 1×
+  const DAY_MS = 24000; // игровые сутки при скорости 1× (1 час = 1 с); скорости 4×, 12×, 48×
 
   // ---------- тексты ----------
   const S = {
@@ -79,7 +79,7 @@
     splitDonor: ['Розподіліть допомогу донорів', 'Распределите помощь доноров', 'Allocate donor aid'],
     splitBudget: ['Розподіліть кошти бюджету', 'Распределите средства бюджета', 'Allocate budget funds'],
     clicks: ['Звуки інтерфейсу', 'Звуки интерфейса', 'Interface sounds'],
-    ambient: ['Звуки міста', 'Звуки города', 'City sounds'], night: ['Ніч на мапі', 'Ночь на карте', 'Night on the map'], auto: ['Авто', 'Авто', 'Auto'], tutorial: ['Показати навчання', 'Показать обучение', 'Show the tutorial'],
+    ambient: ['Звуки міста', 'Звуки города', 'City sounds'], music: ['Музика', 'Музыка', 'Music'], voice: ['Голосові оголошення', 'Голосовые объявления', 'Voice announcements'], night: ['Ніч на мапі', 'Ночь на карте', 'Night on the map'], auto: ['Авто', 'Авто', 'Auto'], tutorial: ['Показати навчання', 'Показать обучение', 'Show the tutorial'],
     playSub: ['Продовжити з автозбереження', 'Продолжить с автосохранения', 'Continue from your autosave'],
     playNew: ['Почати з 1 жовтня 2022 року', 'Начать с 1 октября 2022 года', 'Start on 1 October 2022'],
     savesSub: ['Завантажити або видалити', 'Загрузить или удалить', 'Load or delete'],
@@ -161,7 +161,7 @@
 
   // ---------- настройки ----------
   const SET_KEY = 'kyiv.settings';
-  const DEF = { quality: 'medium', volume: 80, siren: 70, sfx: 60, ambient: 60, night: 'auto', cinematic: true, sway: true, speed0: 1, ui: 100, motion: false };
+  const DEF = { quality: 'medium', volume: 80, siren: 70, sfx: 60, ambient: 60, music: 40, voice: true, night: 'auto', cinematic: true, sway: true, speed0: 12, ui: 100, motion: false };
   let SET = Object.assign({}, DEF, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {}; } catch (e) { return {}; } })());
   function applySettings() {
     localStorage.setItem(SET_KEY, JSON.stringify(SET));
@@ -278,10 +278,12 @@
       ${lines.length ? `<ul class="kg-brief">${lines.map((l, i) => `<li class="kg-b-${l.cls}" style="animation-delay:${0.4 + i * 0.25}s">${esc(l.text)}</li>`).join('')}</ul>` : ''}</div>`);
     document.body.append(a);
     siren(true);
+    window.dispatchEvent(new CustomEvent('kyiv:alert', { detail: { ev: item.ev, lines } }));
     setTimeout(() => {
       a.remove();
       const done = stats => {
         siren(false);
+        window.dispatchEvent(new CustomEvent('kyiv:allclear', { detail: stats }));
         const c = el('div', 'kg-alert kg-clear', `<div class="kg-alert-box"><div class="kg-alert-title">${esc(t('clear'))}</div></div>`);
         document.body.append(c);
         setTimeout(() => { c.remove(); item.stats = stats; card(item); }, 1400);
@@ -438,7 +440,8 @@
       <div class="kg-brand"><span class="kg-beta">${esc(t('beta'))}</span><span>${esc(t('title'))}</span></div>
       <div class="kg-date"></div>
       <button class="kg-build-btn" aria-label="build">🏗 <span>${esc(L(['Будівництво', 'Стройка', 'Build']))}</span></button>
-      <div class="kg-speed"><button data-speed="0" aria-label="${esc(t('pause'))}">❚❚</button><button data-speed="1">▶</button><button data-speed="3">▶▶</button><button data-speed="8">▶▶▶</button></div>
+      <div class="kg-clock">00:00</div>
+      <div class="kg-speed"><button data-speed="0" aria-label="${esc(t('pause'))}">❚❚</button><button data-speed="1">▶</button><button data-speed="4">▶▶</button><button data-speed="12">▶▶▶</button><button data-speed="48">⏩</button></div>
       <div class="kg-meters"></div>`;
     hudEl.querySelector('.kg-menu-btn').onclick = pauseMenu;
     hudEl.querySelector('.kg-build-btn').onclick = () => window.kyivBuild && window.kyivBuild.open();
@@ -572,9 +575,9 @@
       row(t('language'), lw);
       group('advanced');
       row(t('cine'), tog('cinematic')); row(t('sway'), tog('sway')); row(t('motion'), tog('motion'));
-      row(t('speed0'), seg('speed0', [[1, '▶'], [3, '▶▶'], [8, '▶▶▶']]));
+      row(t('speed0'), seg('speed0', [[1, '▶'], [4, '▶▶'], [12, '▶▶▶'], [48, '⏩']]));
       row(t('uiscale'), seg('ui', [[90, '90%'], [100, '100%'], [115, '115%'], [130, '130%']]));
-      row(t('ambient'), range('ambient', 0, 100));
+      row(t('ambient'), range('ambient', 0, 100)); row(t('music'), range('music', 0, 100)); row(t('voice'), tog('voice'));
       row(t('night'), seg('night', [['auto', t('auto')], ['always', t('on')], ['never', t('off')]]));
       if (window.kyivExtras && inGame) { const b = el('button', 'kg-btn kg-btn2 kb-small', esc(t('tutorial'))); b.onclick = e => { e.preventDefault(); closeScreens(); window.kyivExtras.tutorial(); }; row(t('tutorial'), b); }
       box.append(form, btn(t('back'), backTo, 'kg-btn kg-btn2'));
@@ -593,7 +596,7 @@
     document.querySelectorAll('.kg-modal,.kg-alert').forEach(e => e.remove());
     buildHud();
     siren.ctx?.resume?.();
-    paused = false; G.speed = G.speed || SET.speed0; hud();
+    paused = false; G.speed = ({ 3: 4, 8: 12 })[G.speed] || G.speed || SET.speed0; hud(); // старые сохранения: скорости 3× и 8× → 4× и 12×
     window.dispatchEvent(new CustomEvent('kyiv:start'));
     if (G.date === START && G.next === 0) { G.date = '2022-09-30'; newDay(); } // сразу события 1 октября
   }
@@ -602,6 +605,7 @@
   function loop(ts) {
     const dt = last ? ts - last : 0; last = ts;
     if (G && inGame && !paused && !modalOpen) { acc += dt * G.speed; if (acc >= DAY_MS) { acc = 0; newDay(); } }
+    if (hudEl && G && ts - (loop.clock || 0) > 250) { loop.clock = ts; const h = acc / DAY_MS * 24; hudEl.querySelector('.kg-clock').textContent = `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')}`; window.dispatchEvent(new CustomEvent('kyiv:hour', { detail: h })); }
     requestAnimationFrame(loop);
   }
   window.addEventListener('keydown', e => {
@@ -619,6 +623,7 @@
     get G() { return G; }, get H() { return H; }, get IMG() { return IMG; }, get GRID() { return GRID; }, get settings() { return SET; },
     L, t, lang, esc, el, fmtDate, power, applyEffects, hud, toast, boom, queue: item => { queue.push(item); pump(); },
     get inGame() { return inGame; },
+    get hour() { return acc / DAY_MS * 24; }, // 0–24: время суток
     pause(v) { paused = v; hud(); }
   };
   window.kyivGame = api;
