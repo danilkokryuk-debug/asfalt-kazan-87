@@ -43,6 +43,12 @@
   const ctl = scene.screenSpaceCameraController;
   ctl.minimumZoomDistance = B.low; ctl.maximumZoomDistance = B.high;
   ctl.inertiaSpin = ctl.inertiaTranslate = ctl.inertiaZoom = 0.85; // плавное торможение
+  // мышь: левая — двигать карту, правая (или средняя, или Ctrl+левая) — вращать вид вокруг точки на 360°, колесо — приближать
+  const E = Cesium.CameraEventType;
+  ctl.rotateEventTypes = E.LEFT_DRAG;
+  ctl.tiltEventTypes = [E.RIGHT_DRAG, E.MIDDLE_DRAG, E.PINCH, { eventType: E.LEFT_DRAG, modifier: Cesium.KeyboardEventModifier.CTRL }];
+  ctl.zoomEventTypes = [E.WHEEL, E.PINCH];
+  scene.canvas.addEventListener('contextmenu', (e) => e.preventDefault()); // правая кнопка — для вращения, не для меню браузера
   let cinematic = false; // во время показа атаки камерой и временем управляет attack.js
   window.addEventListener('kyiv:cinematic', (e) => {
     cinematic = e.detail;
@@ -85,7 +91,7 @@
 
   // --- районы: лёгкая заливка, тонкая граница ---
   const DISTRICT = Cesium.Color.fromCssColorString('#ffcc33');
-  const districts = await Cesium.GeoJsonDataSource.load('data/districts.geojson', { clampToGround: true, fill: DISTRICT.withAlpha(0.05), stroke: DISTRICT });
+  const districts = await Cesium.GeoJsonDataSource.load('data/districts.geojson', { clampToGround: true, fill: DISTRICT.withAlpha(0.01), stroke: DISTRICT });
   viewer.dataSources.add(districts);
   viewer.creditDisplay.addStaticCredit(new Cesium.Credit('© OpenStreetMap contributors (ODbL)', true));
   for (const e of districts.entities.values) {
@@ -248,9 +254,7 @@
   const pickEntity = (pos) => { const picked = scene.pick(pos); return picked && picked.id instanceof Cesium.Entity ? picked.id : null; };
   const setHover = (e) => {
     if (hovered === e) return;
-    if (hovered) hovered.polygon.material = hovered.baseColor || DISTRICT.withAlpha(0.05);
-    hovered = e && e.kind === 'district' ? e : null;
-    if (hovered) hovered.polygon.material = (hovered.baseColor || DISTRICT.withAlpha(0.05)).withAlpha(0.3);
+    hovered = e && e.kind === 'district' ? e : null; // без заливки при наведении: только граница и подпись района
     redraw();
   };
   const showTip = (e, pos) => {

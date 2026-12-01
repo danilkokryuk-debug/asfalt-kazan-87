@@ -1,7 +1,7 @@
 # Низкополигональные модели воздушных угроз и ракет ПВО для карты.
 # Нос смотрит по +X (Cesium поворачивает +X по скорости), размеры в метрах, Z вверх (экспорт в Y-up).
 # Запуск: blender -b --factory-startup -P kyiv/tools/models.py
-#   → kyiv/models/*.glb (24 файла), превью-листы kyiv/models/preview.png и preview_ground.png
+#   → kyiv/models/*.glb (27 файлов), превью-листы kyiv/models/preview.png и preview_ground.png
 import bpy, os, math
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'models')
@@ -423,14 +423,60 @@ def coach(body, glass, stripe, length, w, h, z0=0.35, nose=0.25):
     block(stripe, -L + 0.02, L - 0.02, w + 0.03, z0 + (h - z0) * 0.25, z0 + (h - z0) * 0.33)
 
 
-def car():
-    body = mat('body', (0.72, 0.73, 0.75), metal=0.5, rough=0.35)
+def car(rgb=(0.72, 0.73, 0.75), L=2.2):
+    body = mat('body', rgb, metal=0.5, rough=0.35)
     glass = mat('glass', (0.08, 0.1, 0.12), metal=0.3, rough=0.15)
     tyre = mat('tyre', (0.05, 0.05, 0.05), rough=0.9)
-    axles(tyre, (1.35, -1.35), 1.5, 0.32, 0.22)
-    block(body, -2.2, 2.2, 1.78, 0.28, 0.85, top=(-2.15, 2.1, 1.74))
+    axles(tyre, (L - 0.85, -L + 0.85), 1.5, 0.32, 0.22)
+    block(body, -L, L, 1.78, 0.28, 0.85, top=(-L + 0.05, L - 0.1, 1.74))
     block(glass, -1.5, 0.9, 1.7, 0.85, 1.35, top=(-1.2, 0.3, 1.45))
     block(body, -1.15, 0.25, 1.46, 1.35, 1.42)
+    return body
+
+
+def lightbar(x, w, z):
+    """Мигалка на крыше: синяя и красная половины (свечение рисует traffic.js)."""
+    block(mat('blue', (0.1, 0.25, 0.9), rough=0.2), x - 0.2, x + 0.2, w / 2, z, z + 0.12, y=w / 4)
+    block(mat('red', (0.9, 0.08, 0.06), rough=0.2), x - 0.2, x + 0.2, w / 2, z, z + 0.12, y=-w / 4)
+
+
+def police():
+    car(rgb=(0.93, 0.94, 0.95), L=2.35)  # белая, ~4,7 м
+    stripe = mat('stripe', (0.1, 0.25, 0.75), rough=0.4)
+    block(stripe, -2.3, 2.3, 1.8, 0.5, 0.65)  # синяя полоса по борту
+    lightbar(-0.45, 1.1, 1.42)  # крыша мигалки 1,54 м
+
+
+def ambulance():
+    body = mat('body', (0.95, 0.95, 0.94), rough=0.4)
+    glass = mat('glass', (0.08, 0.1, 0.12), metal=0.3, rough=0.15)
+    tyre = mat('tyre', (0.05, 0.05, 0.05), rough=0.9)
+    stripe = mat('stripe', (0.85, 0.1, 0.08), rough=0.45)
+    yellow = mat('yellow', (0.98, 0.8, 0.08), rough=0.45)
+    axles(tyre, (1.9, -1.9), 1.75, 0.38, 0.24)
+    block(body, -3.0, 1.7, 2.05, 0.35, 2.7)  # фургон, ~6 м
+    block(body, 1.7, 3.0, 2.0, 0.35, 1.25, top=(1.7, 2.9, 1.95))  # капот
+    block(glass, 1.7, 2.4, 2.0, 1.25, 2.3, top=(1.7, 1.9, 1.95))  # лобовое
+    block(glass, 0.6, 1.7, 2.07, 1.4, 2.2)  # боковые окна кабины
+    block(stripe, -3.02, 1.72, 2.08, 1.0, 1.2)
+    block(yellow, -3.02, 1.72, 2.08, 0.8, 1.0)
+    lightbar(1.2, 1.3, 2.7)  # крыша мигалки 2,82 м
+
+
+def firetruck():
+    red = mat('body', (0.8, 0.07, 0.05), rough=0.45)
+    glass = mat('glass', (0.08, 0.1, 0.12), metal=0.3, rough=0.15)
+    tyre = mat('tyre', (0.05, 0.05, 0.05), rough=0.9)
+    steel = mat('steel', (0.75, 0.76, 0.78), metal=0.8, rough=0.3)
+    h = truck(red, glass, tyre, length=8.0, xs=(2.6, -1.4, -2.7))
+    block(red, -4.0, 1.7, 2.45, h, 3.0)  # кузов с отсеками
+    block(steel, -4.02, 1.7, 2.47, 1.3, 1.45)  # отбойная полоса
+    for s in (0.45, -0.45):  # лестница на крыше: два тетиву + ступени
+        block(steel, -4.3, 2.6, 0.07, 3.05, 3.2, y=s)
+    for i in range(9):
+        x = -4.0 + i * 0.75
+        block(steel, x - 0.03, x + 0.03, 0.9, 3.08, 3.17)
+    lightbar(3.0, 1.6, 2.9)  # над кабиной, крыша мигалки 3,02 м; верх лестницы 3,2 м
 
 
 def bus():
@@ -505,6 +551,7 @@ GROUND = [
     ('ad_searchlight', ad_searchlight, 'Searchlight'), ('ad_manpads', ad_manpads, 'MANPADS'),
     ('car', car, 'Car'), ('bus', bus, 'Bus'), ('trolleybus', trolleybus, 'Trolleybus'),
     ('tram', tram, 'Tram'), ('metro_car', metro_car, 'Metro car'), ('marshrutka', marshrutka, 'Marshrutka'),
+    ('firetruck', firetruck, 'Fire truck'), ('ambulance', ambulance, 'Ambulance'), ('police', police, 'Police'),
 ]
 ALIASES = [('cruise', kalibr), ('ballistic', iskander)]  # старые имена файлов
 

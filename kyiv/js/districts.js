@@ -107,7 +107,7 @@
     const M = window.kyivMap, G = game && game.G; if (!M || !M.districts || !G || !G.dist) return;
     for (const e of M.districts.entities.values) {
       const id = (e.names?.en || '').split(' ')[0].toLowerCase(); if (!G.dist[id]) continue;
-      let col = Cesium.Color.fromCssColorString('#ffcc33').withAlpha(0.05);
+      let col = Cesium.Color.fromCssColorString('#ffcc33').withAlpha(0.01); // почти прозрачно: видны только границы
       if (mode !== 'obj') {
         const s = state(G, id), k = mode === 'trust' ? s.trust / 100 : 1 - s.hours / 24;
         col = Cesium.Color.fromHsl(k * 0.33, 0.85, 0.5, 0.35); // красный → зелёный
