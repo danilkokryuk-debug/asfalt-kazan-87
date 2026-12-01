@@ -43,6 +43,12 @@
   const ctl = scene.screenSpaceCameraController;
   ctl.minimumZoomDistance = B.low; ctl.maximumZoomDistance = B.high;
   ctl.inertiaSpin = ctl.inertiaTranslate = ctl.inertiaZoom = 0.85; // плавное торможение
+  // мышь: левая — двигать карту, правая (или средняя, или Ctrl+левая) — вращать вид вокруг точки на 360°, колесо — приближать
+  const E = Cesium.CameraEventType;
+  ctl.rotateEventTypes = E.LEFT_DRAG;
+  ctl.tiltEventTypes = [E.RIGHT_DRAG, E.MIDDLE_DRAG, E.PINCH, { eventType: E.LEFT_DRAG, modifier: Cesium.KeyboardEventModifier.CTRL }];
+  ctl.zoomEventTypes = [E.WHEEL, E.PINCH];
+  scene.canvas.addEventListener('contextmenu', (e) => e.preventDefault()); // правая кнопка — для вращения, не для меню браузера
   let cinematic = false; // во время показа атаки камерой и временем управляет attack.js
   window.addEventListener('kyiv:cinematic', (e) => {
     cinematic = e.detail;
