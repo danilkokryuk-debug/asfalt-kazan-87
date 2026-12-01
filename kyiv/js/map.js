@@ -143,7 +143,7 @@
   }
 
   // --- объекты ---
-  const placesUrl = new URLSearchParams(location.search).get('places') || 'data/places.json?v=0.3.0';
+  const placesUrl = new URLSearchParams(location.search).get('places') || 'data/places.json?v=0.4.0';
   let places = [];
   try { const r = await fetch(placesUrl); if (r.ok) places = await r.json(); } catch (_) { /* нет файла — пустой список */ }
 
@@ -188,7 +188,7 @@
   const metro = new Cesium.CustomDataSource('metro');
   await viewer.dataSources.add(metro);
   try {
-    const gj = await (await fetch('data/metro.geojson?v=0.3.0')).json();
+    const gj = await (await fetch('data/metro.geojson?v=0.4.0')).json();
     const stationPlace = {};
     for (const p of places) if (p.kind === 'metro_station') stationPlace[p.id] = p;
     for (const f of gj.features) {
@@ -239,6 +239,7 @@
   const setObjectsVisible = (v) => { important.show = common.show = v; metro.show = v && !hidden.has('metro'); legend.hidden = homeBtn.hidden = !v; redraw(); };
   window.addEventListener('kyiv:menu', () => setObjectsVisible(false));
   window.addEventListener('kyiv:start', () => setObjectsVisible(true));
+  window.addEventListener('kyiv:cinematic', (e) => setObjectsVisible(!e.detail)); // во время атаки — только ракеты и дроны
   setObjectsVisible(!!(window.kyivGame && window.kyivGame.inGame));
 
   // --- наведение и клик ---
@@ -268,13 +269,24 @@
     scene.canvas.style.cursor = e && e.kind === 'place' ? 'pointer' : '';
   }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
   handler.setInputAction((c) => {
+    if (pickCb) { // режим выбора места для стройки
+      const cart = viewer.camera.pickEllipsoid(c.position);
+      const cb = pickCb; pickCb = null; scene.canvas.style.cursor = ''; document.body.classList.remove('kg-picking');
+      if (!cart) return cb(null);
+      const g = Cesium.Cartographic.fromCartesian(cart);
+      return cb(+Cesium.Math.toDegrees(g.longitude).toFixed(5), +Cesium.Math.toDegrees(g.latitude).toFixed(5));
+    }
     const picked = scene.pick(c.position);
     // клик по кластеру — приближаемся к нему
     if (picked && Array.isArray(picked.id)) { const p = picked.id[0].place; if (p) flyNear(p, 0.5); return; }
     const e = pickEntity(c.position);
     if (e && e.kind === 'place') { if (window.kyivObjects) window.kyivObjects.open(e.place); flyNear(e.place); }
+    else if (e && e.kind === 'project') { if (window.kyivBuild) window.kyivBuild.open(e.projectId); }
     else { setHover(e); showTip(e, c.position); }
   }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+  let pickCb = null;
+  function pickPoint(cb) { pickCb = cb; scene.canvas.style.cursor = 'crosshair'; document.body.classList.add('kg-picking'); }
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pickCb) { const cb = pickCb; pickCb = null; scene.canvas.style.cursor = ''; document.body.classList.remove('kg-picking'); cb(null); } });
   function flyNear(p, k = 1) {
     const cam = viewer.camera, h = Math.min(cam.positionCartographic.height * (k < 1 ? k : 1), 6000);
     viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(p.lon, p.lat - h / 111000 * 0.9, h), orientation: { heading: 0, pitch: Cesium.Math.toRadians(-42), roll: 0 }, duration: 1.1, easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT });
@@ -287,6 +299,6 @@
     e.billboard.image = icon(e.cat, e.glyph, state); redraw();
   }
   window.addEventListener('kyiv:lang', () => { renderLegend(); homeLabel(); tip.hidden = true; });
-  window.kyivMap = { viewer, places, byId, setState, flyNear, redraw, goHome, CAT, catOf };
+  window.kyivMap = { viewer, places, byId, setState, flyNear, redraw, goHome, pickPoint, CAT, catOf };
   window.dispatchEvent(new CustomEvent('kyiv:mapready'));
 })();

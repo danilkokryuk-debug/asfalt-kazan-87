@@ -2,7 +2,7 @@
 // Нужны: window.i18n (js/i18n.js), data/*.json, sim/power.js. Атаки рисует js/attack.js, панель управления — js/govpanel.js.
 (function () {
   'use strict';
-  const VERSION = '0.3.0';
+  const VERSION = '0.4.0';
   const START = '2022-10-01';
   const TEST = new URLSearchParams(location.search).has('test'); // ?test — отдельные ячейки, игра игрока не трогается
   const KEY = s => `kyiv.${TEST ? 'test.' : ''}save.${s}`;
@@ -107,7 +107,8 @@
     corruption: ['Корупція', 'Коррупция', 'Corruption'], security: ['Безпека', 'Безопасность', 'Security'],
     politics: ['Політика', 'Политика', 'Politics'], aid: ['Допомога', 'Помощь', 'Aid'],
     construction: ['Будівництво', 'Стройка', 'Construction'], culture: ['Культура', 'Культура', 'Culture'],
-    truce: ['Пауза', 'Пауза', 'Pause'], mobilization: ['Мобілізація', 'Мобилизация', 'Mobilization']
+    truce: ['Пауза', 'Пауза', 'Pause'], mobilization: ['Мобілізація', 'Мобилизация', 'Mobilization'],
+    law: ['Закон', 'Закон', 'Law'], petition: ['Петиція', 'Петиция', 'Petition'], weather: ['Погода', 'Погода', 'Weather'], officials: ['Кадри', 'Кадры', 'Personnel'], court: ['Суд', 'Суд', 'Court'], oligarch: ['Олігархи', 'Олигархи', 'Oligarchs']
   };
   const ALERT_KINDS = new Set(['strike', 'energy', 'heat', 'bridge']);
 
@@ -191,7 +192,7 @@
     G.national = Math.min(1, G.national + 0.01);
     G.water = Math.min(100, G.water + (4 + (G.pumpsBackup ? 2 : 0)) * E.utilities);
     G.heat = Math.min(100, G.heat + (3 + G.boilers) * E.utilities);
-    G.transit = Math.min(100, G.transit + 3 * E.transport);
+    G.transit = Math.min(100, G.transit + 3 * E.transport + (G.bonus ? G.bonus.transit / 10 : 0)); // новые линии и мосты ускоряют восстановление
     const p = power();
     if (p && p.cityOff > 8) G.trust = clamp(G.trust - 0.3 + G.punkty * 0.05, 0, 100);
     if (p && p.criticalServed < 1) G.water = Math.min(G.water, Math.round(100 * p.criticalServed) + (G.pumpsBackup ? 30 : 0));
@@ -219,7 +220,10 @@
   }
   function alertThen(item) {
     modalOpen = true;
-    const a = el('div', 'kg-alert', `<div class="kg-alert-box"><div class="kg-alert-title">${esc(t('alert'))}</div><div>${esc(t('alertsub'))}</div></div>`);
+    // брифинг: какие угрозы и откуда летят
+    const lines = window.kyivAttack ? window.kyivAttack.brief(item.ev) : [];
+    const a = el('div', 'kg-alert', `<div class="kg-alert-box"><div class="kg-alert-title">${esc(t('alert'))}</div><div class="kg-alert-sub">${esc(t('alertsub'))}</div>
+      ${lines.length ? `<ul class="kg-brief">${lines.map((l, i) => `<li class="kg-b-${l.cls}" style="animation-delay:${0.4 + i * 0.25}s">${esc(l.text)}</li>`).join('')}</ul>` : ''}</div>`);
     document.body.append(a);
     siren(true);
     setTimeout(() => {
@@ -232,7 +236,7 @@
       };
       if (window.kyivAttack) window.kyivAttack.play(item.ev, { cinematic: SET.cinematic && !SET.motion, ad: 0.85 + G.gov / 400 + (G.spottersUntil > G.date ? 0.05 : 0) }).then(done);
       else done(null);
-    }, 3500);
+    }, 3500 + lines.length * 250);
   }
 
   function card(item) {
@@ -248,7 +252,8 @@
         c.append(el('div', 'kg-sum', `<b>${esc(t('summary'))}</b>
           <div class="kg-sum-row"><span>${esc(t('launched'))}</span><b>${s.total}</b><small>${parts.join(' · ')}</small></div>
           <div class="kg-sum-row kg-ok"><span>${esc(t('downed'))}</span><b>${s.shot}</b></div>
-          <div class="kg-sum-row kg-bad"><span>${esc(t('hits'))}</span><b>${s.hits}</b></div>`));
+          <div class="kg-sum-row kg-bad"><span>${esc(t('hits'))}</span><b>${s.hits}</b></div>
+          ${s.after ? `<div class="kg-after"><span>🔥 ${esc(L(window.kyivAttack.S.fires))}: <b>${s.after.fires}</b></span><span>🏚 ${esc(L(window.kyivAttack.S.houses))}: <b>${s.after.houses}</b></span>${s.after.jams.length ? `<span>🚗 ${esc(L(window.kyivAttack.S.jams))}: <b>${esc(s.after.jams.join(', '))}</b></span>` : ''}</div>` : ''}`));
       }
       if (img) c.append(el('figure', 'kg-fig', `<img src="${esc(img.thumb)}" alt="" loading="lazy"><figcaption>${esc(t('photo'))}: <a href="${esc(img.page)}" target="_blank" rel="noopener">${esc(img.author || 'Wikimedia Commons')}</a>, ${esc(img.license)}</figcaption>`));
       c.append(el('p', 'kg-text', esc(L(e.text))));
@@ -267,7 +272,7 @@
     const parts = choice ? choice.split(/\s+(?:или|чи|or)\s+/) : [];
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
     const confirmBtn = (fn, label = t('confirm')) => { const b = el('button', 'kg-btn kg-btn-wide', esc(label)); b.onclick = fn; return b; };
-    if (options) for (const o of options) { const b = el('button', 'kg-btn', esc(L(o.label))); b.onclick = () => done(o.effects); btns.append(b); }
+    if (options) for (const o of options) { const b = el('button', 'kg-btn kg-btn-wide', esc(L(o.label))); b.onclick = () => { if (o.onPick) o.onPick(); done(o.effects || undefined); }; btns.append(b); }
     else if (ev && ev.split) {
       // распределение денег по направлениям: ползунки всегда в сумме дают 100%
       const sp = ev.split, keys = sp.targets, share = Object.fromEntries(keys.map(k => [k, Math.round(100 / keys.length)]));
@@ -377,9 +382,11 @@
     hudEl.innerHTML = `<button class="kg-menu-btn" aria-label="${esc(t('menu'))}">☰</button>
       <div class="kg-brand"><span class="kg-beta">${esc(t('beta'))}</span><span>${esc(t('title'))}</span></div>
       <div class="kg-date"></div>
+      <button class="kg-build-btn" aria-label="build">🏗 <span>${esc(L(['Будівництво', 'Стройка', 'Build']))}</span></button>
       <div class="kg-speed"><button data-speed="0" aria-label="${esc(t('pause'))}">❚❚</button><button data-speed="1">▶</button><button data-speed="3">▶▶</button><button data-speed="8">▶▶▶</button></div>
       <div class="kg-meters"></div>`;
     hudEl.querySelector('.kg-menu-btn').onclick = pauseMenu;
+    hudEl.querySelector('.kg-build-btn').onclick = () => window.kyivBuild && window.kyivBuild.open();
     hudEl.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => { const s = +b.dataset.speed; paused = s === 0; if (s) G.speed = s; hud(); });
     document.body.append(hudEl);
     hud();
@@ -550,7 +557,7 @@
   });
 
   const api = {
-    get G() { return G; }, get H() { return H; }, get GRID() { return GRID; }, get settings() { return SET; },
+    get G() { return G; }, get H() { return H; }, get IMG() { return IMG; }, get GRID() { return GRID; }, get settings() { return SET; },
     L, t, lang, esc, el, fmtDate, power, applyEffects, hud, toast, boom, queue: item => { queue.push(item); pump(); },
     get inGame() { return inGame; }
   };

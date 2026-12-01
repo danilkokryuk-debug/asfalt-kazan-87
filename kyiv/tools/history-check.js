@@ -27,7 +27,8 @@ console.log(`OK: ${h.events.length} событий, ${h.events.filter(e => e.ima
 
 if (process.argv.includes('--commons')) (async () => {
   const FREE = /^(CC0|CC BY(-SA)? \d\.\d|Public domain|PD)/i;
-  const files = [...new Set(h.events.map(e => e.image).filter(Boolean))], out = {};
+  const projects = JSON.parse(fs.readFileSync(path.join(dir, 'projects.json'), 'utf8')).projects; // картинки проектов стройки — туда же
+  const files = [...new Set([...h.events, ...projects].map(e => e.image).filter(Boolean))], out = {};
   for (let i = 0; i < files.length; i += 40) {
     const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&titles='
       + encodeURIComponent(files.slice(i, i + 40).join('|'));

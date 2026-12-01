@@ -1,4 +1,16 @@
 {
+ "File:Troieshchyna_II.jpg": {
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Troieshchyna_II.jpg/960px-Troieshchyna_II.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Troieshchyna_II.jpg",
+  "license": "CC BY-SA 3.0",
+  "author": "Олег Тоцкий (tov_tob), рermission of author to use cc-by-sa-3.0"
+ },
+ "File:Universytet_metro_station_(8601863374).jpg": {
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Universytet_metro_station_%288601863374%29.jpg/960px-Universytet_metro_station_%288601863374%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Universytet_metro_station_(8601863374).jpg",
+  "license": "CC BY 2.0",
+  "author": "Jorge Láscar from Australia"
+ },
  "File:Kyiv_after_Russian_attack,_2023-01-02_(02).jpg": {
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Kyiv_after_Russian_attack%2C_2023-01-02_%2802%29.jpg/960px-Kyiv_after_Russian_attack%2C_2023-01-02_%2802%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "page": "https://commons.wikimedia.org/wiki/File:Kyiv_after_Russian_attack,_2023-01-02_(02).jpg",
@@ -226,5 +238,17 @@
   "page": "https://commons.wikimedia.org/wiki/File:Destructions_in_Kyiv_after_Russian_attack,_2026-11-19_(01).jpg",
   "license": "CC BY 4.0",
   "author": "State Emergency Service of Ukraine"
+ },
+ "File:Shevchenko_park_Kiev6.jpg": {
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Shevchenko_park_Kiev6.jpg/960px-Shevchenko_park_Kiev6.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Shevchenko_park_Kiev6.jpg",
+  "license": "CC BY-SA 3.0",
+  "author": "Аимаина хикари"
+ },
+ "File:Podilskyi_Bridge_construction_as_of_2021.07.21.jpg": {
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Podilskyi_Bridge_construction_as_of_2021.07.21.jpg/960px-Podilskyi_Bridge_construction_as_of_2021.07.21.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Podilskyi_Bridge_construction_as_of_2021.07.21.jpg",
+  "license": "CC BY-SA 4.0",
+  "author": "Anon1313131313"
  }
 }

@@ -107,6 +107,9 @@ def join_all(skip=()):
 
 def export(name):
     ob = join_all()
+    # Cesium считает «вперёд» ось +Z glTF (= -Y в Blender при export_yup): поворачиваем нос с +X на -Y
+    ob.rotation_euler = (0, 0, -math.pi / 2)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
     tris = sum(len(p.vertices) - 2 for p in ob.data.polygons)
     path = os.path.join(OUT, name + '.glb')
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_yup=True, use_selection=False)

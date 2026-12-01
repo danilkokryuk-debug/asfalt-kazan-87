@@ -1,0 +1,422 @@
+{
+ "about": "Проекты режима стройки. cost — млн грн всего; buildDays — срок стройки при нормальном финансировании; site — [lon, lat] или \"choose\" (место выбирает игрок); repeatable — можно строить несколько; effects — что даёт готовый объект.",
+ "stages": {
+  "study": {
+   "days": 20,
+   "share": 0.03,
+   "name": {
+    "uk": "Техніко-економічне обґрунтування",
+    "ru": "Технико-экономическое обоснование",
+    "en": "Feasibility study"
+   }
+  },
+  "design": {
+   "days": 40,
+   "share": 0.07,
+   "name": {
+    "uk": "Проєктування й експертиза",
+    "ru": "Проектирование и экспертиза",
+    "en": "Design & review"
+   }
+  },
+  "tender": {
+   "days": 0,
+   "share": 0,
+   "name": {
+    "uk": "Тендер і договір",
+    "ru": "Тендер и договор",
+    "en": "Tender & contract"
+   }
+  },
+  "build": {
+   "days": 0,
+   "share": 0.85,
+   "name": {
+    "uk": "Будівництво",
+    "ru": "Строительство",
+    "en": "Construction"
+   }
+  },
+  "launch": {
+   "days": 7,
+   "share": 0.05,
+   "name": {
+    "uk": "Введення в експлуатацію",
+    "ru": "Ввод в эксплуатацию",
+    "en": "Commissioning"
+   }
+  }
+ },
+ "projects": [
+  {
+   "id": "vynohradar-metro",
+   "cat": "metro",
+   "site": [
+    30.43,
+    50.505
+   ],
+   "cost": 9000,
+   "buildDays": 540,
+   "effects": {
+    "transit": 8,
+    "trust": 5
+   },
+   "image": "File:Universytet_metro_station_(8601863374).jpg",
+   "name": {
+    "uk": "Метро на Виноградар",
+    "ru": "Метро на Виноградарь",
+    "en": "Metro to Vynohradar"
+   },
+   "desc": {
+    "uk": "Продовження зеленої гілки від «Сирця» до Виноградаря: три станції для житломасиву, де мешкає понад 100 тисяч людей.",
+    "ru": "Продление зелёной ветки от «Сырца» до Виноградаря: три станции для жилмассива, где живёт больше 100 тысяч человек.",
+    "en": "Extending the green line from Syrets to Vynohradar: three stations for a district of over 100,000 people."
+   }
+  },
+  {
+   "id": "troieshchyna-metro",
+   "cat": "metro",
+   "site": [
+    30.605,
+    50.515
+   ],
+   "cost": 28000,
+   "buildDays": 1100,
+   "effects": {
+    "transit": 14,
+    "trust": 8
+   },
+   "image": "File:Troieshchyna_II.jpg",
+   "name": {
+    "uk": "Метро на Троєщину",
+    "ru": "Метро на Троещину",
+    "en": "Metro to Troieshchyna"
+   },
+   "desc": {
+    "uk": "Найбільший житловий масив Києва десятиліттями чекає на метро. Дорого й довго, але змінить життя лівого берега.",
+    "ru": "Самый большой жилмассив Киева десятилетиями ждёт метро. Дорого и долго, но изменит жизнь левого берега.",
+    "en": "Kyiv's largest housing estate has waited decades for the metro. Costly and slow, but it would transform the left bank."
+   }
+  },
+  {
+   "id": "podilskyi-ramps",
+   "cat": "bridge",
+   "site": [
+    30.555,
+    50.47
+   ],
+   "cost": 3200,
+   "buildDays": 300,
+   "effects": {
+    "transit": 6,
+    "trust": 3
+   },
+   "image": "File:Podilskyi_Bridge_construction_as_of_2021.07.21.jpg",
+   "name": {
+    "uk": "Подільський міст: з'їзди на Троєщину",
+    "ru": "Подольский мост: съезды на Троещину",
+    "en": "Podilskyi Bridge: Troieshchyna ramps"
+   },
+   "desc": {
+    "uk": "Добудова розв'язок і з'їздів, без яких міст не розвантажує інші переправи.",
+    "ru": "Достройка развязок и съездов, без которых мост не разгружает другие переправы.",
+    "en": "Finishing the interchanges and ramps the bridge needs to relieve other crossings."
+   }
+  },
+  {
+   "id": "north-ring",
+   "cat": "road",
+   "site": [
+    30.45,
+    50.54
+   ],
+   "cost": 7000,
+   "buildDays": 720,
+   "effects": {
+    "transit": 10
+   },
+   "name": {
+    "uk": "Північна дуга кільцевої дороги",
+    "ru": "Северная дуга кольцевой дороги",
+    "en": "Northern ring-road arc"
+   },
+   "desc": {
+    "uk": "Об'їзна для вантажівок довкола північних районів: менше заторів на мостах і в центрі.",
+    "ru": "Объездная для грузовиков вокруг северных районов: меньше пробок на мостах и в центре.",
+    "en": "A truck bypass around the northern districts: fewer jams on bridges and in the centre."
+   }
+  },
+  {
+   "id": "borshchahivka-tram",
+   "cat": "transport",
+   "site": [
+    30.37,
+    50.43
+   ],
+   "cost": 2200,
+   "buildDays": 360,
+   "effects": {
+    "transit": 5,
+    "trust": 2
+   },
+   "name": {
+    "uk": "Швидкісний трамвай: продовження на Борщагівку",
+    "ru": "Скоростной трамвай: продление на Борщаговку",
+    "en": "Rapid tram extension to Borshchahivka"
+   },
+   "desc": {
+    "uk": "Нова ділянка швидкісного трамвая — працює навіть тоді, коли бракує пального для автобусів.",
+    "ru": "Новый участок скоростного трамвая — работает даже когда не хватает топлива для автобусов.",
+    "en": "A new rapid-tram section that runs even when buses lack fuel."
+   }
+  },
+  {
+   "id": "energiia-upgrade",
+   "cat": "energy",
+   "site": [
+    30.629,
+    50.407
+   ],
+   "cost": 1400,
+   "buildDays": 240,
+   "effects": {
+    "gens": 25,
+    "heat": 4
+   },
+   "name": {
+    "uk": "Модернізація заводу «Енергія»",
+    "ru": "Модернизация завода «Энергия»",
+    "en": "Upgrading the Energiia plant"
+   },
+   "desc": {
+    "uk": "Сміттєспалювальний завод дає місту тепло й світло. Нові котли й турбіна — більше власної генерації.",
+    "ru": "Мусоросжигательный завод даёт городу тепло и свет. Новые котлы и турбина — больше своей генерации.",
+    "en": "The waste-to-energy plant heats and powers the city. New boilers and a turbine mean more local generation."
+   }
+  },
+  {
+   "id": "underground-substation",
+   "cat": "energy",
+   "site": [
+    30.52,
+    50.44
+   ],
+   "cost": 3800,
+   "buildDays": 450,
+   "effects": {
+    "protect": 0.12
+   },
+   "name": {
+    "uk": "Підземна підстанція в центрі",
+    "ru": "Подземная подстанция в центре",
+    "en": "Underground substation downtown"
+   },
+   "desc": {
+    "uk": "Ключовий вузол живлення центру ховається під землю — ракеті до нього майже не дістатися.",
+    "ru": "Ключевой узел питания центра прячется под землю — ракете до него почти не добраться.",
+    "en": "A key downtown power node goes underground, nearly out of a missile's reach."
+   }
+  },
+  {
+   "id": "water-reserve",
+   "cat": "water",
+   "site": [
+    30.62,
+    50.5
+   ],
+   "cost": 1600,
+   "buildDays": 260,
+   "effects": {
+    "water": 8,
+    "pumpsBackup": true
+   },
+   "name": {
+    "uk": "Резервна насосна станція лівого берега",
+    "ru": "Резервная насосная станция левого берега",
+    "en": "Left-bank reserve pumping station"
+   },
+   "desc": {
+    "uk": "Власні генератори й резервуари: лівий берег з водою навіть під час блекауту.",
+    "ru": "Свои генераторы и резервуары: левый берег с водой даже во время блэкаута.",
+    "en": "Its own generators and reservoirs keep the left bank in water through blackouts."
+   }
+  },
+  {
+   "id": "underground-hub",
+   "cat": "shelter",
+   "site": [
+    30.517,
+    50.461
+   ],
+   "cost": 2600,
+   "buildDays": 420,
+   "effects": {
+    "shelters": 10,
+    "transit": 3,
+    "trust": 3
+   },
+   "name": {
+    "uk": "Підземний паркінг-укриття на Подолі",
+    "ru": "Подземный паркинг-укрытие на Подоле",
+    "en": "Underground car park & shelter in Podil"
+   },
+   "desc": {
+    "uk": "Чотири підземні рівні: у звичайний час паркінг, під час тривоги — укриття на кілька тисяч людей.",
+    "ru": "Четыре подземных уровня: в обычное время паркинг, во время тревоги — укрытие на несколько тысяч человек.",
+    "en": "Four underground levels: a car park day to day, a shelter for thousands during alerts."
+   }
+  },
+  {
+   "id": "trauma-hub",
+   "cat": "health",
+   "site": "choose",
+   "cost": 1800,
+   "buildDays": 300,
+   "effects": {
+    "med": 2,
+    "trust": 4
+   },
+   "name": {
+    "uk": "Міський травмацентр із захищеним корпусом",
+    "ru": "Городской травмацентр с защищённым корпусом",
+    "en": "City trauma centre with a protected wing"
+   },
+   "desc": {
+    "uk": "Операційні під землею й власне живлення: допомога пораненим не зупиняється під час атак.",
+    "ru": "Операционные под землёй и своё питание: помощь раненым не останавливается во время атак.",
+    "en": "Underground operating rooms and own power: care for the wounded goes on during attacks."
+   }
+  },
+  {
+   "id": "cogen",
+   "cat": "energy",
+   "site": "choose",
+   "repeatable": true,
+   "cost": 450,
+   "buildDays": 60,
+   "effects": {
+    "gens": 30
+   },
+   "name": {
+    "uk": "Когенераційна установка",
+    "ru": "Когенерационная установка",
+    "en": "Cogeneration unit"
+   },
+   "desc": {
+    "uk": "Газова міні-станція на кілька будинків: світло й тепло, навіть коли велика енергосистема лежить.",
+    "ru": "Газовая мини-станция на несколько домов: свет и тепло, даже когда большая энергосистема лежит.",
+    "en": "A gas mini-plant for several blocks: power and heat even when the big grid is down."
+   }
+  },
+  {
+   "id": "substation-shield",
+   "cat": "energy",
+   "site": "choose",
+   "repeatable": true,
+   "cost": 600,
+   "buildDays": 90,
+   "effects": {
+    "protect": 0.08
+   },
+   "name": {
+    "uk": "Захист підстанції другого рівня",
+    "ru": "Защита подстанции второго уровня",
+    "en": "Level-2 substation protection"
+   },
+   "desc": {
+    "uk": "Бетонні споруди над трансформаторами: витримують уламки й дрони.",
+    "ru": "Бетонные сооружения над трансформаторами: выдерживают обломки и дроны.",
+    "en": "Concrete structures over transformers that withstand debris and drones."
+   }
+  },
+  {
+   "id": "school-shelter",
+   "cat": "shelter",
+   "site": "choose",
+   "repeatable": true,
+   "cost": 180,
+   "buildDays": 45,
+   "effects": {
+    "shelters": 6,
+    "trust": 1
+   },
+   "name": {
+    "uk": "Укриття в школі",
+    "ru": "Укрытие в школе",
+    "en": "School shelter"
+   },
+   "desc": {
+    "uk": "Діти вчаться очно, а під час тривоги спускаються в обладнане укриття з вентиляцією й туалетами.",
+    "ru": "Дети учатся очно, а во время тревоги спускаются в оборудованное укрытие с вентиляцией и туалетами.",
+    "en": "Children study in person and go down to an equipped shelter during alerts."
+   }
+  },
+  {
+   "id": "solar-hospital",
+   "cat": "energy",
+   "site": "choose",
+   "repeatable": true,
+   "cost": 300,
+   "buildDays": 50,
+   "effects": {
+    "gens": 12,
+    "med": 1
+   },
+   "name": {
+    "uk": "Сонячна станція й батареї для лікарні",
+    "ru": "Солнечная станция и батареи для больницы",
+    "en": "Solar plant & batteries for a hospital"
+   },
+   "desc": {
+    "uk": "Панелі на даху й накопичувачі: лікарня тримається без мережі кілька годин.",
+    "ru": "Панели на крыше и накопители: больница держится без сети несколько часов.",
+    "en": "Rooftop panels and storage keep a hospital going for hours off-grid."
+   }
+  },
+  {
+   "id": "wells",
+   "cat": "water",
+   "site": "choose",
+   "repeatable": true,
+   "cost": 120,
+   "buildDays": 30,
+   "effects": {
+    "water": 5,
+    "trust": 1
+   },
+   "image": "File:Shevchenko_park_Kiev6.jpg",
+   "name": {
+    "uk": "Бювет з артезіанською водою",
+    "ru": "Бювет с артезианской водой",
+    "en": "Artesian water pump-room"
+   },
+   "desc": {
+    "uk": "Свердловина з власним генератором: питна вода для району, коли водогін мовчить.",
+    "ru": "Скважина со своим генератором: питьевая вода для района, когда водопровод молчит.",
+    "en": "A borehole with its own generator: drinking water when the mains are dry."
+   }
+  },
+  {
+   "id": "modular-boilers",
+   "cat": "heat",
+   "site": "choose",
+   "repeatable": true,
+   "cost": 350,
+   "buildDays": 40,
+   "effects": {
+    "boilers": 1,
+    "heat": 5
+   },
+   "name": {
+    "uk": "Модульна котельня",
+    "ru": "Модульная котельная",
+    "en": "Modular boiler house"
+   },
+   "desc": {
+    "uk": "Контейнерна котельня, яку ставлять за кілька тижнів, — тепло для мікрорайону, якщо ТЕЦ вибита.",
+    "ru": "Контейнерная котельная, которую ставят за несколько недель, — тепло для микрорайона, если ТЭЦ выбита.",
+    "en": "A container boiler set up in weeks: heat for a neighbourhood if the CHP is knocked out."
+   }
+  }
+ ]
+}
