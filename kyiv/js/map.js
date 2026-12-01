@@ -85,7 +85,7 @@
 
   // --- районы: лёгкая заливка, тонкая граница ---
   const DISTRICT = Cesium.Color.fromCssColorString('#ffcc33');
-  const districts = await Cesium.GeoJsonDataSource.load('data/districts.geojson', { clampToGround: true, fill: DISTRICT.withAlpha(0.05), stroke: DISTRICT });
+  const districts = await Cesium.GeoJsonDataSource.load('data/districts.geojson', { clampToGround: true, fill: DISTRICT.withAlpha(0.01), stroke: DISTRICT });
   viewer.dataSources.add(districts);
   viewer.creditDisplay.addStaticCredit(new Cesium.Credit('© OpenStreetMap contributors (ODbL)', true));
   for (const e of districts.entities.values) {
@@ -248,9 +248,7 @@
   const pickEntity = (pos) => { const picked = scene.pick(pos); return picked && picked.id instanceof Cesium.Entity ? picked.id : null; };
   const setHover = (e) => {
     if (hovered === e) return;
-    if (hovered) hovered.polygon.material = hovered.baseColor || DISTRICT.withAlpha(0.05);
-    hovered = e && e.kind === 'district' ? e : null;
-    if (hovered) hovered.polygon.material = (hovered.baseColor || DISTRICT.withAlpha(0.05)).withAlpha(0.3);
+    hovered = e && e.kind === 'district' ? e : null; // без заливки при наведении: только граница и подпись района
     redraw();
   };
   const showTip = (e, pos) => {
