@@ -1,0 +1,4654 @@
+<roblox version="4">
+  <Item class="ReplicatedStorage" referent="0">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="1">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="2">
+        <Properties>
+          <string name="Name">Config</string>
+          <string name="Source"><![CDATA[-- Общие настройки игры «Связные». Все числа баланса — здесь.
+local Config = {}
+
+-- Раунд
+Config.MIN_PLAYERS = 3 -- меньше игроков — раунд не стартует (в Studio — см. STUDIO_MIN_PLAYERS)
+Config.STUDIO_MIN_PLAYERS = 1 -- для проверки в одиночку в Studio
+Config.INTERMISSION = 25 -- секунд в лобби (голосование)
+Config.ROUND_TIME = 360 -- длина раунда, секунд
+Config.HEAD_START = 15 -- столько секунд патруль стоит в участке в начале
+Config.END_SCREEN_TIME = 8 -- показ итогов
+
+-- Сколько патрульных при N игроках
+function Config.patrolCount(playerCount: number): number
+	if playerCount >= 9 then
+		return 2
+	end
+	return 1
+end
+
+-- Сколько посылок нужно доставить курьерам
+function Config.deliveryGoal(courierCount: number): number
+	return math.max(3, math.ceil(courierCount * 1.5))
+end
+
+-- Скорости
+Config.COURIER_SPEED = 16
+Config.COURIER_CARRY_SPEED = 15 -- с посылкой чуть медленнее
+Config.PATROL_SPEED = 17.5
+Config.LOBBY_SPEED = 16
+
+-- Поимка
+Config.CATCH_RANGE = 7 -- радиус задержания (studs)
+Config.CATCH_COOLDOWN = 1.5
+Config.NPC_MISTAKE_STUN = 3 -- патрульный задержал прохожего — стоит столько секунд
+Config.JAIL_RESCUE_TIME = 2 -- сколько держать кнопку, чтобы освободить своих
+Config.HANDOFF_RANGE = 8 -- передача посылки из рук в руки
+
+-- Подсветка: патруль видит курьера с посылкой сквозь стены, если ближе этого
+Config.PACKAGE_SENSE_RANGE = 28
+
+-- Город
+Config.NPC_COUNT = 18
+Config.PICKUP_COUNT = 5
+Config.SAFEHOUSE_ACTIVE = 2 -- сколько явок открыто одновременно
+Config.SAFEHOUSE_ROTATE = 60 -- явки меняются каждые N секунд
+
+-- Награды (монеты)
+Config.REWARD = {
+	participation = 10,
+	delivery = 25,
+	handoff = 5,
+	rescue = 15,
+	catch = 20,
+	win = 50,
+	patrolWin = 60,
+}
+Config.XP_PER_LEVEL = 200 -- опыт = заработанные монеты за раунд
+
+-- Монетизация. Впиши ID своих товаров из Creator Dashboard; 0 — товар отключён.
+Config.GAMEPASS_VIP = 0 -- VIP: x2 монеты и золотой ник
+Config.PRODUCTS = {
+	-- [ID продукта] = монет
+	-- [123456789] = 500,
+}
+
+-- Сохранения
+Config.DATASTORE_NAME = "SvyaznyeData_v1"
+Config.AUTOSAVE_EVERY = 120
+
+return Config
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="3">
+        <Properties>
+          <string name="Name">Items</string>
+          <string name="Source"><![CDATA[-- Каталог магазина: гаджеты и косметика.
+-- Гаджеты не дают «победы за деньги»: каждый — со своим откатом и слабостью,
+-- стартовые гаджеты бесплатны, остальные покупаются только за игровые монеты.
+local Items = {}
+
+Items.Gadgets = {
+	-- Курьеры
+	dash = {
+		role = "Courier",
+		price = 0,
+		cooldown = 18,
+		duration = 2.5,
+		order = 1,
+	},
+	decoy = {
+		role = "Courier",
+		price = 400,
+		cooldown = 30,
+		duration = 8,
+		order = 2,
+	},
+	disguise = {
+		role = "Courier",
+		price = 700,
+		cooldown = 40,
+		duration = 10,
+		order = 3,
+	},
+	-- Патруль
+	searchlight = {
+		role = "Patrol",
+		price = 0,
+		cooldown = 22,
+		duration = 4,
+		radius = 45,
+		order = 1,
+	},
+	roadblock = {
+		role = "Patrol",
+		price = 450,
+		cooldown = 25,
+		duration = 25,
+		order = 2,
+	},
+	dog = {
+		role = "Patrol",
+		price = 800,
+		cooldown = 35,
+		duration = 10,
+		order = 3,
+	},
+}
+
+Items.Trails = {
+	none = { price = 0, order = 0 },
+	white = { price = 150, color = Color3.fromRGB(240, 240, 240), order = 1 },
+	mint = { price = 250, color = Color3.fromRGB(80, 230, 170), order = 2 },
+	sunset = {
+		price = 400,
+		color = Color3.fromRGB(255, 120, 60),
+		color2 = Color3.fromRGB(255, 60, 160),
+		order = 3,
+	},
+	neon = {
+		price = 650,
+		color = Color3.fromRGB(60, 160, 255),
+		color2 = Color3.fromRGB(170, 60, 255),
+		order = 4,
+	},
+	gold = {
+		price = 1200,
+		color = Color3.fromRGB(255, 210, 60),
+		color2 = Color3.fromRGB(255, 160, 20),
+		order = 5,
+	},
+}
+
+Items.Tags = { -- цвет ника над головой
+	default = { price = 0, color = Color3.fromRGB(255, 255, 255), order = 0 },
+	lime = { price = 200, color = Color3.fromRGB(170, 255, 80), order = 1 },
+	sky = { price = 200, color = Color3.fromRGB(110, 200, 255), order = 2 },
+	rose = { price = 300, color = Color3.fromRGB(255, 120, 170), order = 3 },
+	gold = { price = 900, color = Color3.fromRGB(255, 205, 60), order = 4 },
+}
+
+-- category: "Gadgets" | "Trails" | "Tags"
+function Items.get(category: string, id: string)
+	local list = Items[category]
+	return list and list[id]
+end
+
+function Items.sorted(category: string)
+	local out = {}
+	for id, item in pairs(Items[category]) do
+		table.insert(out, { id = id, item = item })
+	end
+	table.sort(out, function(a, b)
+		return a.item.order < b.item.order
+	end)
+	return out
+end
+
+return Items
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="4">
+        <Properties>
+          <string name="Name">Remotes</string>
+          <string name="Source"><![CDATA[-- Сетевые события. Сервер создаёт их, клиент ждёт.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local EVENTS = {
+	"Action", -- клиент → сервер: ("vote", cond) ("volunteer", bool) ("gadget") ("catch") ("handoff")
+	"Notify", -- сервер → клиент: (key, args, kind)
+	"Reveal", -- сервер → патруль: ({models}, seconds) подсветить
+	"RoundSummary", -- сервер → клиент: итоги раунда
+	"GadgetUsed", -- сервер → клиент: (gadgetId, cooldownEndsAt)
+}
+local FUNCTIONS = {
+	"Request", -- клиент → сервер: ("profile") ("buy", cat, id) ("equip", cat, id)
+}
+
+local Remotes = {}
+
+local folder: Folder
+if RunService:IsServer() then
+	folder = ReplicatedStorage:FindFirstChild("Remotes") :: Folder
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "Remotes"
+		folder.Parent = ReplicatedStorage
+	end
+	for _, name in EVENTS do
+		if not folder:FindFirstChild(name) then
+			local e = Instance.new("RemoteEvent")
+			e.Name = name
+			e.Parent = folder
+		end
+	end
+	for _, name in FUNCTIONS do
+		if not folder:FindFirstChild(name) then
+			local f = Instance.new("RemoteFunction")
+			f.Name = name
+			f.Parent = folder
+		end
+	end
+else
+	folder = ReplicatedStorage:WaitForChild("Remotes") :: Folder
+end
+
+for _, name in EVENTS do
+	Remotes[name] = folder:WaitForChild(name)
+end
+for _, name in FUNCTIONS do
+	Remotes[name] = folder:WaitForChild(name)
+end
+
+return Remotes
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="5">
+        <Properties>
+          <string name="Name">Strings</string>
+          <string name="Source"><![CDATA[-- Тексты игры на русском и английском. Язык выбирается по языку аккаунта Roblox.
+-- Подстановки: {1}, {2}, ...
+local Strings = {}
+
+Strings.ru = {
+	title = "СВЯЗНЫЕ",
+	-- фазы
+	phaseWaiting = "Ждём игроков: нужно ещё {1}",
+	phaseIntermission = "Раунд через {1}",
+	phaseHeadStart = "Патруль выезжает через {1}",
+	phaseRound = "{1}",
+	phaseEnded = "Итоги",
+	solo = "Тест в одиночку: патруля нет",
+	-- роли
+	roleLobby = "Лобби",
+	roleCourier = "Курьер",
+	rolePatrol = "Патруль",
+	progress = "Доставлено {1}/{2}",
+	jailedHint = "Тебя задержали! Жди — свои могут открыть камеру",
+	stunnedHint = "Ошибка! Ты задержал прохожего",
+	courierGoal = "Бери посылки во дворах и неси на явки. Прячься в толпе!",
+	patrolGoal = "Найди курьеров среди прохожих и задержи их",
+	-- лобби
+	vote = "Голосуй за погоду",
+	condDay = "День",
+	condNight = "Ночь",
+	condFog = "Туман",
+	volunteerOff = "Хочу в патруль",
+	volunteerOn = "✔ Хочу в патруль",
+	shop = "Магазин",
+	profile = "Профиль",
+	-- кнопки действий
+	btnCatch = "Задержать",
+	btnHandoff = "Передать",
+	btnGadget = "Гаджет",
+	keyHint = "[{1}]",
+	promptPickup = "Взять посылку",
+	promptDeliver = "Сдать посылку",
+	promptRescue = "Открыть камеру",
+	safehouse = "Явка",
+	pickup = "Посылки",
+	-- уведомления
+	gotPackage = "Посылка у тебя. Неси на явку (зелёный маяк)",
+	safehouseClosed = "Эта явка закрыта — ищи зелёный маяк",
+	delivered = "{1} доставил посылку: {2}/{3}",
+	caught = "{2} задержал {1}",
+	rescued = "{1} освободил задержанных: {2}",
+	decoyPopped = "Это была приманка!",
+	wrongPerson = "Это обычный прохожий! Ты потерял время",
+	nobodyNear = "Рядом никого",
+	nobodyToPass = "Рядом нет свободного курьера",
+	passedTo = "Ты передал посылку: {1}",
+	passedFrom = "{1} передал тебе посылку",
+	youArePatrol = "Ты — ПАТРУЛЬ. Жди в гараже, пока курьеры разбегаются",
+	youAreCourier = "Ты — КУРЬЕР. Команде нужно доставить {1} посылок",
+	patrolReleased = "Патруль вышел на улицы!",
+	safehousesMoved = "Явки сменились — смотри новые маяки",
+	roundInProgress = "Идёт раунд. Подожди следующего в лобби",
+	searchlightResult = "Прожектор: засвечено {1}",
+	dogNoScent = "Собака не взяла след",
+	dogOnYou = "За тобой пустили собаку!",
+	dogGotYou = "Собака тебя нашла — ты замедлен",
+	dogFound = "Собака нашла курьера!",
+	purchaseCoins = "+{1} монет. Спасибо!",
+	vipThanks = "VIP активирован: двойные монеты!",
+	noSave = "Сохранения недоступны (в Studio включи доступ к API)",
+	-- итоги
+	winCouriers = "КУРЬЕРЫ ПОБЕДИЛИ",
+	winPatrol = "ПАТРУЛЬ ПОБЕДИЛ",
+	youWon = "Ты в команде победителей!",
+	youLost = "В этот раз не повезло",
+	deliveredOf = "Посылки: {1}/{2}",
+	topCourier = "Лучший курьер: {1} ({2})",
+	topPatrol = "Лучший патрульный: {1} ({2})",
+	earned = "Заработано: {1}",
+	line_participation = "За участие",
+	line_deliveries = "Доставки",
+	line_handoffs = "Передачи",
+	line_rescues = "Спасения",
+	line_catches = "Задержания",
+	line_win = "Победа",
+	line_vip = "VIP ×2",
+	-- магазин
+	tabGadgets = "Гаджеты",
+	tabTrails = "Следы",
+	tabTags = "Цвет ника",
+	tabCoins = "Монеты",
+	tabProfile = "Профиль",
+	buy = "Купить {1}",
+	equip = "Надеть",
+	equipped = "Надето",
+	free = "Бесплатно",
+	noCoins = "Не хватает монет",
+	bought = "Куплено!",
+	owned = "Уже куплено",
+	error = "Что-то пошло не так, попробуй ещё раз",
+	cantEquip = "Гаджеты меняются только в лобби",
+	forCourier = "Для курьера",
+	forPatrol = "Для патруля",
+	cooldown = "Перезарядка {1} с",
+	close = "Закрыть",
+	coins = "Монеты",
+	level = "Уровень {1}",
+	statRounds = "Раунды",
+	statWins = "Победы",
+	statDeliveries = "Доставки",
+	statCatches = "Задержания",
+	statRescues = "Спасения",
+	vipBuy = "VIP: двойные монеты",
+	vipOwned = "VIP активен",
+	coinsPack = "{1} монет",
+	noProducts = "Покупки за Robux пока не настроены",
+	-- гаджеты
+	gadget_dash = "Рывок",
+	gadget_dash_desc = "Резкое ускорение на 2,5 с",
+	gadget_decoy = "Приманка",
+	gadget_decoy_desc = "Двойник с посылкой убегает в сторону",
+	gadget_disguise = "Маскировка",
+	gadget_disguise_desc = "10 с без рюкзака: не видно ни прожектору, ни собаке",
+	gadget_searchlight = "Прожектор",
+	gadget_searchlight_desc = "Подсвечивает курьеров в радиусе 45",
+	gadget_roadblock = "Блокпост",
+	gadget_roadblock_desc = "Перекрывает проход курьерам на 25 с",
+	gadget_dog = "Собака",
+	gadget_dog_desc = "Бежит к ближайшему курьеру и замедляет его",
+	-- следы и ники
+	trail_none = "Без следа",
+	trail_white = "Белый",
+	trail_mint = "Мятный",
+	trail_sunset = "Закат",
+	trail_neon = "Неон",
+	trail_gold = "Золото",
+	tag_default = "Белый",
+	tag_lime = "Лайм",
+	tag_sky = "Небо",
+	tag_rose = "Роза",
+	tag_gold = "Золото",
+	trailsNote = "След виден только в лобби — в городе он бы тебя выдал",
+}
+
+Strings.en = {
+	title = "COURIERS",
+	phaseWaiting = "Waiting for players: {1} more needed",
+	phaseIntermission = "Round starts in {1}",
+	phaseHeadStart = "Patrol leaves in {1}",
+	phaseRound = "{1}",
+	phaseEnded = "Results",
+	solo = "Solo test: no patrol",
+	roleLobby = "Lobby",
+	roleCourier = "Courier",
+	rolePatrol = "Patrol",
+	progress = "Delivered {1}/{2}",
+	jailedHint = "You were caught! Wait for your team to open the cell",
+	stunnedHint = "Wrong person! You stopped a civilian",
+	courierGoal = "Grab packages in courtyards and bring them to safehouses. Blend in!",
+	patrolGoal = "Find the couriers among civilians and catch them",
+	vote = "Vote for the weather",
+	condDay = "Day",
+	condNight = "Night",
+	condFog = "Fog",
+	volunteerOff = "I want to be Patrol",
+	volunteerOn = "✔ I want to be Patrol",
+	shop = "Shop",
+	profile = "Profile",
+	btnCatch = "Catch",
+	btnHandoff = "Pass",
+	btnGadget = "Gadget",
+	keyHint = "[{1}]",
+	promptPickup = "Take package",
+	promptDeliver = "Deliver package",
+	promptRescue = "Open the cell",
+	safehouse = "Safehouse",
+	pickup = "Packages",
+	gotPackage = "You have a package. Bring it to a safehouse (green beacon)",
+	safehouseClosed = "This safehouse is closed — find a green beacon",
+	delivered = "{1} delivered a package: {2}/{3}",
+	caught = "{2} caught {1}",
+	rescued = "{1} freed the prisoners: {2}",
+	decoyPopped = "That was a decoy!",
+	wrongPerson = "That's just a civilian! You lost time",
+	nobodyNear = "Nobody nearby",
+	nobodyToPass = "No free courier nearby",
+	passedTo = "You passed the package to {1}",
+	passedFrom = "{1} passed you a package",
+	youArePatrol = "You are PATROL. Wait in the garage while couriers scatter",
+	youAreCourier = "You are a COURIER. Your team must deliver {1} packages",
+	patrolReleased = "The patrol is on the streets!",
+	safehousesMoved = "Safehouses moved — look for the new beacons",
+	roundInProgress = "A round is in progress. Wait in the lobby",
+	searchlightResult = "Searchlight: {1} revealed",
+	dogNoScent = "The dog found no scent",
+	dogOnYou = "A dog is on your trail!",
+	dogGotYou = "The dog found you — you're slowed",
+	dogFound = "The dog found a courier!",
+	purchaseCoins = "+{1} coins. Thank you!",
+	vipThanks = "VIP active: double coins!",
+	noSave = "Saving is unavailable (enable API access in Studio)",
+	winCouriers = "COURIERS WIN",
+	winPatrol = "PATROL WINS",
+	youWon = "Your team won!",
+	youLost = "Better luck next time",
+	deliveredOf = "Packages: {1}/{2}",
+	topCourier = "Top courier: {1} ({2})",
+	topPatrol = "Top patrol: {1} ({2})",
+	earned = "Earned: {1}",
+	line_participation = "Participation",
+	line_deliveries = "Deliveries",
+	line_handoffs = "Handoffs",
+	line_rescues = "Rescues",
+	line_catches = "Catches",
+	line_win = "Victory",
+	line_vip = "VIP ×2",
+	tabGadgets = "Gadgets",
+	tabTrails = "Trails",
+	tabTags = "Name color",
+	tabCoins = "Coins",
+	tabProfile = "Profile",
+	buy = "Buy {1}",
+	equip = "Equip",
+	equipped = "Equipped",
+	free = "Free",
+	noCoins = "Not enough coins",
+	bought = "Purchased!",
+	owned = "Already owned",
+	error = "Something went wrong, try again",
+	cantEquip = "Gadgets can only be changed in the lobby",
+	forCourier = "Courier",
+	forPatrol = "Patrol",
+	cooldown = "Cooldown {1}s",
+	close = "Close",
+	coins = "Coins",
+	level = "Level {1}",
+	statRounds = "Rounds",
+	statWins = "Wins",
+	statDeliveries = "Deliveries",
+	statCatches = "Catches",
+	statRescues = "Rescues",
+	vipBuy = "VIP: double coins",
+	vipOwned = "VIP active",
+	coinsPack = "{1} coins",
+	noProducts = "Robux purchases are not set up yet",
+	gadget_dash = "Dash",
+	gadget_dash_desc = "Burst of speed for 2.5s",
+	gadget_decoy = "Decoy",
+	gadget_decoy_desc = "A double with a package runs off",
+	gadget_disguise = "Disguise",
+	gadget_disguise_desc = "10s without the backpack: hidden from searchlight and dog",
+	gadget_searchlight = "Searchlight",
+	gadget_searchlight_desc = "Reveals couriers within 45 studs",
+	gadget_roadblock = "Roadblock",
+	gadget_roadblock_desc = "Blocks couriers' way for 25s",
+	gadget_dog = "Dog",
+	gadget_dog_desc = "Runs to the nearest courier and slows them",
+	trail_none = "No trail",
+	trail_white = "White",
+	trail_mint = "Mint",
+	trail_sunset = "Sunset",
+	trail_neon = "Neon",
+	trail_gold = "Gold",
+	tag_default = "White",
+	tag_lime = "Lime",
+	tag_sky = "Sky",
+	tag_rose = "Rose",
+	tag_gold = "Gold",
+	trailsNote = "Trails show only in the lobby — in the city they'd give you away",
+}
+
+local RU_LOCALES = { ru = true, uk = true, be = true, kk = true }
+
+function Strings.pickLanguage(localeId: string?): string
+	local lang = string.lower(string.sub(localeId or "en", 1, 2))
+	return RU_LOCALES[lang] and "ru" or "en"
+end
+
+function Strings.format(lang: string, key: string, args: { any }?): string
+	local s = (Strings[lang] and Strings[lang][key]) or Strings.en[key] or key
+	if args then
+		s = string.gsub(s, "{(%d+)}", function(i)
+			local v = args[tonumber(i)]
+			return v ~= nil and tostring(v) or ""
+		end)
+	end
+	return s
+end
+
+return Strings
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="6">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="7">
+      <Properties>
+        <string name="Name">Server</string>
+      </Properties>
+      <Item class="ModuleScript" referent="8">
+        <Properties>
+          <string name="Name">Avatar</string>
+          <string name="Source"><![CDATA[-- Внешность персонажей. В раунде курьеры и прохожие одеты одинаково («гражданские»),
+-- чтобы курьер мог затеряться в толпе. Патруль — в синей форме.
+local PhysicsService = game:GetService("PhysicsService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Items = require(ReplicatedStorage.Shared.Items)
+
+local Avatar = {}
+
+local SKIN = {
+	Color3.fromRGB(255, 220, 190),
+	Color3.fromRGB(234, 184, 146),
+	Color3.fromRGB(198, 140, 100),
+	Color3.fromRGB(140, 95, 65),
+	Color3.fromRGB(95, 65, 45),
+}
+local SHIRTS = {
+	Color3.fromRGB(200, 60, 60),
+	Color3.fromRGB(60, 110, 200),
+	Color3.fromRGB(240, 240, 240),
+	Color3.fromRGB(40, 40, 45),
+	Color3.fromRGB(90, 160, 90),
+	Color3.fromRGB(230, 180, 50),
+	Color3.fromRGB(150, 90, 170),
+	Color3.fromRGB(240, 130, 60),
+}
+local PANTS = {
+	Color3.fromRGB(40, 55, 90),
+	Color3.fromRGB(30, 30, 30),
+	Color3.fromRGB(110, 100, 85),
+	Color3.fromRGB(80, 80, 85),
+	Color3.fromRGB(60, 80, 120),
+}
+local rng = Random.new()
+
+local function pick(list)
+	return list[rng:NextInteger(1, #list)]
+end
+
+function Avatar.civilianDescription(): HumanoidDescription
+	local d = Instance.new("HumanoidDescription")
+	local skin, shirt, pants = pick(SKIN), pick(SHIRTS), pick(PANTS)
+	d.HeadColor = skin
+	d.TorsoColor = shirt
+	d.LeftArmColor = rng:NextNumber() < 0.5 and shirt or skin
+	d.RightArmColor = d.LeftArmColor
+	d.LeftLegColor = pants
+	d.RightLegColor = pants
+	return d
+end
+
+function Avatar.patrolDescription(): HumanoidDescription
+	local d = Instance.new("HumanoidDescription")
+	local skin = pick(SKIN)
+	local navy = Color3.fromRGB(25, 45, 100)
+	d.HeadColor = skin
+	d.TorsoColor = navy
+	d.LeftArmColor = navy
+	d.RightArmColor = navy
+	d.LeftLegColor = Color3.fromRGB(20, 25, 40)
+	d.RightLegColor = Color3.fromRGB(20, 25, 40)
+	return d
+end
+
+function Avatar.setupCollisionGroups()
+	for _, g in { "Patrol", "Barrier" } do
+		pcall(function()
+			PhysicsService:RegisterCollisionGroup(g)
+		end)
+	end
+	PhysicsService:CollisionGroupSetCollidable("Barrier", "Patrol", false)
+end
+
+local function setGroup(model: Model, group: string)
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CollisionGroup = group
+		end
+	end
+end
+
+local function torso(character: Model): BasePart?
+	return (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")) :: BasePart?
+end
+
+local function weld(a: BasePart, b: BasePart)
+	local w = Instance.new("WeldConstraint")
+	w.Part0 = a
+	w.Part1 = b
+	w.Parent = b
+end
+
+-- Коробка-рюкзак: по ней патруль может опознать курьера с посылкой
+function Avatar.addPackageBox(character: Model)
+	local t = torso(character)
+	if not t or character:FindFirstChild("PackageBox") then
+		return
+	end
+	local box = Instance.new("Part")
+	box.Name = "PackageBox"
+	box.Size = Vector3.new(1.8, 1.8, 1.2)
+	box.Color = Color3.fromRGB(190, 140, 80)
+	box.Material = Enum.Material.Cardboard
+	box.CanCollide = false
+	box.Massless = true
+	box.CFrame = t.CFrame * CFrame.new(0, 0.1, 1.15)
+	box.Transparency = 1
+	box.Parent = character
+	weld(t, box)
+end
+
+function Avatar.setCarrying(character: Model?, carrying: boolean, hidden: boolean?)
+	if not character then
+		return
+	end
+	local box = character:FindFirstChild("PackageBox") :: BasePart?
+	if box then
+		box.Transparency = (carrying and not hidden) and 0 or 1
+	end
+end
+
+local function addCap(character: Model)
+	local head = character:FindFirstChild("Head") :: BasePart?
+	if not head then
+		return
+	end
+	local cap = Instance.new("Part")
+	cap.Name = "PatrolCap"
+	cap.Size = Vector3.new(1.4, 0.45, 1.5)
+	cap.Color = Color3.fromRGB(25, 45, 100)
+	cap.CanCollide = false
+	cap.Massless = true
+	cap.CFrame = head.CFrame * CFrame.new(0, 0.62, -0.1)
+	cap.Parent = character
+	weld(head, cap)
+	local badge = Instance.new("Part")
+	badge.Size = Vector3.new(0.3, 0.3, 0.05)
+	badge.Color = Color3.fromRGB(255, 200, 50)
+	badge.Material = Enum.Material.Neon
+	badge.CanCollide = false
+	badge.Massless = true
+	badge.CFrame = cap.CFrame * CFrame.new(0, 0, -0.76)
+	badge.Parent = character
+	weld(cap, badge)
+end
+
+function Avatar.addTag(player: Player, character: Model, tagId: string)
+	local head = character:WaitForChild("Head", 5) :: BasePart?
+	if not head then
+		return
+	end
+	local old = head:FindFirstChild("Tag")
+	if old then
+		old:Destroy()
+	end
+	local tag = Items.get("Tags", tagId) or Items.Tags.default
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "Tag"
+	gui.Size = UDim2.fromOffset(200, 26)
+	gui.StudsOffset = Vector3.new(0, 2.4, 0)
+	gui.MaxDistance = 90
+	gui.Parent = head
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = player.DisplayName
+	label.TextColor3 = tag.color
+	label.TextStrokeTransparency = 0.4
+	label.Font = Enum.Font.GothamBold
+	label.TextScaled = true
+	label.Parent = gui
+	gui:SetAttribute("UserId", player.UserId)
+end
+
+function Avatar.addTrail(character: Model, trailId: string)
+	local item = Items.get("Trails", trailId)
+	local hrp = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not item or not item.color or not hrp then
+		return
+	end
+	local a0 = Instance.new("Attachment")
+	a0.Position = Vector3.new(0, 1, 0)
+	a0.Parent = hrp
+	local a1 = Instance.new("Attachment")
+	a1.Position = Vector3.new(0, -1, 0)
+	a1.Parent = hrp
+	local t = Instance.new("Trail")
+	t.Name = "CosmeticTrail"
+	t.Attachment0 = a0
+	t.Attachment1 = a1
+	t.Lifetime = 0.6
+	t.LightEmission = 0.6
+	t.Color = ColorSequence.new(item.color, item.color2 or item.color)
+	t.Transparency = NumberSequence.new(0.2, 1)
+	t.Parent = hrp
+end
+
+-- Готовит персонажа после появления под конкретную роль
+function Avatar.prepare(player: Player, character: Model, role: string, profile)
+	local humanoid = character:WaitForChild("Humanoid", 5) :: Humanoid?
+	if not humanoid then
+		return
+	end
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	local equipped = profile and profile.equipped or { tag = "default", trail = "none" }
+	Avatar.addTag(player, character, equipped.tag)
+	if role == "Lobby" then
+		Avatar.addTrail(character, equipped.trail)
+		setGroup(character, "Default")
+	elseif role == "Courier" then
+		Avatar.addPackageBox(character)
+		setGroup(character, "Default")
+	elseif role == "Patrol" then
+		addCap(character)
+		setGroup(character, "Patrol")
+	end
+end
+
+function Avatar.respawn(player: Player, role: string)
+	if not player.Parent then
+		return
+	end
+	local ok, err = pcall(function()
+		if role == "Courier" then
+			player:LoadCharacterWithHumanoidDescription(Avatar.civilianDescription())
+		elseif role == "Patrol" then
+			player:LoadCharacterWithHumanoidDescription(Avatar.patrolDescription())
+		else
+			player:LoadCharacter()
+		end
+	end)
+	if not ok then
+		warn("[Avatar] respawn", player.Name, err)
+		pcall(function()
+			player:LoadCharacter()
+		end)
+	end
+end
+
+Avatar.SKIN = SKIN
+
+return Avatar
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="9">
+        <Properties>
+          <string name="Name">DataService</string>
+          <string name="Source"><![CDATA[-- Сохранение прогресса (DataStore): монеты, опыт, покупки, экипировка, статистика.
+local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+
+local DataService = {}
+
+local store = nil
+do
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(Config.DATASTORE_NAME)
+	end)
+	if ok then
+		store = result
+	else
+		warn("[Data] DataStore недоступен:", result)
+	end
+end
+
+local profiles: { [Player]: any } = {}
+local canSave: { [Player]: boolean } = {}
+local loadedSignal = Instance.new("BindableEvent")
+
+local function defaults()
+	return {
+		coins = 0,
+		xp = 0,
+		owned = {
+			Gadgets = { dash = true, searchlight = true },
+			Trails = { none = true },
+			Tags = { default = true },
+		},
+		equipped = {
+			courierGadget = "dash",
+			patrolGadget = "searchlight",
+			trail = "none",
+			tag = "default",
+		},
+		stats = { rounds = 0, wins = 0, deliveries = 0, catches = 0, rescues = 0 },
+		receipts = {},
+	}
+end
+
+-- Дополняет сохранённые данные недостающими полями (после обновлений игры)
+local function reconcile(data, template)
+	for k, v in pairs(template) do
+		if data[k] == nil then
+			data[k] = v
+		elseif type(v) == "table" and type(data[k]) == "table" then
+			reconcile(data[k], v)
+		end
+	end
+	return data
+end
+
+local function key(player: Player)
+	return "p_" .. player.UserId
+end
+
+function DataService.level(xp: number): number
+	return math.floor(xp / Config.XP_PER_LEVEL) + 1
+end
+
+local function publish(player: Player)
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	player:SetAttribute("Coins", p.coins)
+	player:SetAttribute("XP", p.xp)
+	player:SetAttribute("Level", DataService.level(p.xp))
+end
+
+function DataService.load(player: Player)
+	local data = nil
+	local ok = false
+	if store then
+		for attempt = 1, 3 do
+			ok = pcall(function()
+				data = store:GetAsync(key(player))
+			end)
+			if ok then
+				break
+			end
+			task.wait(attempt)
+		end
+	end
+	if not player.Parent then
+		return
+	end
+	if type(data) ~= "table" then
+		data = defaults()
+	else
+		data = reconcile(data, defaults())
+	end
+	profiles[player] = data
+	-- Если загрузка не удалась, не перезаписываем сохранение пустыми данными
+	canSave[player] = ok and store ~= nil
+	if not canSave[player] then
+		player:SetAttribute("NoSave", true)
+	end
+	publish(player)
+	player:SetAttribute("Loaded", true)
+	loadedSignal:Fire(player)
+end
+
+function DataService.get(player: Player)
+	return profiles[player]
+end
+
+function DataService.waitFor(player: Player, timeout: number?)
+	local started = os.clock()
+	while player.Parent and not profiles[player] and os.clock() - started < (timeout or 15) do
+		task.wait(0.1)
+	end
+	return profiles[player]
+end
+
+function DataService.save(player: Player)
+	local p = profiles[player]
+	if not p or not canSave[player] or not store then
+		return true
+	end
+	local ok, err = false, nil
+	for attempt = 1, 3 do
+		ok, err = pcall(function()
+			store:UpdateAsync(key(player), function()
+				return p
+			end)
+		end)
+		if ok then
+			break
+		end
+		task.wait(attempt)
+	end
+	if not ok then
+		warn("[Data] не удалось сохранить", player.Name, err)
+	end
+	return ok
+end
+
+function DataService.addCoins(player: Player, amount: number)
+	local p = profiles[player]
+	if not p then
+		return
+	end
+	p.coins += amount
+	if amount > 0 then
+		p.xp += amount
+	end
+	publish(player)
+end
+
+function DataService.spend(player: Player, amount: number): boolean
+	local p = profiles[player]
+	if not p or p.coins < amount then
+		return false
+	end
+	p.coins -= amount
+	publish(player)
+	return true
+end
+
+function DataService.addStat(player: Player, stat: string, n: number?)
+	local p = profiles[player]
+	if p then
+		p.stats[stat] = (p.stats[stat] or 0) + (n or 1)
+	end
+end
+
+function DataService.start()
+	Players.PlayerAdded:Connect(function(player)
+		DataService.load(player)
+	end)
+	for _, player in Players:GetPlayers() do
+		task.spawn(DataService.load, player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		DataService.save(player)
+		profiles[player] = nil
+		canSave[player] = nil
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(Config.AUTOSAVE_EVERY)
+			for _, player in Players:GetPlayers() do
+				task.spawn(DataService.save, player)
+			end
+		end
+	end)
+	game:BindToClose(function()
+		if RunService:IsStudio() and not store then
+			return
+		end
+		local pending = 0
+		for _, player in Players:GetPlayers() do
+			pending += 1
+			task.spawn(function()
+				DataService.save(player)
+				pending -= 1
+			end)
+		end
+		local t = os.clock()
+		while pending > 0 and os.clock() - t < 25 do
+			task.wait(0.2)
+		end
+	end)
+end
+
+DataService.Loaded = loadedSignal.Event
+
+return DataService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="10">
+        <Properties>
+          <string name="Name">GadgetService</string>
+          <string name="Source"><![CDATA[-- Гаджеты курьеров и патруля, а также скорость персонажей (рывок, замедление, оглушение).
+local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Items = require(ReplicatedStorage.Shared.Items)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Avatar = require(script.Parent.Avatar)
+local DataService = require(script.Parent.DataService)
+local NpcService = require(script.Parent.NpcService)
+local State = require(script.Parent.State)
+
+local GadgetService = {}
+
+type Mods = { dashUntil: number, slowUntil: number, stunUntil: number }
+local mods: { [Player]: Mods } = {}
+
+local function now()
+	return os.clock()
+end
+
+local function modsOf(player: Player): Mods
+	local m = mods[player]
+	if not m then
+		m = { dashUntil = 0, slowUntil = 0, stunUntil = 0 }
+		mods[player] = m
+	end
+	return m
+end
+
+function GadgetService.resetPlayer(player: Player)
+	mods[player] = nil
+	State.cooldowns[player] = nil
+end
+
+function GadgetService.stun(player: Player, seconds: number)
+	modsOf(player).stunUntil = now() + seconds
+	player:SetAttribute("StunnedUntil", workspace:GetServerTimeNow() + seconds)
+end
+
+function GadgetService.slow(player: Player, seconds: number)
+	modsOf(player).slowUntil = now() + seconds
+end
+
+local function speedFor(player: Player): number
+	local role = State.role(player)
+	local m = modsOf(player)
+	local t = now()
+	if t < m.stunUntil then
+		return 0
+	end
+	local s
+	if role == "Patrol" then
+		s = Config.PATROL_SPEED
+	elseif role == "Courier" then
+		s = player:GetAttribute("Carrying") and Config.COURIER_CARRY_SPEED or Config.COURIER_SPEED
+	else
+		s = Config.LOBBY_SPEED
+	end
+	if t < m.dashUntil then
+		s += 12
+	end
+	if t < m.slowUntil then
+		s *= 0.5
+	end
+	return s
+end
+
+local function tempFolder(): Folder
+	local f = workspace:FindFirstChild("RoundTemp") :: Folder
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "RoundTemp"
+		f.Parent = workspace
+	end
+	return f
+end
+
+function GadgetService.clearTemp()
+	tempFolder():ClearAllChildren()
+end
+
+------------------------------------------------------------------ эффекты
+
+local effects = {}
+
+function effects.dash(player: Player, item)
+	modsOf(player).dashUntil = now() + item.duration
+	return true
+end
+
+function effects.decoy(player: Player, item)
+	local char = player.Character
+	local hrp = State.hrp(player)
+	local humanoid = State.humanoid(player)
+	if not char or not hrp or not humanoid then
+		return false
+	end
+	local desc
+	pcall(function()
+		desc = humanoid:GetAppliedDescription()
+	end)
+	local cf = hrp.CFrame * CFrame.new(0, 0, -3)
+	local decoy = NpcService.spawnCivilian(cf, desc, true)
+	if not decoy then
+		return false
+	end
+	decoy.Name = "Decoy"
+	decoy:SetAttribute("Decoy", true)
+	decoy.Parent = tempFolder()
+	local dh = decoy:FindFirstChildOfClass("Humanoid") :: Humanoid
+	dh.WalkSpeed = Config.COURIER_SPEED
+	NpcService.wander(decoy, State.map.waypoints, os.clock() + item.duration)
+	Debris:AddItem(decoy, item.duration)
+	return true
+end
+
+function effects.disguise(player: Player, item)
+	player:SetAttribute("Disguised", true)
+	Avatar.setCarrying(player.Character, player:GetAttribute("Carrying"), true)
+	task.delay(item.duration, function()
+		if player.Parent and player:GetAttribute("Disguised") then
+			player:SetAttribute("Disguised", false)
+			Avatar.setCarrying(player.Character, player:GetAttribute("Carrying"), false)
+		end
+	end)
+	return true
+end
+
+function effects.searchlight(player: Player, item)
+	local hrp = State.hrp(player)
+	if not hrp then
+		return false
+	end
+	local found = {}
+	for _, c in State.freeCouriers() do
+		local chrp = State.hrp(c)
+		if chrp and not c:GetAttribute("Disguised") and (chrp.Position - hrp.Position).Magnitude <= item.radius then
+			table.insert(found, c.Character)
+		end
+	end
+	State.reveal(found, item.duration)
+	-- Видимая всем вспышка: курьеры понимают, что их засветили
+	local ball = Instance.new("Part")
+	ball.Shape = Enum.PartType.Ball
+	ball.Anchored = true
+	ball.CanCollide = false
+	ball.CanQuery = false
+	ball.Material = Enum.Material.Neon
+	ball.Color = Color3.fromRGB(255, 250, 200)
+	ball.Transparency = 0.6
+	ball.Size = Vector3.one * 4
+	ball.Position = hrp.Position
+	ball.Parent = tempFolder()
+	TweenService:Create(ball, TweenInfo.new(0.8), { Size = Vector3.one * item.radius * 2, Transparency = 1 }):Play()
+	Debris:AddItem(ball, 1)
+	State.notify(player, "searchlightResult", { #found }, "info")
+	return true
+end
+
+function effects.roadblock(player: Player, item)
+	local hrp = State.hrp(player)
+	if not hrp then
+		return false
+	end
+	local look = hrp.CFrame.LookVector * Vector3.new(1, 0, 1)
+	if look.Magnitude < 0.1 then
+		look = Vector3.new(0, 0, -1)
+	end
+	look = look.Unit
+	local pos = Vector3.new(hrp.Position.X, 1, hrp.Position.Z) + look * 8
+	local cf = CFrame.lookAt(pos, pos + look)
+	local m = Instance.new("Model")
+	m.Name = "Roadblock"
+	for k = -3, 3 do
+		local seg = Instance.new("Part")
+		seg.Anchored = true
+		seg.Size = Vector3.new(2.6, 5, 1.2)
+		seg.CFrame = cf * CFrame.new(k * 2.6, 2.5, 0)
+		seg.Color = (k % 2 == 0) and Color3.fromRGB(230, 40, 40) or Color3.fromRGB(245, 245, 245)
+		seg.Material = Enum.Material.SmoothPlastic
+		seg.CollisionGroup = "Barrier"
+		seg.Parent = m
+	end
+	m.Parent = tempFolder()
+	Debris:AddItem(m, item.duration)
+	return true
+end
+
+function effects.dog(player: Player, item)
+	local hrp = State.hrp(player)
+	if not hrp then
+		return false
+	end
+	-- ищем ближайшего курьера (без маскировки)
+	local target: Player? = nil
+	local best = 140
+	for _, c in State.freeCouriers() do
+		local chrp = State.hrp(c)
+		if chrp and not c:GetAttribute("Disguised") then
+			local d = (chrp.Position - hrp.Position).Magnitude
+			if d < best then
+				best = d
+				target = c
+			end
+		end
+	end
+	if not target then
+		State.notify(player, "dogNoScent", {}, "info")
+		return true
+	end
+	local dog = Instance.new("Model")
+	dog.Name = "Dog"
+	local body = Instance.new("Part")
+	body.Anchored = true
+	body.CanCollide = false
+	body.Size = Vector3.new(1.6, 1.6, 3.4)
+	body.Color = Color3.fromRGB(120, 80, 45)
+	body.CFrame = CFrame.new(hrp.Position - Vector3.new(0, 1.5, 0))
+	body.Parent = dog
+	local head = Instance.new("Part")
+	head.Anchored = true
+	head.CanCollide = false
+	head.Size = Vector3.new(1.2, 1.2, 1.4)
+	head.Color = Color3.fromRGB(100, 65, 35)
+	head.Parent = dog
+	dog.PrimaryPart = body
+	dog.Parent = tempFolder()
+	local deadline = now() + item.duration
+	local conn
+	conn = RunService.Heartbeat:Connect(function(dt)
+		local thrp = target and State.hrp(target)
+		if not dog.Parent or now() > deadline or not thrp or target:GetAttribute("Jailed") then
+			conn:Disconnect()
+			dog:Destroy()
+			return
+		end
+		local from = body.Position
+		local to = Vector3.new(thrp.Position.X, 1.8, thrp.Position.Z)
+		local dir = to - from
+		if dir.Magnitude < 4 then
+			conn:Disconnect()
+			dog:Destroy()
+			if not target:GetAttribute("Disguised") then
+				GadgetService.slow(target, 3)
+				State.reveal({ target.Character }, 4)
+				State.notify(target, "dogGotYou", {}, "bad")
+				State.notify(player, "dogFound", {}, "good")
+			end
+			return
+		end
+		local step = math.min(dir.Magnitude, 24 * dt)
+		local cf = CFrame.lookAt(from + dir.Unit * step, to)
+		body.CFrame = cf
+		head.CFrame = cf * CFrame.new(0, 0.7, -2)
+	end)
+	State.notify(target, "dogOnYou", {}, "bad")
+	return true
+end
+
+------------------------------------------------------------------ применение
+
+function GadgetService.use(player: Player)
+	local role = State.role(player)
+	if role ~= "Courier" and role ~= "Patrol" then
+		return
+	end
+	local phase = State.phase
+	if phase ~= "Round" and not (phase == "HeadStart" and role == "Courier") then
+		return
+	end
+	if player:GetAttribute("Jailed") or now() < modsOf(player).stunUntil then
+		return
+	end
+	local profile = DataService.get(player)
+	if not profile then
+		return
+	end
+	local id = role == "Courier" and profile.equipped.courierGadget or profile.equipped.patrolGadget
+	local item = Items.get("Gadgets", id)
+	if not item or item.role ~= role or not profile.owned.Gadgets[id] then
+		return
+	end
+	local ready = State.cooldowns[player] or 0
+	if now() < ready then
+		return
+	end
+	local ok = effects[id](player, item)
+	if ok then
+		State.cooldowns[player] = now() + item.cooldown
+		Remotes.GadgetUsed:FireClient(player, id, workspace:GetServerTimeNow() + item.cooldown)
+	end
+end
+
+function GadgetService.start()
+	task.spawn(function()
+		while true do
+			for _, p in Players:GetPlayers() do
+				local h = State.humanoid(p)
+				if h and h.Health > 0 then
+					local s = speedFor(p)
+					if h.WalkSpeed ~= s then
+						h.WalkSpeed = s
+					end
+				end
+			end
+			task.wait(0.1)
+		end
+	end)
+	Players.PlayerRemoving:Connect(GadgetService.resetPlayer)
+end
+
+return GadgetService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="Script" referent="11">
+        <Properties>
+          <string name="Name">Main</string>
+          <token name="RunContext">0</token>
+          <string name="Source"><![CDATA[-- Точка входа сервера «Связных».
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+require(ReplicatedStorage.Shared.Remotes) -- создаёт сетевые события до подключения клиентов
+
+local Avatar = require(script.Parent.Avatar)
+local DataService = require(script.Parent.DataService)
+local GadgetService = require(script.Parent.GadgetService)
+local MapBuilder = require(script.Parent.MapBuilder)
+local RoundService = require(script.Parent.RoundService)
+local ShopService = require(script.Parent.ShopService)
+
+-- Персонажей создаём сами: роль определяет внешность и место появления
+Players.CharacterAutoLoads = false
+Players.RespawnTime = 3
+
+Avatar.setupCollisionGroups()
+local map = MapBuilder.build()
+
+DataService.start()
+ShopService.start()
+GadgetService.start()
+RoundService.start(map)
+
+local function firstSpawn(player: Player)
+	DataService.waitFor(player, 10)
+	if player.Parent and not player.Character then
+		Avatar.respawn(player, "Lobby")
+	end
+end
+Players.PlayerAdded:Connect(firstSpawn)
+for _, p in Players:GetPlayers() do
+	task.spawn(firstSpawn, p)
+end
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="12">
+        <Properties>
+          <string name="Name">MapBuilder</string>
+          <string name="Source"><![CDATA[-- Генератор карты: современный город 5×5 кварталов, полицейский участок в центре,
+-- автобусный парк курьеров в углу, парки, дворы-колодцы, машины, фонари и лобби.
+-- Город строится из деталей при старте сервера, поэтому проект работает без .rbxl-файла.
+-- Позже карту можно заменить своей: см. README, раздел «Своя карта».
+local CollectionService = game:GetService("CollectionService")
+
+local MapBuilder = {}
+
+local N = 5 -- кварталов по стороне
+local B = 120 -- размер квартала
+local R = 28 -- ширина дороги
+local W = N * B + (N + 1) * R
+local X0 = -W / 2
+local SIDEWALK = 8
+local LOBBY_CENTER = Vector3.new(0, 0, -W / 2 - 150)
+
+local rng = Random.new(87)
+
+local PALETTE = {
+	Color3.fromRGB(214, 210, 200),
+	Color3.fromRGB(180, 186, 192),
+	Color3.fromRGB(235, 232, 224),
+	Color3.fromRGB(196, 160, 130),
+	Color3.fromRGB(150, 160, 175),
+	Color3.fromRGB(120, 130, 140),
+	Color3.fromRGB(205, 185, 150),
+	Color3.fromRGB(170, 105, 85),
+	Color3.fromRGB(110, 150, 170),
+}
+local GLASS = Color3.fromRGB(45, 65, 85)
+local AWNINGS = {
+	Color3.fromRGB(220, 70, 60),
+	Color3.fromRGB(40, 140, 200),
+	Color3.fromRGB(250, 180, 40),
+	Color3.fromRGB(60, 170, 100),
+}
+
+local root: Model
+
+local function part(props): BasePart
+	local p = Instance.new("Part")
+	if props.Shape then
+		p.Shape = props.Shape
+	end
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in pairs(props) do
+		if k ~= "Parent" and k ~= "Shape" then
+			(p :: any)[k] = v
+		end
+	end
+	p.Parent = props.Parent or root
+	return p
+end
+
+local function folder(name: string, parent: Instance?): Folder
+	local f = Instance.new("Folder")
+	f.Name = name
+	f.Parent = parent or root
+	return f
+end
+
+local function blockOrigin(i: number, j: number): (number, number)
+	return X0 + R + i * (B + R), X0 + R + j * (B + R)
+end
+
+local function prompt(parent: BasePart, action: string, hold: number, tag: string): ProximityPrompt
+	local pp = Instance.new("ProximityPrompt")
+	pp.ActionText = action
+	pp.HoldDuration = hold
+	pp.MaxActivationDistance = 10
+	pp.RequiresLineOfSight = false
+	pp.KeyboardKeyCode = Enum.KeyCode.F
+	pp.Parent = parent
+	CollectionService:AddTag(pp, tag)
+	return pp
+end
+
+local function sign(parent: BasePart, face: Enum.NormalId, text: string, color: Color3)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = face
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 30
+	sg.LightInfluence = 0.3
+	sg.Parent = parent
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.Text = text
+	t.TextScaled = true
+	t.Font = Enum.Font.GothamBlack
+	t.TextColor3 = color
+	t.Parent = sg
+end
+
+------------------------------------------------------------------ детали города
+
+local function tree(parent: Instance, pos: Vector3, size: number)
+	part({
+		Parent = parent,
+		Name = "Trunk",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(size * 0.9, 1.4, 1.4),
+		CFrame = CFrame.new(pos + Vector3.new(0, size * 0.45, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = Color3.fromRGB(105, 75, 50),
+		Material = Enum.Material.Wood,
+	})
+	part({
+		Parent = parent,
+		Name = "Crown",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.one * size,
+		Position = pos + Vector3.new(0, size * 1.05, 0),
+		Color = Color3.fromRGB(60 + rng:NextInteger(0, 30), 130 + rng:NextInteger(0, 40), 60),
+		Material = Enum.Material.Grass,
+		CastShadow = true,
+	})
+end
+
+local function car(parent: Instance, cf: CFrame)
+	local colors = {
+		Color3.fromRGB(230, 230, 230),
+		Color3.fromRGB(30, 30, 35),
+		Color3.fromRGB(180, 30, 40),
+		Color3.fromRGB(40, 80, 160),
+		Color3.fromRGB(140, 145, 150),
+		Color3.fromRGB(230, 190, 40),
+	}
+	local m = Instance.new("Model")
+	m.Name = "Car"
+	m.Parent = parent
+	local c = colors[rng:NextInteger(1, #colors)]
+	part({
+		Parent = m,
+		Size = Vector3.new(6.4, 2.6, 13),
+		CFrame = cf * CFrame.new(0, 2.1, 0),
+		Color = c,
+		Material = Enum.Material.SmoothPlastic,
+	})
+	part({
+		Parent = m,
+		Size = Vector3.new(5.8, 2.2, 6.5),
+		CFrame = cf * CFrame.new(0, 4.5, 0.6),
+		Color = GLASS,
+		Material = Enum.Material.Glass,
+		Reflectance = 0.2,
+	})
+	for _, o in { Vector3.new(-3, 1, -4), Vector3.new(3, 1, -4), Vector3.new(-3, 1, 4), Vector3.new(3, 1, 4) } do
+		part({
+			Parent = m,
+			Shape = Enum.PartType.Cylinder,
+			Size = Vector3.new(1, 2.2, 2.2),
+			CFrame = cf * CFrame.new(o + Vector3.new(0, 0.1, 0)),
+			Color = Color3.fromRGB(25, 25, 25),
+		})
+	end
+end
+
+local function lamp(parent: Instance, pos: Vector3)
+	part({
+		Parent = parent,
+		Name = "Pole",
+		Size = Vector3.new(0.6, 16, 0.6),
+		Position = pos + Vector3.new(0, 8, 0),
+		Color = Color3.fromRGB(60, 60, 65),
+		Material = Enum.Material.Metal,
+	})
+	local head = part({
+		Parent = parent,
+		Name = "LampHead",
+		Size = Vector3.new(2.4, 0.6, 2.4),
+		Position = pos + Vector3.new(0, 16.2, 0),
+		Color = Color3.fromRGB(255, 230, 180),
+		Material = Enum.Material.SmoothPlastic,
+	})
+	local light = Instance.new("PointLight")
+	light.Range = 45
+	light.Brightness = 1.6
+	light.Color = Color3.fromRGB(255, 215, 160)
+	light.Shadows = false
+	light.Enabled = false
+	light.Parent = head
+	CollectionService:AddTag(head, "StreetLamp")
+end
+
+local function building(parent: Instance, x: number, z: number, w: number, d: number, h: number)
+	local m = Instance.new("Model")
+	m.Name = "Building"
+	m.Parent = parent
+	local base = PALETTE[rng:NextInteger(1, #PALETTE)]
+	local body = part({
+		Parent = m,
+		Name = "Body",
+		Size = Vector3.new(w, h, d),
+		Position = Vector3.new(x, 1 + h / 2, z),
+		Color = base,
+		Material = rng:NextNumber() < 0.5 and Enum.Material.Concrete or Enum.Material.SmoothPlastic,
+	})
+	-- Полосы окон опоясывают здание: одна деталь на этаж
+	local y = 7
+	while y < h - 3 do
+		local band = part({
+			Parent = m,
+			Name = "Windows",
+			Size = Vector3.new(w + 0.3, 3.2, d + 0.3),
+			Position = Vector3.new(x, 1 + y, z),
+			Color = GLASS,
+			Material = Enum.Material.Glass,
+			Reflectance = 0.15,
+			CastShadow = false,
+		})
+		CollectionService:AddTag(band, "WindowBand")
+		y += 9
+	end
+	part({
+		Parent = m,
+		Name = "Roof",
+		Size = Vector3.new(w + 1, 1, d + 1),
+		Position = Vector3.new(x, 1 + h + 0.5, z),
+		Color = base:Lerp(Color3.new(0, 0, 0), 0.35),
+	})
+	-- Козырёк магазина на первом этаже
+	if rng:NextNumber() < 0.45 then
+		part({
+			Parent = m,
+			Name = "Awning",
+			Size = Vector3.new(w + 4, 0.5, d + 4),
+			Position = Vector3.new(x, 9, z),
+			Color = AWNINGS[rng:NextInteger(1, #AWNINGS)],
+			CastShadow = true,
+		})
+	end
+	return m, body
+end
+
+------------------------------------------------------------------ кварталы
+
+local data
+
+local function addWaypointsForBlock(bx: number, bz: number)
+	local e = 4 -- середина тротуара
+	local pts = {
+		Vector3.new(bx + e, 1, bz + e),
+		Vector3.new(bx + B - e, 1, bz + e),
+		Vector3.new(bx + e, 1, bz + B - e),
+		Vector3.new(bx + B - e, 1, bz + B - e),
+		Vector3.new(bx + B / 2, 1, bz + e),
+		Vector3.new(bx + B / 2, 1, bz + B - e),
+		Vector3.new(bx + e, 1, bz + B / 2),
+		Vector3.new(bx + B - e, 1, bz + B / 2),
+	}
+	for _, p in pts do
+		table.insert(data.waypoints, p)
+	end
+end
+
+local function sidewalkBlock(parent: Instance, bx: number, bz: number, color: Color3?)
+	part({
+		Parent = parent,
+		Name = "Sidewalk",
+		Size = Vector3.new(B, 1, B),
+		Position = Vector3.new(bx + B / 2, 0.5, bz + B / 2),
+		Color = color or Color3.fromRGB(190, 190, 185),
+		Material = Enum.Material.Pavement,
+	})
+end
+
+local function cityBlock(parent: Instance, bx: number, bz: number, safehouseCandidates)
+	sidewalkBlock(parent, bx, bz)
+	local inner = B - SIDEWALK * 2
+	local lot = inner / 2
+	for a = 0, 1 do
+		for b = 0, 1 do
+			local w = rng:NextInteger(26, 40)
+			local d = rng:NextInteger(26, 40)
+			local h = rng:NextInteger(22, 80)
+			if rng:NextNumber() < 0.12 then
+				h = rng:NextInteger(110, 160)
+			end
+			local lx = bx + SIDEWALK + a * lot
+			local lz = bz + SIDEWALK + b * lot
+			local cx = (a == 0) and (lx + w / 2) or (lx + lot - w / 2)
+			local cz = (b == 0) and (lz + d / 2) or (lz + lot - d / 2)
+			local _, body = building(parent, cx, cz, w, d, h)
+			-- дверь-кандидат в явку: на внешней стороне по оси X
+			local sx = (a == 0) and -1 or 1
+			table.insert(safehouseCandidates, {
+				pos = Vector3.new(cx + sx * (w / 2 + 0.35), 5.5, cz),
+				normal = Vector3.new(sx, 0, 0),
+				body = body,
+			})
+		end
+	end
+	-- Двор-колодец: дерево, лавки, пара машин — есть где спрятаться
+	local c = Vector3.new(bx + B / 2, 1, bz + B / 2)
+	tree(parent, c + Vector3.new(rng:NextInteger(-6, 6), 0, rng:NextInteger(-6, 6)), rng:NextInteger(8, 12))
+	if rng:NextNumber() < 0.6 then
+		car(parent, CFrame.new(c + Vector3.new(10, 0, -8)) * CFrame.Angles(0, math.rad(rng:NextInteger(0, 180)), 0))
+	end
+	part({
+		Parent = parent,
+		Name = "Dumpster",
+		Size = Vector3.new(6, 4, 3.5),
+		Position = c + Vector3.new(-6, 3, 9),
+		Color = Color3.fromRGB(50, 110, 70),
+		Material = Enum.Material.Metal,
+	})
+	table.insert(data.courtyards, c)
+	table.insert(data.waypoints, c + Vector3.new(0, 0, 14))
+	table.insert(data.waypoints, c + Vector3.new(14, 0, 0))
+	addWaypointsForBlock(bx, bz)
+end
+
+local function parkBlock(parent: Instance, bx: number, bz: number)
+	sidewalkBlock(parent, bx, bz)
+	part({
+		Parent = parent,
+		Name = "Grass",
+		Size = Vector3.new(B - SIDEWALK * 2, 0.4, B - SIDEWALK * 2),
+		Position = Vector3.new(bx + B / 2, 1.2, bz + B / 2),
+		Color = Color3.fromRGB(85, 150, 70),
+		Material = Enum.Material.Grass,
+	})
+	-- дорожки крестом
+	part({
+		Parent = parent,
+		Size = Vector3.new(B - SIDEWALK * 2, 0.5, 6),
+		Position = Vector3.new(bx + B / 2, 1.25, bz + B / 2),
+		Color = Color3.fromRGB(200, 190, 170),
+		Material = Enum.Material.Pavement,
+	})
+	part({
+		Parent = parent,
+		Size = Vector3.new(6, 0.5, B - SIDEWALK * 2),
+		Position = Vector3.new(bx + B / 2, 1.25, bz + B / 2),
+		Color = Color3.fromRGB(200, 190, 170),
+		Material = Enum.Material.Pavement,
+	})
+	for _ = 1, 14 do
+		local px = bx + rng:NextInteger(14, B - 14)
+		local pz = bz + rng:NextInteger(14, B - 14)
+		local dx, dz = math.abs(px - (bx + B / 2)), math.abs(pz - (bz + B / 2))
+		local nearHedge = math.abs(dx - 24) < 12 and math.abs(dz - 24) < 12
+		if dx > 8 and dz > 8 and not nearHedge then
+			tree(parent, Vector3.new(px, 1.4, pz), rng:NextInteger(7, 13))
+		end
+	end
+	-- живые изгороди в четвертях парка — лучшие укрытия, дорожки остаются свободными
+	for _, q in { Vector2.new(1, 1), Vector2.new(-1, 1), Vector2.new(1, -1), Vector2.new(-1, -1) } do
+		local horizontal = q.X * q.Y > 0
+		part({
+			Parent = parent,
+			Name = "Hedge",
+			Size = horizontal and Vector3.new(18, 5, 3) or Vector3.new(3, 5, 18),
+			Position = Vector3.new(bx + B / 2 + q.X * 24, 3.5, bz + B / 2 + q.Y * 24),
+			Color = Color3.fromRGB(50, 110, 50),
+			Material = Enum.Material.Grass,
+		})
+	end
+	-- фонтан
+	part({
+		Parent = parent,
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(2, 16, 16),
+		CFrame = CFrame.new(bx + B / 2, 2.2, bz + B / 2) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = Color3.fromRGB(170, 170, 175),
+		Material = Enum.Material.Marble,
+	})
+	part({
+		Parent = parent,
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(0.4, 13, 13),
+		CFrame = CFrame.new(bx + B / 2, 3.2, bz + B / 2) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = Color3.fromRGB(80, 160, 220),
+		Material = Enum.Material.Glass,
+		Transparency = 0.3,
+	})
+	table.insert(data.courtyards, Vector3.new(bx + B / 2 + 20, 1.4, bz + B / 2 + 20))
+	-- точки на дорожках, в стороне от фонтана
+	for _, r in { -44, -30, -16, 16, 30, 44 } do
+		table.insert(data.waypoints, Vector3.new(bx + B / 2 + r, 1.4, bz + B / 2))
+		table.insert(data.waypoints, Vector3.new(bx + B / 2, 1.4, bz + B / 2 + r))
+	end
+	addWaypointsForBlock(bx, bz)
+end
+
+local function stationBlock(parent: Instance, bx: number, bz: number)
+	sidewalkBlock(parent, bx, bz, Color3.fromRGB(175, 178, 185))
+	local cx, cz = bx + B / 2, bz + B / 2
+	-- Здание участка на северной стороне
+	local hq = part({
+		Parent = parent,
+		Name = "PoliceHQ",
+		Size = Vector3.new(96, 34, 36),
+		Position = Vector3.new(cx, 18, bz + 8 + 18),
+		Color = Color3.fromRGB(230, 232, 238),
+		Material = Enum.Material.SmoothPlastic,
+	})
+	part({
+		Parent = parent,
+		Size = Vector3.new(96.4, 4, 36.4),
+		Position = Vector3.new(cx, 30, bz + 8 + 18),
+		Color = Color3.fromRGB(30, 70, 160),
+	})
+	sign(hq, Enum.NormalId.Back, "POLICE", Color3.fromRGB(30, 70, 160))
+
+	-- Камера (клетка) на западе площади
+	local cell = Vector3.new(cx - 30, 1, cz + 22)
+	local cellModel = Instance.new("Model")
+	cellModel.Name = "Jail"
+	cellModel.Parent = parent
+	local function bar(size: Vector3, pos: Vector3)
+		part({
+			Parent = cellModel,
+			Size = size,
+			Position = pos,
+			Color = Color3.fromRGB(120, 200, 255),
+			Material = Enum.Material.ForceField,
+			Transparency = 0.2,
+		})
+	end
+	local S = 24
+	bar(Vector3.new(S, 12, 1), cell + Vector3.new(0, 6, -S / 2))
+	bar(Vector3.new(S, 12, 1), cell + Vector3.new(0, 6, S / 2))
+	bar(Vector3.new(1, 12, S), cell + Vector3.new(-S / 2, 6, 0))
+	bar(Vector3.new(1, 12, S), cell + Vector3.new(S / 2, 6, 0)) -- сторона с дверью
+	part({
+		Parent = cellModel,
+		Size = Vector3.new(S, 1, S),
+		Position = cell + Vector3.new(0, 12.5, 0),
+		Color = Color3.fromRGB(60, 60, 70),
+	})
+	local door = part({
+		Parent = cellModel,
+		Name = "JailDoor",
+		Size = Vector3.new(1.5, 9, 7),
+		Position = cell + Vector3.new(S / 2 + 1, 4.5, 0),
+		Color = Color3.fromRGB(255, 190, 40),
+		Material = Enum.Material.Metal,
+	})
+	data.jailRescuePrompt = prompt(door, "", 2, "RescuePrompt")
+	for k = 0, 7 do
+		local a = k / 8 * math.pi * 2
+		table.insert(data.jailSpots, CFrame.new(cell + Vector3.new(math.cos(a) * 6, 3, math.sin(a) * 6)))
+	end
+	data.jailExit = CFrame.new(cell + Vector3.new(S / 2 + 8, 3, 0))
+	data.jailCenter = cell
+
+	-- Гараж патруля на востоке площади: здесь патруль ждёт начала
+	local g = Vector3.new(cx + 30, 1, cz + 22)
+	local garage = Instance.new("Model")
+	garage.Name = "PatrolGarage"
+	garage.Parent = parent
+	local function wall(size: Vector3, pos: Vector3)
+		return part({
+			Parent = garage,
+			Size = size,
+			Position = pos,
+			Color = Color3.fromRGB(40, 60, 110),
+			Material = Enum.Material.Metal,
+		})
+	end
+	wall(Vector3.new(22, 12, 1), g + Vector3.new(0, 6, -11))
+	wall(Vector3.new(1, 12, 22), g + Vector3.new(-11, 6, 0))
+	wall(Vector3.new(1, 12, 22), g + Vector3.new(11, 6, 0))
+	wall(Vector3.new(22, 1, 22), g + Vector3.new(0, 12.5, 0))
+	local gdoor = wall(Vector3.new(22, 12, 1), g + Vector3.new(0, 6, 11))
+	gdoor.Name = "GarageDoor"
+	gdoor.Color = Color3.fromRGB(255, 255, 255)
+	data.garageDoor = gdoor
+	for k = 0, 3 do
+		table.insert(data.patrolHold, CFrame.new(g + Vector3.new(-6 + k * 4, 3, 0)))
+	end
+	data.patrolRespawn = CFrame.new(cx, 4, cz + 40)
+
+	-- Патрульные машины на площади
+	car(parent, CFrame.new(cx + 6, 1, cz + 44) * CFrame.Angles(0, math.rad(90), 0))
+	car(parent, CFrame.new(cx - 8, 1, cz + 48) * CFrame.Angles(0, math.rad(80), 0))
+	addWaypointsForBlock(bx, bz)
+end
+
+local function depotBlock(parent: Instance, bx: number, bz: number)
+	sidewalkBlock(parent, bx, bz, Color3.fromRGB(165, 165, 160))
+	local cx, cz = bx + B / 2, bz + B / 2
+	-- Навес автобусного парка
+	for _, o in { Vector3.new(-30, 0, -30), Vector3.new(30, 0, -30), Vector3.new(-30, 0, 30), Vector3.new(30, 0, 30) } do
+		part({
+			Parent = parent,
+			Size = Vector3.new(2, 18, 2),
+			Position = Vector3.new(cx, 10, cz) + o,
+			Color = Color3.fromRGB(90, 90, 95),
+			Material = Enum.Material.Metal,
+		})
+	end
+	local roof = part({
+		Parent = parent,
+		Name = "DepotRoof",
+		Size = Vector3.new(66, 1.5, 66),
+		Position = Vector3.new(cx, 19.5, cz),
+		Color = Color3.fromRGB(250, 160, 40),
+	})
+	sign(roof, Enum.NormalId.Top, "DEPOT", Color3.fromRGB(40, 40, 40))
+	-- автобусы
+	for k = -1, 1 do
+		local bus = Instance.new("Model")
+		bus.Name = "Bus"
+		bus.Parent = parent
+		part({
+			Parent = bus,
+			Size = Vector3.new(8, 9, 30),
+			Position = Vector3.new(cx + k * 18, 5.5, cz - 10),
+			Color = Color3.fromRGB(40, 150, 90),
+		})
+		part({
+			Parent = bus,
+			Size = Vector3.new(8.3, 3, 26),
+			Position = Vector3.new(cx + k * 18, 7, cz - 10),
+			Color = GLASS,
+			Material = Enum.Material.Glass,
+		})
+	end
+	for k = 0, 11 do
+		table.insert(data.courierSpawns, CFrame.new(cx - 22 + (k % 6) * 9, 4, cz + 22 + math.floor(k / 6) * 8))
+	end
+	addWaypointsForBlock(bx, bz)
+end
+
+------------------------------------------------------------------ лобби
+
+local function buildLobby(parent: Instance)
+	local c = LOBBY_CENTER
+	part({
+		Parent = parent,
+		Name = "LobbyFloor",
+		Size = Vector3.new(140, 2, 110),
+		Position = c + Vector3.new(0, -1, 0),
+		Color = Color3.fromRGB(235, 235, 240),
+		Material = Enum.Material.SmoothPlastic,
+	})
+	-- Мост-смотровая к городу (без прохода: впереди стекло)
+	for _, s in { -1, 1 } do
+		part({
+			Parent = parent,
+			Size = Vector3.new(1, 6, 110),
+			Position = c + Vector3.new(s * 70, 3, 0),
+			Color = Color3.fromRGB(140, 200, 255),
+			Material = Enum.Material.Glass,
+			Transparency = 0.6,
+		})
+	end
+	for _, s in { -1, 1 } do
+		part({
+			Parent = parent,
+			Size = Vector3.new(140, 6, 1),
+			Position = c + Vector3.new(0, 3, s * 55),
+			Color = Color3.fromRGB(140, 200, 255),
+			Material = Enum.Material.Glass,
+			Transparency = 0.6,
+		})
+	end
+	local board = part({
+		Parent = parent,
+		Name = "TitleBoard",
+		Size = Vector3.new(60, 18, 1),
+		Position = c + Vector3.new(0, 16, -50),
+		Color = Color3.fromRGB(20, 22, 30),
+	})
+	sign(board, Enum.NormalId.Back, "СВЯЗНЫЕ · COURIERS", Color3.fromRGB(255, 200, 60))
+	sign(board, Enum.NormalId.Front, "СВЯЗНЫЕ · COURIERS", Color3.fromRGB(255, 200, 60))
+	for k = -2, 2 do
+		tree(parent, c + Vector3.new(k * 26, 0, 40), 9)
+	end
+	for k = 0, 11 do
+		table.insert(data.lobbySpawns, CFrame.new(c + Vector3.new(-25 + (k % 6) * 10, 4, -10 + math.floor(k / 6) * 10)))
+	end
+end
+
+------------------------------------------------------------------ сборка
+
+function MapBuilder.build()
+	data = {
+		lobbySpawns = {},
+		courierSpawns = {},
+		patrolHold = {},
+		jailSpots = {},
+		waypoints = {},
+		courtyards = {},
+		pickups = {},
+		safehouses = {},
+	}
+	local old = workspace:FindFirstChild("City")
+	if old then
+		old:Destroy()
+	end
+	root = Instance.new("Model")
+	root.Name = "City"
+	root.Parent = workspace
+
+	local streets = folder("Streets")
+	part({
+		Parent = streets,
+		Name = "Asphalt",
+		Size = Vector3.new(W, 2, W),
+		Position = Vector3.new(0, -1, 0),
+		Color = Color3.fromRGB(55, 57, 62),
+		Material = Enum.Material.Asphalt,
+	})
+	-- разметка
+	for k = 0, N do
+		local p = X0 + R / 2 + k * (B + R)
+		part({
+			Parent = streets,
+			Size = Vector3.new(0.6, 0.1, W - 4),
+			Position = Vector3.new(p, 0.05, 0),
+			Color = Color3.fromRGB(240, 240, 240),
+			Material = Enum.Material.SmoothPlastic,
+		})
+		part({
+			Parent = streets,
+			Size = Vector3.new(W - 4, 0.1, 0.6),
+			Position = Vector3.new(0, 0.05, p),
+			Color = Color3.fromRGB(240, 240, 240),
+			Material = Enum.Material.SmoothPlastic,
+		})
+	end
+	-- невидимые стены по краю
+	for _, s in { -1, 1 } do
+		part({
+			Parent = streets,
+			Name = "Edge",
+			Size = Vector3.new(2, 200, W),
+			Position = Vector3.new(s * W / 2, 100, 0),
+			Transparency = 1,
+		})
+		part({
+			Parent = streets,
+			Name = "Edge",
+			Size = Vector3.new(W, 200, 2),
+			Position = Vector3.new(0, 100, s * W / 2),
+			Transparency = 1,
+		})
+	end
+
+	local blocks = folder("Blocks")
+	local lamps = folder("Lamps")
+	local cars = folder("ParkedCars")
+	local candidates = {}
+
+	local mid = math.floor(N / 2)
+	local parks = { ["1,3"] = true, ["3,1"] = true, ["4,4"] = true, ["0,3"] = true }
+	for i = 0, N - 1 do
+		for j = 0, N - 1 do
+			local bx, bz = blockOrigin(i, j)
+			local f = folder(("Block_%d_%d"):format(i, j), blocks)
+			if i == mid and j == mid then
+				stationBlock(f, bx, bz)
+			elseif i == 0 and j == 0 then
+				depotBlock(f, bx, bz)
+			elseif parks[i .. "," .. j] then
+				parkBlock(f, bx, bz)
+			else
+				cityBlock(f, bx, bz, candidates)
+			end
+			lamp(lamps, Vector3.new(bx + 2, 1, bz + 2))
+			lamp(lamps, Vector3.new(bx + B - 2, 1, bz + B - 2))
+		end
+	end
+
+	-- Машины у обочин
+	for k = 0, N do
+		local p = X0 + R / 2 + k * (B + R)
+		for _ = 1, 4 do
+			local along = X0 + rng:NextInteger(40, W - 40)
+			local side = rng:NextNumber() < 0.5 and -1 or 1
+			if rng:NextNumber() < 0.5 then
+				car(cars, CFrame.new(p + side * 9, 0, along))
+			else
+				car(cars, CFrame.new(along, 0, p + side * 9) * CFrame.Angles(0, math.rad(90), 0))
+			end
+		end
+	end
+
+	-- Явки: 6 дверей на случайных зданиях
+	local houses = folder("Safehouses")
+	for k = 1, 6 do
+		if #candidates == 0 then
+			break
+		end
+		local c = table.remove(candidates, rng:NextInteger(1, #candidates))
+		local cf = CFrame.lookAt(c.pos, c.pos + c.normal)
+		local door = part({
+			Parent = houses,
+			Name = "Safehouse" .. k,
+			Size = Vector3.new(6, 9, 0.7),
+			CFrame = cf,
+			Color = Color3.fromRGB(120, 80, 50),
+			Material = Enum.Material.Wood,
+		})
+		door:SetAttribute("Active", false)
+		prompt(door, "", 0.6, "SafehousePrompt")
+		table.insert(data.safehouses, door)
+	end
+
+	-- Точки выдачи посылок во дворах
+	local pickupFolder = folder("Pickups")
+	local spots = table.clone(data.courtyards)
+	for k = 1, 5 do
+		if #spots == 0 then
+			break
+		end
+		local c = table.remove(spots, rng:NextInteger(1, #spots))
+		local crate = part({
+			Parent = pickupFolder,
+			Name = "Pickup" .. k,
+			Size = Vector3.new(4, 3, 4),
+			Position = c + Vector3.new(-10, 1.5, -10),
+			Color = Color3.fromRGB(240, 150, 40),
+			Material = Enum.Material.WoodPlanks,
+		})
+		crate:SetAttribute("Ready", true)
+		prompt(crate, "", 0.4, "PickupPrompt")
+		table.insert(data.pickups, crate)
+	end
+
+	buildLobby(folder("Lobby"))
+	return data
+end
+
+MapBuilder.LOBBY_CENTER = LOBBY_CENTER
+MapBuilder.CITY_SIZE = W
+
+return MapBuilder
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="13">
+        <Properties>
+          <string name="Name">NpcService</string>
+          <string name="Source"><![CDATA[-- Прохожие: гуляют по тротуарам и дворам, одеты как курьеры — в толпе можно спрятаться.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Avatar = require(script.Parent.Avatar)
+local Config = require(ReplicatedStorage.Shared.Config)
+
+local NpcService = {}
+
+local WALK_ANIM = "rbxassetid://507777826" -- стандартная R15-ходьба
+local folder: Folder
+local alive = false
+local rng = Random.new()
+
+local function ensureFolder()
+	if not folder or not folder.Parent then
+		folder = Instance.new("Folder")
+		folder.Name = "NPCs"
+		folder.Parent = workspace
+	end
+	return folder
+end
+
+-- Создаёт гражданского; fakeCarrier — приманка курьера (выглядит как курьер с посылкой)
+function NpcService.spawnCivilian(cf: CFrame, desc: HumanoidDescription?, fakeCarrier: boolean?): Model?
+	local ok, model = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(desc or Avatar.civilianDescription(), Enum.HumanoidRigType.R15)
+	end)
+	if not ok or not model then
+		warn("[NPC] не удалось создать прохожего:", model)
+		return nil
+	end
+	model.Name = "Civilian"
+	model:SetAttribute("NPC", true)
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.WalkSpeed = rng:NextNumber(7, 11)
+	local animate = model:FindFirstChild("Animate")
+	if animate then
+		animate:Destroy()
+	end
+	model:PivotTo(cf)
+	model.Parent = ensureFolder()
+	Avatar.addPackageBox(model)
+	if fakeCarrier then
+		model:SetAttribute("FakeCarrier", true)
+		Avatar.setCarrying(model, true)
+	end
+	local hrp = model:FindFirstChild("HumanoidRootPart") :: BasePart
+	pcall(function()
+		hrp:SetNetworkOwner(nil)
+	end)
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
+	local anim = Instance.new("Animation")
+	anim.AnimationId = WALK_ANIM
+	local track = (animator :: Animator):LoadAnimation(anim)
+	track.Looped = true
+	humanoid.Running:Connect(function(speed)
+		if speed > 0.5 then
+			if not track.IsPlaying then
+				track:Play(0.2)
+			end
+			track:AdjustSpeed(speed / 12)
+		elseif track.IsPlaying then
+			track:Stop(0.2)
+		end
+	end)
+	return model
+end
+
+function NpcService.wander(model: Model, waypoints: { Vector3 }, untilTime: number?)
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid?
+	if not humanoid then
+		return
+	end
+	task.spawn(function()
+		while model.Parent and humanoid.Health > 0 and (alive or untilTime) do
+			if untilTime and os.clock() > untilTime then
+				break
+			end
+			local target = waypoints[rng:NextInteger(1, #waypoints)]
+			local hrp = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if hrp and (target - hrp.Position).Magnitude > 160 then
+				-- выбираем точки поближе, чтобы не пересекать весь город
+				for _ = 1, 6 do
+					local t = waypoints[rng:NextInteger(1, #waypoints)]
+					if (t - hrp.Position).Magnitude < 160 then
+						target = t
+						break
+					end
+				end
+			end
+			humanoid:MoveTo(target + Vector3.new(rng:NextNumber(-2, 2), 0, rng:NextNumber(-2, 2)))
+			local done = false
+			local conn = humanoid.MoveToFinished:Connect(function()
+				done = true
+			end)
+			local t0 = os.clock()
+			while not done and os.clock() - t0 < 12 and model.Parent do
+				task.wait(0.25)
+			end
+			conn:Disconnect()
+			task.wait(rng:NextNumber(0, 2.5))
+		end
+	end)
+end
+
+function NpcService.start(waypoints: { Vector3 })
+	NpcService.clear()
+	alive = true
+	for i = 1, Config.NPC_COUNT do
+		local p = waypoints[rng:NextInteger(1, #waypoints)]
+		local npc = NpcService.spawnCivilian(CFrame.new(p + Vector3.new(0, 3, 0)))
+		if npc then
+			NpcService.wander(npc, waypoints)
+		end
+		if i % 4 == 0 then
+			task.wait()
+		end
+	end
+end
+
+function NpcService.clear()
+	alive = false
+	if folder then
+		folder:ClearAllChildren()
+	end
+end
+
+function NpcService.all(): { Model }
+	return ensureFolder():GetChildren() :: any
+end
+
+return NpcService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="14">
+        <Properties>
+          <string name="Name">RoundService</string>
+          <string name="Source"><![CDATA[-- Цикл игры: лобби с голосованием → выбор патруля → фора → раунд → итоги → лобби.
+local CollectionService = game:GetService("CollectionService")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Avatar = require(script.Parent.Avatar)
+local DataService = require(script.Parent.DataService)
+local GadgetService = require(script.Parent.GadgetService)
+local NpcService = require(script.Parent.NpcService)
+local ShopService = require(script.Parent.ShopService)
+local State = require(script.Parent.State)
+
+local RoundService = {}
+
+local CONDITIONS = { "Day", "Night", "Fog" }
+local votes: { [Player]: string } = {}
+local volunteers: { [Player]: boolean } = {}
+local patrolDebt: { [Player]: number } = {}
+local catchReady: { [Player]: number } = {}
+local participants: { [Player]: string } = {}
+local rng = Random.new()
+
+------------------------------------------------------------------ помощники
+
+local function serverNow()
+	return workspace:GetServerTimeNow()
+end
+
+local function setPhase(phase: string, duration: number?)
+	State.phase = phase
+	State.set("Phase", phase)
+	State.set("EndsAt", duration and (serverNow() + duration) or 0)
+end
+
+local function minPlayers()
+	return RunService:IsStudio() and Config.STUDIO_MIN_PLAYERS or Config.MIN_PLAYERS
+end
+
+local function readyPlayers(): { Player }
+	local out = {}
+	for _, p in Players:GetPlayers() do
+		if p:GetAttribute("Loaded") then
+			table.insert(out, p)
+		end
+	end
+	return out
+end
+
+local function pickSpawn(list: { CFrame }): CFrame
+	return list[rng:NextInteger(1, #list)]
+end
+
+local function place(player: Player, cf: CFrame)
+	local char = player.Character
+	if char then
+		char:PivotTo(cf + Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1)))
+	end
+end
+
+local function publishVotes()
+	local counts = { Day = 0, Night = 0, Fog = 0 }
+	for _, c in pairs(votes) do
+		counts[c] += 1
+	end
+	for _, c in CONDITIONS do
+		State.set("Votes" .. c, counts[c])
+	end
+	return counts
+end
+
+------------------------------------------------------------------ освещение
+
+local GLASS = Color3.fromRGB(45, 65, 85)
+
+local function applyCondition(cond: string)
+	local atmo = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
+	local night = cond == "Night"
+	local fog = cond == "Fog"
+	if night then
+		Lighting.ClockTime = 0.3
+		Lighting.Brightness = 1
+		Lighting.Ambient = Color3.fromRGB(35, 40, 65)
+		Lighting.OutdoorAmbient = Color3.fromRGB(55, 60, 90)
+		atmo.Density = 0.32
+		atmo.Haze = 1
+		atmo.Color = Color3.fromRGB(120, 130, 170)
+	elseif fog then
+		Lighting.ClockTime = 17.4
+		Lighting.Brightness = 1.6
+		Lighting.Ambient = Color3.fromRGB(90, 90, 100)
+		Lighting.OutdoorAmbient = Color3.fromRGB(120, 120, 130)
+		atmo.Density = 0.6
+		atmo.Haze = 3
+		atmo.Color = Color3.fromRGB(200, 200, 205)
+	else
+		Lighting.ClockTime = 14
+		Lighting.Brightness = 2.5
+		Lighting.Ambient = Color3.fromRGB(110, 110, 120)
+		Lighting.OutdoorAmbient = Color3.fromRGB(140, 140, 150)
+		atmo.Density = 0.25
+		atmo.Haze = 0.5
+		atmo.Color = Color3.fromRGB(199, 215, 230)
+	end
+	for _, head in CollectionService:GetTagged("StreetLamp") do
+		local l = head:FindFirstChildOfClass("PointLight")
+		if l then
+			l.Enabled = night or fog
+		end
+		head.Material = (night or fog) and Enum.Material.Neon or Enum.Material.SmoothPlastic
+	end
+	for _, band in CollectionService:GetTagged("WindowBand") do
+		if night and rng:NextNumber() < 0.45 then
+			band.Material = Enum.Material.Neon
+			band.Color = Color3.fromRGB(255, 205, 130):Lerp(Color3.fromRGB(180, 210, 255), rng:NextNumber() * 0.4)
+		else
+			band.Material = Enum.Material.Glass
+			band.Color = GLASS
+		end
+	end
+	State.set("Condition", cond)
+end
+
+------------------------------------------------------------------ явки и посылки
+
+local activeSafehouses: { BasePart } = {}
+
+local function rotateSafehouses()
+	local map = State.map
+	for _, door in map.safehouses do
+		door:SetAttribute("Active", false)
+	end
+	local pool = {}
+	for _, door in map.safehouses do
+		if not table.find(activeSafehouses, door) then
+			table.insert(pool, door)
+		end
+	end
+	if #pool < Config.SAFEHOUSE_ACTIVE then
+		pool = table.clone(map.safehouses)
+	end
+	activeSafehouses = {}
+	for _ = 1, Config.SAFEHOUSE_ACTIVE do
+		if #pool == 0 then
+			break
+		end
+		local door = table.remove(pool, rng:NextInteger(1, #pool))
+		door:SetAttribute("Active", true)
+		table.insert(activeSafehouses, door)
+	end
+end
+
+local function setCarrying(player: Player, value: boolean)
+	player:SetAttribute("Carrying", value)
+	Avatar.setCarrying(player.Character, value, player:GetAttribute("Disguised"))
+end
+
+local function canAct(player: Player)
+	return State.role(player) == "Courier"
+		and not player:GetAttribute("Jailed")
+		and (State.phase == "Round" or State.phase == "HeadStart")
+end
+
+local function onPickup(prompt: ProximityPrompt, player: Player)
+	local crate = prompt.Parent :: BasePart
+	if not canAct(player) or player:GetAttribute("Carrying") or not crate:GetAttribute("Ready") then
+		return
+	end
+	setCarrying(player, true)
+	crate:SetAttribute("Ready", false)
+	crate.Transparency = 0.7
+	State.notify(player, "gotPackage", {}, "good")
+	task.delay(15, function()
+		crate:SetAttribute("Ready", true)
+		crate.Transparency = 0
+	end)
+end
+
+local function onDeliver(prompt: ProximityPrompt, player: Player)
+	local door = prompt.Parent :: BasePart
+	if not canAct(player) or not player:GetAttribute("Carrying") then
+		return
+	end
+	if not door:GetAttribute("Active") then
+		State.notify(player, "safehouseClosed", {}, "bad")
+		return
+	end
+	setCarrying(player, false)
+	local delivered = (State.get("Delivered") or 0) + 1
+	State.set("Delivered", delivered)
+	State.stat(player, "deliveries")
+	State.notify(nil, "delivered", { player.DisplayName, delivered, State.get("Goal") }, "good")
+end
+
+local function jail(courier: Player, by: Player?)
+	courier:SetAttribute("Jailed", true)
+	if courier:GetAttribute("Carrying") then
+		setCarrying(courier, false)
+	end
+	courier:SetAttribute("Disguised", false)
+	place(courier, pickSpawn(State.map.jailSpots))
+	if by then
+		State.stat(by, "catches")
+		State.notify(nil, "caught", { courier.DisplayName, by.DisplayName }, "bad")
+	end
+end
+
+local function onRescue(_prompt: ProximityPrompt, player: Player)
+	if not canAct(player) or State.phase ~= "Round" then
+		return
+	end
+	local freed = 0
+	for _, c in State.byRole("Courier") do
+		if c:GetAttribute("Jailed") then
+			c:SetAttribute("Jailed", false)
+			place(c, State.map.jailExit)
+			freed += 1
+		end
+	end
+	if freed > 0 then
+		State.stat(player, "rescues")
+		State.notify(nil, "rescued", { player.DisplayName, freed }, "good")
+	end
+end
+
+------------------------------------------------------------------ действия игроков
+
+local function nearestTarget(from: Vector3)
+	local best, bestDist, kind = nil, Config.CATCH_RANGE, nil
+	for _, c in State.freeCouriers() do
+		local hrp = State.hrp(c)
+		if hrp then
+			local d = (hrp.Position - from).Magnitude
+			if d < bestDist then
+				best, bestDist, kind = c, d, "courier"
+			end
+		end
+	end
+	local function scan(list)
+		for _, m in list do
+			local hrp = m:FindFirstChild("HumanoidRootPart")
+			if hrp then
+				local d = (hrp.Position - from).Magnitude
+				if d < bestDist then
+					best, bestDist, kind = m, d, m:GetAttribute("Decoy") and "decoy" or "npc"
+				end
+			end
+		end
+	end
+	scan(NpcService.all())
+	local temp = workspace:FindFirstChild("RoundTemp")
+	if temp then
+		scan(temp:GetChildren())
+	end
+	return best, kind
+end
+
+local function onCatch(player: Player)
+	if State.role(player) ~= "Patrol" or State.phase ~= "Round" then
+		return
+	end
+	if (player:GetAttribute("StunnedUntil") or 0) > serverNow() then
+		return
+	end
+	if os.clock() < (catchReady[player] or 0) then
+		return
+	end
+	catchReady[player] = os.clock() + Config.CATCH_COOLDOWN
+	local hrp = State.hrp(player)
+	if not hrp then
+		return
+	end
+	local target, kind = nearestTarget(hrp.Position)
+	if kind == "courier" then
+		jail(target, player)
+	elseif kind == "npc" or kind == "decoy" then
+		GadgetService.stun(player, Config.NPC_MISTAKE_STUN)
+		State.notify(player, kind == "decoy" and "decoyPopped" or "wrongPerson", {}, "bad")
+		if kind == "decoy" then
+			target:Destroy()
+		end
+	else
+		State.notify(player, "nobodyNear", {}, "info")
+	end
+end
+
+local function onHandoff(player: Player)
+	if not canAct(player) or not player:GetAttribute("Carrying") then
+		return
+	end
+	local hrp = State.hrp(player)
+	if not hrp then
+		return
+	end
+	local best, bestDist = nil, Config.HANDOFF_RANGE
+	for _, c in State.freeCouriers() do
+		if c ~= player and not c:GetAttribute("Carrying") then
+			local chrp = State.hrp(c)
+			if chrp then
+				local d = (chrp.Position - hrp.Position).Magnitude
+				if d < bestDist then
+					best, bestDist = c, d
+				end
+			end
+		end
+	end
+	if not best then
+		State.notify(player, "nobodyToPass", {}, "info")
+		return
+	end
+	setCarrying(player, false)
+	setCarrying(best, true)
+	State.stat(player, "handoffs")
+	State.notify(player, "passedTo", { best.DisplayName }, "good")
+	State.notify(best, "passedFrom", { player.DisplayName }, "good")
+end
+
+local function onAction(player: Player, action: any, value: any)
+	if action == "vote" then
+		if State.phase == "Intermission" or State.phase == "Waiting" then
+			if table.find(CONDITIONS, value) then
+				votes[player] = value
+				publishVotes()
+			end
+		end
+	elseif action == "volunteer" then
+		volunteers[player] = value == true
+		player:SetAttribute("Volunteer", volunteers[player])
+	elseif action == "gadget" then
+		GadgetService.use(player)
+	elseif action == "catch" then
+		onCatch(player)
+	elseif action == "handoff" then
+		onHandoff(player)
+	end
+end
+
+------------------------------------------------------------------ появление персонажа
+
+local function onCharacter(player: Player, char: Model)
+	local role = State.role(player)
+	task.defer(function()
+		if not char.Parent then
+			return
+		end
+		Avatar.prepare(player, char, role, DataService.get(player))
+		local map = State.map
+		if role == "Courier" then
+			if player:GetAttribute("Jailed") then
+				place(player, pickSpawn(map.jailSpots))
+			else
+				place(player, pickSpawn(map.courierSpawns))
+			end
+		elseif role == "Patrol" then
+			if State.phase == "HeadStart" then
+				place(player, pickSpawn(map.patrolHold))
+			else
+				place(player, map.patrolRespawn)
+			end
+		else
+			place(player, pickSpawn(map.lobbySpawns))
+		end
+	end)
+	local humanoid = char:WaitForChild("Humanoid", 5) :: Humanoid?
+	if humanoid then
+		humanoid.Died:Connect(function()
+			if player:GetAttribute("Carrying") then
+				player:SetAttribute("Carrying", false)
+			end
+			task.delay(3, function()
+				if player.Parent and player.Character == char then
+					Avatar.respawn(player, State.role(player))
+				end
+			end)
+		end)
+	end
+end
+
+------------------------------------------------------------------ раунд
+
+local function choosePatrol(list: { Player }, count: number): { Player }
+	local scored = {}
+	for _, p in list do
+		local score = (patrolDebt[p] or 0) + rng:NextNumber() * 0.5
+		if volunteers[p] then
+			score += 100
+		end
+		table.insert(scored, { p = p, s = score })
+	end
+	table.sort(scored, function(a, b)
+		return a.s > b.s
+	end)
+	local out = {}
+	for i = 1, math.min(count, #scored) do
+		table.insert(out, scored[i].p)
+	end
+	return out
+end
+
+local function winningCondition(): string
+	local counts = publishVotes()
+	local best, bestN = {}, -1
+	for _, c in CONDITIONS do
+		if counts[c] > bestN then
+			best, bestN = { c }, counts[c]
+		elseif counts[c] == bestN then
+			table.insert(best, c)
+		end
+	end
+	return best[rng:NextInteger(1, #best)]
+end
+
+local function intermission()
+	votes = {}
+	publishVotes()
+	State.set("Winner", "")
+	while true do
+		local ready = readyPlayers()
+		if #ready >= minPlayers() then
+			break
+		end
+		setPhase("Waiting")
+		State.set("PlayersNeeded", minPlayers() - #ready)
+		task.wait(1)
+	end
+	setPhase("Intermission", Config.INTERMISSION)
+	local endsAt = serverNow() + Config.INTERMISSION
+	while serverNow() < endsAt do
+		if #readyPlayers() < minPlayers() then
+			return false
+		end
+		task.wait(0.5)
+	end
+	return true
+end
+
+local function rewardAndSummarize(winner: string)
+	local goal = State.get("Goal")
+	local delivered = State.get("Delivered")
+	local topCourier, topCourierN = nil, 0
+	local topPatrol, topPatrolN = nil, 0
+	for p, role in pairs(participants) do
+		local s = State.roundStats[p] or {}
+		if role == "Courier" and (s.deliveries or 0) > topCourierN then
+			topCourier, topCourierN = p.DisplayName, s.deliveries
+		elseif role == "Patrol" and (s.catches or 0) > topPatrolN then
+			topPatrol, topPatrolN = p.DisplayName, s.catches
+		end
+	end
+	for p, role in pairs(participants) do
+		if p.Parent then
+			local s = State.roundStats[p] or {}
+			local R = Config.REWARD
+			local lines = { { "participation", R.participation } }
+			local won = (winner == "Couriers" and role == "Courier") or (winner == "Patrol" and role == "Patrol")
+			if role == "Courier" then
+				if (s.deliveries or 0) > 0 then
+					table.insert(lines, { "deliveries", (s.deliveries or 0) * R.delivery })
+				end
+				if (s.handoffs or 0) > 0 then
+					table.insert(lines, { "handoffs", (s.handoffs or 0) * R.handoff })
+				end
+				if (s.rescues or 0) > 0 then
+					table.insert(lines, { "rescues", (s.rescues or 0) * R.rescue })
+				end
+				if won then
+					table.insert(lines, { "win", R.win })
+				end
+			else
+				if (s.catches or 0) > 0 then
+					table.insert(lines, { "catches", (s.catches or 0) * R.catch })
+				end
+				if won then
+					table.insert(lines, { "win", R.patrolWin })
+				end
+			end
+			local total = 0
+			for _, l in lines do
+				total += l[2]
+			end
+			if ShopService.isVip(p) then
+				table.insert(lines, { "vip", total })
+				total *= 2
+			end
+			DataService.addCoins(p, total)
+			DataService.addStat(p, "rounds")
+			if won then
+				DataService.addStat(p, "wins")
+			end
+			DataService.addStat(p, "deliveries", s.deliveries or 0)
+			DataService.addStat(p, "catches", s.catches or 0)
+			DataService.addStat(p, "rescues", s.rescues or 0)
+			Remotes.RoundSummary:FireClient(p, {
+				winner = winner,
+				role = role,
+				won = won,
+				lines = lines,
+				total = total,
+				delivered = delivered,
+				goal = goal,
+				topCourier = topCourier,
+				topCourierN = topCourierN,
+				topPatrol = topPatrol,
+				topPatrolN = topPatrolN,
+			})
+			task.spawn(DataService.save, p)
+		end
+	end
+end
+
+local function cleanup()
+	NpcService.clear()
+	GadgetService.clearTemp()
+	for _, door in State.map.safehouses do
+		door:SetAttribute("Active", false)
+	end
+	for _, crate in State.map.pickups do
+		crate:SetAttribute("Ready", true)
+		crate.Transparency = 0
+	end
+	local garageDoor = State.map.garageDoor
+	garageDoor.CanCollide = true
+	garageDoor.Transparency = 0
+	State.roundStats = {}
+	participants = {}
+	State.set("Solo", false)
+	for _, p in Players:GetPlayers() do
+		GadgetService.resetPlayer(p)
+		p:SetAttribute("StunnedUntil", 0)
+		if State.role(p) ~= "Lobby" then
+			State.setRole(p, "Lobby")
+			Avatar.respawn(p, "Lobby")
+		end
+	end
+	applyCondition("Day")
+end
+
+local function runRound()
+	local list = readyPlayers()
+	local cond = winningCondition()
+	applyCondition(cond)
+	local solo = #list < 2
+	local patrolN = solo and 0 or Config.patrolCount(#list)
+	local patrols = choosePatrol(list, patrolN)
+	State.set("Solo", solo)
+	for _, p in list do
+		local role = table.find(patrols, p) and "Patrol" or "Courier"
+		State.setRole(p, role)
+		participants[p] = role
+		patrolDebt[p] = role == "Patrol" and 0 or (patrolDebt[p] or 0) + 1
+		GadgetService.resetPlayer(p)
+	end
+	local couriers = #list - #patrols
+	State.set("Goal", Config.deliveryGoal(couriers))
+	State.set("Delivered", 0)
+	rotateSafehouses()
+
+	setPhase("HeadStart", Config.HEAD_START)
+	task.spawn(NpcService.start, State.map.waypoints)
+	for _, p in list do
+		task.spawn(Avatar.respawn, p, State.role(p))
+	end
+	State.notify(patrols, "youArePatrol", {}, "info")
+	State.notify(State.byRole("Courier"), "youAreCourier", { State.get("Goal") }, "info")
+	task.wait(Config.HEAD_START)
+
+	State.map.garageDoor.CanCollide = false
+	State.map.garageDoor.Transparency = 1
+	setPhase("Round", Config.ROUND_TIME)
+	State.notify(nil, "patrolReleased", {}, "bad")
+	local endsAt = serverNow() + Config.ROUND_TIME
+	local nextRotate = os.clock() + Config.SAFEHOUSE_ROTATE
+	local winner
+	while true do
+		task.wait(0.25)
+		if (State.get("Delivered") or 0) >= State.get("Goal") then
+			winner = "Couriers"
+			break
+		end
+		local couriersNow = State.byRole("Courier")
+		if #couriersNow == 0 then
+			winner = "Patrol"
+			break
+		end
+		if not solo and #State.byRole("Patrol") == 0 then
+			winner = "Couriers"
+			break
+		end
+		if not solo and #State.freeCouriers() == 0 then
+			winner = "Patrol"
+			break
+		end
+		if serverNow() >= endsAt then
+			winner = "Patrol"
+			break
+		end
+		if os.clock() >= nextRotate then
+			nextRotate = os.clock() + Config.SAFEHOUSE_ROTATE
+			rotateSafehouses()
+			State.notify(State.byRole("Courier"), "safehousesMoved", {}, "info")
+		end
+	end
+	setPhase("Ended", Config.END_SCREEN_TIME)
+	State.set("Winner", winner)
+	rewardAndSummarize(winner)
+	task.wait(Config.END_SCREEN_TIME)
+	cleanup()
+end
+
+function RoundService.start(map)
+	State.map = map
+	setPhase("Waiting")
+	State.set("Delivered", 0)
+	State.set("Goal", 0)
+	applyCondition("Day")
+
+	for _, pp in CollectionService:GetTagged("PickupPrompt") do
+		pp.Triggered:Connect(function(player)
+			onPickup(pp, player)
+		end)
+	end
+	for _, pp in CollectionService:GetTagged("SafehousePrompt") do
+		pp.Triggered:Connect(function(player)
+			onDeliver(pp, player)
+		end)
+	end
+	map.jailRescuePrompt.Triggered:Connect(function(player)
+		onRescue(map.jailRescuePrompt, player)
+	end)
+
+	Remotes.Action.OnServerEvent:Connect(onAction)
+
+	local function hook(player: Player)
+		State.setRole(player, "Lobby")
+		player.CharacterAdded:Connect(function(char)
+			onCharacter(player, char)
+		end)
+		if player.Character then
+			onCharacter(player, player.Character)
+		end
+		if State.phase == "Round" or State.phase == "HeadStart" then
+			State.notify(player, "roundInProgress", {}, "info")
+		end
+	end
+	Players.PlayerAdded:Connect(hook)
+	for _, p in Players:GetPlayers() do
+		hook(p)
+	end
+	Players.PlayerRemoving:Connect(function(p)
+		votes[p] = nil
+		volunteers[p] = nil
+		patrolDebt[p] = nil
+		catchReady[p] = nil
+		participants[p] = nil
+		publishVotes()
+	end)
+
+	task.spawn(function()
+		while true do
+			local ok = intermission()
+			if ok then
+				local success, err = pcall(runRound)
+				if not success then
+					warn("[Round] ошибка раунда:", err)
+					pcall(cleanup)
+				end
+			end
+		end
+	end)
+end
+
+return RoundService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="15">
+        <Properties>
+          <string name="Name">ShopService</string>
+          <string name="Source"><![CDATA[-- Магазин: покупка и экипировка за игровые монеты, покупки за Robux (монеты и VIP).
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Items = require(ReplicatedStorage.Shared.Items)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Avatar = require(script.Parent.Avatar)
+local DataService = require(script.Parent.DataService)
+local State = require(script.Parent.State)
+
+local ShopService = {}
+
+local CATEGORIES = { Gadgets = true, Trails = true, Tags = true }
+
+function ShopService.isVip(player: Player): boolean
+	return player:GetAttribute("VIP") == true
+end
+
+local function productList()
+	local out = {}
+	for id, amount in pairs(Config.PRODUCTS) do
+		table.insert(out, { id = id, amount = amount })
+	end
+	table.sort(out, function(a, b)
+		return a.amount < b.amount
+	end)
+	return out
+end
+
+local function snapshot(player: Player)
+	local p = DataService.get(player)
+	if not p then
+		return nil
+	end
+	return {
+		coins = p.coins,
+		xp = p.xp,
+		level = DataService.level(p.xp),
+		owned = p.owned,
+		equipped = p.equipped,
+		stats = p.stats,
+		vip = ShopService.isVip(player),
+		products = productList(),
+		vipPass = Config.GAMEPASS_VIP,
+		noSave = player:GetAttribute("NoSave") == true,
+	}
+end
+
+local function refreshLooks(player: Player)
+	local char = player.Character
+	local p = DataService.get(player)
+	if not char or not p then
+		return
+	end
+	Avatar.addTag(player, char, p.equipped.tag)
+	if State.role(player) == "Lobby" then
+		local hrp = char:FindFirstChild("HumanoidRootPart")
+		if hrp then
+			for _, d in hrp:GetChildren() do
+				if d:IsA("Trail") or d:IsA("Attachment") then
+					d:Destroy()
+				end
+			end
+		end
+		Avatar.addTrail(char, p.equipped.trail)
+	end
+end
+
+local function equip(player: Player, category: string, id: string): boolean
+	local p = DataService.get(player)
+	local item = Items.get(category, id)
+	if not p or not item or not p.owned[category][id] then
+		return false
+	end
+	if category == "Gadgets" then
+		-- менять гаджет можно только между раундами
+		if State.role(player) ~= "Lobby" then
+			return false
+		end
+		if item.role == "Courier" then
+			p.equipped.courierGadget = id
+		else
+			p.equipped.patrolGadget = id
+		end
+	elseif category == "Trails" then
+		p.equipped.trail = id
+	else
+		p.equipped.tag = id
+	end
+	refreshLooks(player)
+	return true
+end
+
+local function buy(player: Player, category: string, id: string)
+	local p = DataService.get(player)
+	local item = Items.get(category, id)
+	if not p or not item then
+		return false, "error"
+	end
+	if p.owned[category][id] then
+		return false, "owned"
+	end
+	if not DataService.spend(player, item.price) then
+		return false, "noCoins"
+	end
+	p.owned[category][id] = true
+	equip(player, category, id)
+	task.spawn(DataService.save, player)
+	return true, "bought"
+end
+
+local function onRequest(player: Player, action: string, category: any, id: any)
+	if action == "profile" then
+		return snapshot(player)
+	end
+	if type(category) ~= "string" or type(id) ~= "string" or not CATEGORIES[category] then
+		return { ok = false, reason = "error" }
+	end
+	if action == "buy" then
+		local ok, reason = buy(player, category, id)
+		return { ok = ok, reason = reason, profile = snapshot(player) }
+	elseif action == "equip" then
+		local ok = equip(player, category, id)
+		return { ok = ok, reason = ok and "equipped" or "cantEquip", profile = snapshot(player) }
+	end
+	return { ok = false, reason = "error" }
+end
+
+------------------------------------------------------------------ Robux
+
+local function checkVip(player: Player)
+	if Config.GAMEPASS_VIP == 0 then
+		return
+	end
+	local ok, owns = pcall(function()
+		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, Config.GAMEPASS_VIP)
+	end)
+	if ok and owns then
+		player:SetAttribute("VIP", true)
+	end
+end
+
+local function processReceipt(info)
+	local player = Players:GetPlayerByUserId(info.PlayerId)
+	if not player then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	local profile = DataService.waitFor(player, 10)
+	if not profile then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	local amount = Config.PRODUCTS[info.ProductId]
+	if not amount then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	local rid = tostring(info.PurchaseId)
+	if profile.receipts[rid] then
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
+	profile.receipts[rid] = true
+	-- храним только последние ~50 чеков
+	local count = 0
+	for _ in pairs(profile.receipts) do
+		count += 1
+	end
+	if count > 50 then
+		for k in pairs(profile.receipts) do
+			if k ~= rid then
+				profile.receipts[k] = nil
+				break
+			end
+		end
+	end
+	DataService.addCoins(player, amount)
+	if not DataService.save(player) then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	State.notify(player, "purchaseCoins", { amount }, "good")
+	return Enum.ProductPurchaseDecision.PurchaseGranted
+end
+
+function ShopService.start()
+	Remotes.Request.OnServerInvoke = onRequest
+	MarketplaceService.ProcessReceipt = processReceipt
+	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+		if purchased and passId == Config.GAMEPASS_VIP then
+			player:SetAttribute("VIP", true)
+			State.notify(player, "vipThanks", {}, "good")
+		end
+	end)
+	Players.PlayerAdded:Connect(checkVip)
+	for _, p in Players:GetPlayers() do
+		task.spawn(checkVip, p)
+	end
+end
+
+return ShopService
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="16">
+        <Properties>
+          <string name="Name">State</string>
+          <string name="Source"><![CDATA[-- Общее состояние раунда на сервере. Роли и флаги дублируются атрибутами игрока,
+-- чтобы клиент видел их без отдельных сообщений.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+
+local State = {
+	phase = "Waiting",
+	map = nil :: any,
+	cooldowns = {} :: { [Player]: number },
+	roundStats = {} :: { [Player]: { [string]: number } },
+}
+
+local gameState = ReplicatedStorage:FindFirstChild("GameState") :: Folder
+if not gameState then
+	gameState = Instance.new("Folder")
+	gameState.Name = "GameState"
+	gameState.Parent = ReplicatedStorage
+end
+State.gameState = gameState
+
+function State.set(name: string, value: any)
+	gameState:SetAttribute(name, value)
+end
+
+function State.get(name: string): any
+	return gameState:GetAttribute(name)
+end
+
+function State.role(player: Player): string
+	return player:GetAttribute("Role") or "Lobby"
+end
+
+function State.setRole(player: Player, role: string)
+	player:SetAttribute("Role", role)
+	player:SetAttribute("Carrying", false)
+	player:SetAttribute("Jailed", false)
+	player:SetAttribute("Disguised", false)
+end
+
+function State.byRole(role: string): { Player }
+	local out = {}
+	for _, p in Players:GetPlayers() do
+		if State.role(p) == role then
+			table.insert(out, p)
+		end
+	end
+	return out
+end
+
+function State.freeCouriers(): { Player }
+	local out = {}
+	for _, p in State.byRole("Courier") do
+		if not p:GetAttribute("Jailed") then
+			table.insert(out, p)
+		end
+	end
+	return out
+end
+
+function State.hrp(player: Player): BasePart?
+	local c = player.Character
+	return c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+function State.humanoid(player: Player): Humanoid?
+	local c = player.Character
+	return c and c:FindFirstChildOfClass("Humanoid")
+end
+
+function State.notify(target: Player | { Player } | nil, key: string, args: { any }?, kind: string?)
+	if target == nil then
+		Remotes.Notify:FireAllClients(key, args or {}, kind)
+	elseif typeof(target) == "Instance" then
+		Remotes.Notify:FireClient(target, key, args or {}, kind)
+	else
+		for _, p in target :: { Player } do
+			Remotes.Notify:FireClient(p, key, args or {}, kind)
+		end
+	end
+end
+
+function State.reveal(models: { Model }, seconds: number)
+	for _, p in State.byRole("Patrol") do
+		Remotes.Reveal:FireClient(p, models, seconds)
+	end
+end
+
+function State.stat(player: Player, name: string, n: number?)
+	local s = State.roundStats[player]
+	if not s then
+		s = {}
+		State.roundStats[player] = s
+	end
+	s[name] = (s[name] or 0) + (n or 1)
+end
+
+return State
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="17">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+      <float name="CameraMaxZoomDistance">60</float>
+      <token name="GameSettingsAvatar">1</token>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="18">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="19">
+        <Properties>
+          <string name="Name">Client</string>
+        </Properties>
+        <Item class="ModuleScript" referent="20">
+          <Properties>
+            <string name="Name">Hud</string>
+            <string name="Source"><![CDATA[-- Экранный интерфейс: таймер и фаза, роль и прогресс, кнопки действий,
+-- панель лобби (голосование, «хочу в патруль»), уведомления и итоги раунда.
+local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Items = require(ReplicatedStorage.Shared.Items)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local ProfileStore = require(script.Parent.ProfileStore)
+local Ui = require(script.Parent.Ui)
+
+local L = Ui.L
+local C = Ui.colors
+local player = Players.LocalPlayer
+local gameState = ReplicatedStorage:WaitForChild("GameState")
+
+local Hud = {}
+Hud.openShop = nil :: ((tab: string?) -> ())?
+
+local gui = Ui.screen("Hud", 1)
+
+------------------------------------------------------------------ верх
+
+local top = Ui.new("Frame", {
+	Parent = gui,
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 8),
+	Size = UDim2.fromOffset(360, 74),
+	BackgroundColor3 = C.bg,
+	BackgroundTransparency = 0.2,
+}, { Ui.corner(14), Ui.stroke() })
+local phaseLabel = Ui.label({
+	Parent = top,
+	Position = UDim2.fromOffset(10, 6),
+	Size = UDim2.new(1, -20, 0, 30),
+	MaxText = 26,
+	Font = Enum.Font.GothamBlack,
+})
+local subLabel = Ui.label({
+	Parent = top,
+	Position = UDim2.fromOffset(10, 40),
+	Size = UDim2.new(1, -20, 0, 24),
+	MaxText = 18,
+	TextColor3 = C.dim,
+})
+
+local coinsBox = Ui.new("Frame", {
+	Parent = gui,
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -12, 0, 8),
+	Size = UDim2.fromOffset(170, 56),
+	BackgroundColor3 = C.bg,
+	BackgroundTransparency = 0.2,
+}, { Ui.corner(12), Ui.stroke() })
+local coinsLabel = Ui.label({
+	Parent = coinsBox,
+	Position = UDim2.fromOffset(10, 4),
+	Size = UDim2.new(1, -20, 0, 28),
+	TextColor3 = C.accent,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	MaxText = 24,
+})
+local levelLabel = Ui.label({
+	Parent = coinsBox,
+	Position = UDim2.fromOffset(10, 32),
+	Size = UDim2.new(1, -20, 0, 18),
+	TextColor3 = C.dim,
+	TextXAlignment = Enum.TextXAlignment.Right,
+	MaxText = 15,
+})
+
+-- Подсказка по центру (задержан, ошибка патруля, цель)
+local hint = Ui.label({
+	Parent = gui,
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 92),
+	Size = UDim2.fromOffset(560, 30),
+	MaxText = 20,
+	TextStrokeTransparency = 0.3,
+})
+
+------------------------------------------------------------------ уведомления
+
+local toasts = Ui.new("Frame", {
+	Parent = gui,
+	AnchorPoint = Vector2.new(0, 0),
+	Position = UDim2.new(0, 12, 0, 140),
+	Size = UDim2.fromOffset(330, 300),
+	BackgroundTransparency = 1,
+}, {
+	(function()
+		local l = Ui.list(Enum.FillDirection.Vertical, 6, Enum.HorizontalAlignment.Left)
+		l.VerticalAlignment = Enum.VerticalAlignment.Top
+		return l
+	end)(),
+})
+local toastN = 0
+
+function Hud.toast(text: string, kind: string?)
+	toastN += 1
+	local color = kind == "good" and C.good or kind == "bad" and C.bad or C.accent
+	local f = Ui.new("Frame", {
+		Parent = toasts,
+		LayoutOrder = -toastN,
+		Size = UDim2.fromOffset(330, 40),
+		BackgroundColor3 = C.bg,
+		BackgroundTransparency = 0.15,
+	}, { Ui.corner(10) })
+	Ui.new("Frame", {
+		Parent = f,
+		Size = UDim2.new(0, 5, 1, 0),
+		BackgroundColor3 = color,
+		BorderSizePixel = 0,
+	}, { Ui.corner(3) })
+	Ui.label({
+		Parent = f,
+		Position = UDim2.fromOffset(14, 4),
+		Size = UDim2.new(1, -20, 1, -8),
+		Text = text,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Font = Enum.Font.GothamMedium,
+		MaxText = 16,
+	})
+	Ui.pop(f)
+	local children = toasts:GetChildren()
+	local frames = {}
+	for _, c in children do
+		if c:IsA("Frame") then
+			table.insert(frames, c)
+		end
+	end
+	if #frames > 6 then
+		table.sort(frames, function(a, b)
+			return a.LayoutOrder > b.LayoutOrder
+		end)
+		frames[1]:Destroy()
+	end
+	task.delay(5, function()
+		if f.Parent then
+			TweenService:Create(f, TweenInfo.new(0.4), { BackgroundTransparency = 1 }):Play()
+			task.wait(0.4)
+			f:Destroy()
+		end
+	end)
+end
+
+------------------------------------------------------------------ кнопки действий
+
+local actions = Ui.new("Frame", {
+	Parent = gui,
+	AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.new(1, -16, 1, -110),
+	Size = UDim2.fromOffset(240, 110),
+	BackgroundTransparency = 1,
+	Visible = false,
+}, { Ui.list(Enum.FillDirection.Horizontal, 12, Enum.HorizontalAlignment.Right) })
+
+local function roundButton(name: string, color: Color3, onClick: () -> ())
+	local b = Ui.button({
+		Parent = actions,
+		Name = name,
+		Size = UDim2.fromOffset(104, 104),
+		Text = "",
+		BackgroundColor3 = color,
+		TextColor3 = Color3.new(1, 1, 1),
+		MaxText = 18,
+		TextWrapped = true,
+	}, onClick)
+	b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+	local cd = Ui.new("Frame", {
+		Parent = b,
+		Name = "Cooldown",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.fromScale(1, 0),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.45,
+		ZIndex = 2,
+	}, { Ui.corner(52) })
+	local cdText = Ui.label({
+		Parent = b,
+		Name = "CdText",
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 3,
+		Text = "",
+		MaxText = 28,
+		Font = Enum.Font.GothamBlack,
+	})
+	return b, cd, cdText
+end
+
+local function doGadget()
+	Remotes.Action:FireServer("gadget")
+end
+local function doAction()
+	if player:GetAttribute("Role") == "Patrol" then
+		Remotes.Action:FireServer("catch")
+	else
+		Remotes.Action:FireServer("handoff")
+	end
+end
+
+local gadgetBtn, gadgetCd, gadgetCdText = roundButton("Gadget", Color3.fromRGB(150, 90, 220), doGadget)
+local actionBtn = roundButton("Action", C.bad, doAction)
+local gadgetReadyAt = 0
+local gadgetTotal = 1
+
+Remotes.GadgetUsed.OnClientEvent:Connect(function(_id, endsAt)
+	gadgetReadyAt = endsAt
+	gadgetTotal = math.max(1, endsAt - workspace:GetServerTimeNow())
+end)
+
+ContextActionService:BindAction("SvGadget", function(_, state)
+	if state == Enum.UserInputState.Begin and actions.Visible then
+		doGadget()
+	end
+	return Enum.ContextActionResult.Pass
+end, false, Enum.KeyCode.Q, Enum.KeyCode.ButtonY)
+ContextActionService:BindAction("SvAction", function(_, state)
+	if state == Enum.UserInputState.Begin and actions.Visible then
+		doAction()
+	end
+	return Enum.ContextActionResult.Pass
+end, false, Enum.KeyCode.E, Enum.KeyCode.ButtonR2)
+
+------------------------------------------------------------------ лобби
+
+local lobby = Ui.new("Frame", {
+	Parent = gui,
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -16),
+	Size = UDim2.fromOffset(520, 150),
+	BackgroundColor3 = C.bg,
+	BackgroundTransparency = 0.15,
+}, { Ui.corner(16), Ui.stroke(), Ui.padding(10) })
+Ui.label({
+	Parent = lobby,
+	Size = UDim2.new(1, 0, 0, 24),
+	Text = L("vote"),
+	TextColor3 = C.dim,
+	MaxText = 18,
+})
+local voteRow = Ui.new("Frame", {
+	Parent = lobby,
+	Position = UDim2.fromOffset(0, 30),
+	Size = UDim2.new(1, 0, 0, 48),
+	BackgroundTransparency = 1,
+}, { Ui.list(Enum.FillDirection.Horizontal, 10) })
+local voteButtons = {}
+local myVote = nil
+for i, cond in { "Day", "Night", "Fog" } do
+	local b = Ui.button({
+		Parent = voteRow,
+		LayoutOrder = i,
+		Size = UDim2.new(1 / 3, -7, 1, 0),
+		Text = L("cond" .. cond),
+	}, function()
+		myVote = cond
+		Remotes.Action:FireServer("vote", cond)
+	end)
+	voteButtons[cond] = b
+end
+local bottomRow = Ui.new("Frame", {
+	Parent = lobby,
+	Position = UDim2.fromOffset(0, 86),
+	Size = UDim2.new(1, 0, 0, 44),
+	BackgroundTransparency = 1,
+}, { Ui.list(Enum.FillDirection.Horizontal, 10) })
+local volunteer = false
+local volunteerBtn
+volunteerBtn = Ui.button({
+	Parent = bottomRow,
+	LayoutOrder = 1,
+	Size = UDim2.new(0.44, 0, 1, 0),
+	Text = L("volunteerOff"),
+	BackgroundColor3 = Color3.fromRGB(35, 55, 100),
+}, function()
+	volunteer = not volunteer
+	Remotes.Action:FireServer("volunteer", volunteer)
+	volunteerBtn.Text = L(volunteer and "volunteerOn" or "volunteerOff")
+	volunteerBtn.BackgroundColor3 = volunteer and C.patrol or Color3.fromRGB(35, 55, 100)
+end)
+Ui.button({
+	Parent = bottomRow,
+	LayoutOrder = 2,
+	Size = UDim2.new(0.28, 0, 1, 0),
+	Text = L("shop"),
+	BackgroundColor3 = C.accent,
+	TextColor3 = C.bg,
+}, function()
+	if Hud.openShop then
+		Hud.openShop("Gadgets")
+	end
+end)
+Ui.button({
+	Parent = bottomRow,
+	LayoutOrder = 3,
+	Size = UDim2.new(0.28, -20, 1, 0),
+	Text = L("profile"),
+}, function()
+	if Hud.openShop then
+		Hud.openShop("Profile")
+	end
+end)
+
+------------------------------------------------------------------ итоги
+
+local summary = Ui.new("Frame", {
+	Parent = gui,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(420, 380),
+	BackgroundColor3 = C.bg,
+	BackgroundTransparency = 0.05,
+	Visible = false,
+	ZIndex = 10,
+}, { Ui.corner(18), Ui.stroke(C.accent, 2), Ui.padding(16) })
+local summaryList = Ui.new("Frame", {
+	Parent = summary,
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+}, {
+	(function()
+		local l = Ui.list(Enum.FillDirection.Vertical, 4)
+		l.VerticalAlignment = Enum.VerticalAlignment.Top
+		return l
+	end)(),
+})
+
+local function summaryLine(text: string, size: number, color: Color3?, order: number)
+	Ui.label({
+		Parent = summaryList,
+		LayoutOrder = order,
+		Size = UDim2.new(1, 0, 0, size),
+		Text = text,
+		TextColor3 = color or C.text,
+		MaxText = size - 4,
+		ZIndex = 11,
+	})
+end
+
+Remotes.RoundSummary.OnClientEvent:Connect(function(s)
+	for _, c in summaryList:GetChildren() do
+		if c:IsA("TextLabel") then
+			c:Destroy()
+		end
+	end
+	local winColor = s.winner == "Couriers" and C.courier or C.patrol
+	summaryLine(L(s.winner == "Couriers" and "winCouriers" or "winPatrol"), 44, winColor, 1)
+	summaryLine(L(s.won and "youWon" or "youLost"), 26, s.won and C.good or C.dim, 2)
+	summaryLine(L("deliveredOf", { s.delivered, s.goal }), 24, nil, 3)
+	if s.topCourier then
+		summaryLine(L("topCourier", { s.topCourier, s.topCourierN }), 22, C.courier, 4)
+	end
+	if s.topPatrol then
+		summaryLine(L("topPatrol", { s.topPatrol, s.topPatrolN }), 22, C.patrol, 5)
+	end
+	for i, line in s.lines do
+		summaryLine(L("line_" .. line[1]) .. ": +" .. line[2], 22, C.dim, 10 + i)
+	end
+	summaryLine(L("earned", { "+" .. s.total .. " 🪙" }), 34, C.accent, 50)
+	summary.Visible = true
+	Ui.pop(summary)
+	task.delay(8, function()
+		summary.Visible = false
+	end)
+end)
+
+------------------------------------------------------------------ обновление
+
+local function attr(name)
+	return gameState:GetAttribute(name)
+end
+
+local function gadgetName(): string
+	local p = ProfileStore.data
+	if not p then
+		return L("btnGadget")
+	end
+	local role = player:GetAttribute("Role")
+	local id = role == "Patrol" and p.equipped.patrolGadget or p.equipped.courierGadget
+	return Items.get("Gadgets", id) and L("gadget_" .. id) or L("btnGadget")
+end
+
+RunService.RenderStepped:Connect(function()
+	local phase = attr("Phase") or "Waiting"
+	local role = player:GetAttribute("Role") or "Lobby"
+	local left = math.max(0, (attr("EndsAt") or 0) - workspace:GetServerTimeNow())
+
+	if phase == "Waiting" then
+		phaseLabel.Text = L("phaseWaiting", { attr("PlayersNeeded") or 1 })
+	elseif phase == "Intermission" then
+		phaseLabel.Text = L("phaseIntermission", { math.ceil(left) })
+	elseif phase == "HeadStart" then
+		phaseLabel.Text = L("phaseHeadStart", { math.ceil(left) })
+	elseif phase == "Round" then
+		phaseLabel.Text = Ui.formatTime(left)
+	else
+		phaseLabel.Text = L("phaseEnded")
+	end
+	phaseLabel.TextColor3 = (phase == "Round" and left < 30) and C.bad or C.text
+
+	if role == "Lobby" then
+		subLabel.Text = L("roleLobby")
+		subLabel.TextColor3 = C.dim
+	else
+		local roleText = L(role == "Patrol" and "rolePatrol" or "roleCourier")
+		subLabel.Text = roleText .. " · " .. L("progress", { attr("Delivered") or 0, attr("Goal") or 0 })
+		subLabel.TextColor3 = role == "Patrol" and C.patrol or C.courier
+	end
+
+	coinsLabel.Text = "🪙 " .. tostring(player:GetAttribute("Coins") or 0)
+	levelLabel.Text = L("level", { player:GetAttribute("Level") or 1 })
+		.. (player:GetAttribute("VIP") and "  ·  VIP" or "")
+
+	-- подсказка
+	local stunned = (player:GetAttribute("StunnedUntil") or 0) > workspace:GetServerTimeNow()
+	if player:GetAttribute("Jailed") then
+		hint.Text = L("jailedHint")
+		hint.TextColor3 = C.bad
+	elseif stunned then
+		hint.Text = L("stunnedHint")
+		hint.TextColor3 = C.bad
+	elseif phase == "HeadStart" and role ~= "Lobby" then
+		hint.Text = L(role == "Patrol" and "patrolGoal" or "courierGoal")
+		hint.TextColor3 = C.accent
+	elseif attr("Solo") and role == "Courier" then
+		hint.Text = L("solo")
+		hint.TextColor3 = C.dim
+	else
+		hint.Text = ""
+	end
+
+	-- лобби
+	-- зашедшие посреди раунда тоже видят лобби: магазин и профиль доступны всегда
+	lobby.Visible = role == "Lobby" and phase ~= "Ended"
+	if lobby.Visible then
+		for cond, b in voteButtons do
+			local n = attr("Votes" .. cond) or 0
+			b.Text = L("cond" .. cond) .. "  ·  " .. n
+			b.BackgroundColor3 = (myVote == cond) and C.accent or C.panel2
+			b.TextColor3 = (myVote == cond) and C.bg or C.text
+		end
+	end
+	if phase == "Ended" or phase == "Waiting" then
+		myVote = nil
+	end
+
+	-- кнопки действий
+	local inRound = (role == "Courier" or role == "Patrol") and (phase == "Round" or phase == "HeadStart")
+	actions.Visible = inRound and not player:GetAttribute("Jailed")
+	if actions.Visible then
+		gadgetBtn.Text = gadgetName() .. "\n" .. L("keyHint", { "Q" })
+		if role == "Patrol" then
+			actionBtn.Text = L("btnCatch") .. "\n" .. L("keyHint", { "E" })
+			actionBtn.BackgroundColor3 = C.bad
+			actionBtn.Visible = true
+		else
+			actionBtn.Text = L("btnHandoff") .. "\n" .. L("keyHint", { "E" })
+			actionBtn.BackgroundColor3 = C.courier
+			actionBtn.Visible = player:GetAttribute("Carrying") == true
+		end
+		local cdLeft = gadgetReadyAt - workspace:GetServerTimeNow()
+		if cdLeft > 0 then
+			gadgetCd.Size = UDim2.fromScale(1, math.clamp(cdLeft / gadgetTotal, 0, 1))
+			gadgetCdText.Text = tostring(math.ceil(cdLeft))
+		else
+			gadgetCd.Size = UDim2.fromScale(1, 0)
+			gadgetCdText.Text = ""
+		end
+	end
+end)
+
+player:GetAttributeChangedSignal("Role"):Connect(function()
+	gadgetReadyAt = 0
+	if player:GetAttribute("Role") == "Lobby" then
+		ProfileStore.refresh()
+	end
+end)
+
+return Hud
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="LocalScript" referent="21">
+          <Properties>
+            <string name="Name">Main</string>
+            <string name="Source"><![CDATA[-- Точка входа клиента «Связных».
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Hud = require(script.Parent.Hud)
+local ProfileStore = require(script.Parent.ProfileStore)
+local Shop = require(script.Parent.Shop)
+local Ui = require(script.Parent.Ui)
+local World = require(script.Parent.World)
+
+local player = Players.LocalPlayer
+
+-- Встроенный рюкзак Roblox не нужен
+pcall(function()
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+end)
+
+Hud.openShop = Shop.open
+Shop.setToast(Hud.toast)
+World.start()
+
+Remotes.Notify.OnClientEvent:Connect(function(key, args, kind)
+	Hud.toast(Ui.L(key, args), kind)
+end)
+
+task.spawn(function()
+	while not player:GetAttribute("Loaded") do
+		task.wait(0.2)
+	end
+	ProfileStore.refresh()
+	if player:GetAttribute("NoSave") then
+		Hud.toast(Ui.L("noSave"), "bad")
+	end
+end)
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="22">
+          <Properties>
+            <string name="Name">ProfileStore</string>
+            <string name="Source"><![CDATA[-- Кэш профиля игрока на клиенте (монеты, покупки, экипировка).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+
+local ProfileStore = {}
+
+local changed = Instance.new("BindableEvent")
+ProfileStore.Changed = changed.Event
+ProfileStore.data = nil :: any
+
+function ProfileStore.set(data)
+	if data then
+		ProfileStore.data = data
+		changed:Fire(data)
+	end
+end
+
+function ProfileStore.refresh()
+	local ok, data = pcall(function()
+		return Remotes.Request:InvokeServer("profile")
+	end)
+	if ok then
+		ProfileStore.set(data)
+	end
+	return ProfileStore.data
+end
+
+-- action: "buy" | "equip"
+function ProfileStore.request(action: string, category: string, id: string)
+	local ok, result = pcall(function()
+		return Remotes.Request:InvokeServer(action, category, id)
+	end)
+	if ok and result then
+		ProfileStore.set(result.profile)
+		return result
+	end
+	return { ok = false, reason = "error" }
+end
+
+return ProfileStore
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="23">
+          <Properties>
+            <string name="Name">Shop</string>
+            <string name="Source"><![CDATA[-- Окно магазина и профиля.
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Items = require(ReplicatedStorage.Shared.Items)
+local ProfileStore = require(script.Parent.ProfileStore)
+local Ui = require(script.Parent.Ui)
+
+local L = Ui.L
+local C = Ui.colors
+local player = Players.LocalPlayer
+
+local Shop = {}
+local toast: (string, string?) -> () = function(_text: string, _kind: string?) end
+
+local gui = Ui.screen("Shop", 5)
+local win = Ui.new("Frame", {
+	Parent = gui,
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.new(0.9, 0, 0.8, 0),
+	BackgroundColor3 = C.bg,
+	Visible = false,
+}, { Ui.corner(18), Ui.stroke(C.accent, 2) })
+Ui.new("UISizeConstraint", { Parent = win, MaxSize = Vector2.new(620, 470) })
+
+local tabsBar = Ui.new("Frame", {
+	Parent = win,
+	Position = UDim2.fromOffset(12, 12),
+	Size = UDim2.new(1, -70, 0, 40),
+	BackgroundTransparency = 1,
+}, { Ui.list(Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left) })
+Ui.button({
+	Parent = win,
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -12, 0, 12),
+	Size = UDim2.fromOffset(40, 40),
+	Text = "✕",
+	BackgroundColor3 = C.bad,
+}, function()
+	win.Visible = false
+end)
+local coinsLabel = Ui.label({
+	Parent = win,
+	Position = UDim2.new(0, 12, 0, 58),
+	Size = UDim2.new(1, -24, 0, 24),
+	TextColor3 = C.accent,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	MaxText = 20,
+})
+local content = Ui.new("ScrollingFrame", {
+	Parent = win,
+	Position = UDim2.fromOffset(12, 88),
+	Size = UDim2.new(1, -24, 1, -100),
+	BackgroundTransparency = 1,
+	ScrollBarThickness = 6,
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	CanvasSize = UDim2.new(),
+	BorderSizePixel = 0,
+}, {
+	(function()
+		local l = Ui.list(Enum.FillDirection.Vertical, 8)
+		l.VerticalAlignment = Enum.VerticalAlignment.Top
+		return l
+	end)(),
+})
+
+local currentTab = "Gadgets"
+local tabButtons = {}
+local TABS = { "Gadgets", "Trails", "Tags", "Coins", "Profile" }
+
+local function clear()
+	for _, c in content:GetChildren() do
+		if c:IsA("GuiObject") then
+			c:Destroy()
+		end
+	end
+end
+
+local function row(order: number, height: number?)
+	return Ui.new("Frame", {
+		Parent = content,
+		LayoutOrder = order,
+		Size = UDim2.new(1, -8, 0, height or 64),
+		BackgroundColor3 = C.panel,
+	}, { Ui.corner(12) })
+end
+
+local function itemName(category: string, id: string): string
+	if category == "Gadgets" then
+		return L("gadget_" .. id)
+	elseif category == "Trails" then
+		return L("trail_" .. id)
+	end
+	return L("tag_" .. id)
+end
+
+local function isEquipped(p, category: string, id: string, item)
+	if category == "Gadgets" then
+		return (item.role == "Courier" and p.equipped.courierGadget == id)
+			or (item.role == "Patrol" and p.equipped.patrolGadget == id)
+	elseif category == "Trails" then
+		return p.equipped.trail == id
+	end
+	return p.equipped.tag == id
+end
+
+local render
+
+local function itemRow(p, category: string, id: string, item, order: number)
+	local r = row(order)
+	local swatch = item.color
+	if swatch then
+		Ui.new("Frame", {
+			Parent = r,
+			Position = UDim2.fromOffset(12, 16),
+			Size = UDim2.fromOffset(32, 32),
+			BackgroundColor3 = swatch,
+		}, { Ui.corner(16) })
+	end
+	local x = swatch and 56 or 12
+	Ui.label({
+		Parent = r,
+		Position = UDim2.fromOffset(x, 8),
+		Size = UDim2.new(1, -x - 150, 0, 24),
+		Text = itemName(category, id),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		MaxText = 19,
+	})
+	local desc = ""
+	if category == "Gadgets" then
+		desc = L(item.role == "Courier" and "forCourier" or "forPatrol")
+			.. " · "
+			.. L("gadget_" .. id .. "_desc")
+			.. " · "
+			.. L("cooldown", { item.cooldown })
+	end
+	Ui.label({
+		Parent = r,
+		Position = UDim2.fromOffset(x, 34),
+		Size = UDim2.new(1, -x - 150, 0, 20),
+		Text = desc,
+		TextColor3 = C.dim,
+		Font = Enum.Font.Gotham,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		MaxText = 13,
+	})
+	local owned = p.owned[category][id]
+	local equipped = owned and isEquipped(p, category, id, item)
+	local text, color
+	if equipped then
+		text, color = L("equipped"), C.panel2
+	elseif owned then
+		text, color = L("equip"), C.courier
+	else
+		text, color = L("buy", { item.price == 0 and L("free") or ("🪙" .. item.price) }), C.accent
+	end
+	Ui.button({
+		Parent = r,
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -10, 0.5, 0),
+		Size = UDim2.fromOffset(130, 42),
+		Text = text,
+		BackgroundColor3 = color,
+		TextColor3 = C.bg,
+		AutoButtonColor = not equipped,
+		MaxText = 16,
+	}, function()
+		if equipped then
+			return
+		end
+		local result = ProfileStore.request(owned and "equip" or "buy", category, id)
+		if result.reason and result.reason ~= "equipped" then
+			toast(L(result.reason), result.ok and "good" or "bad")
+		end
+		render()
+	end)
+end
+
+local function renderItems(p, category: string)
+	local order = 0
+	if category == "Trails" then
+		order += 1
+		Ui.label({
+			Parent = content,
+			LayoutOrder = order,
+			Size = UDim2.new(1, -8, 0, 22),
+			Text = L("trailsNote"),
+			TextColor3 = C.dim,
+			Font = Enum.Font.Gotham,
+			MaxText = 14,
+		})
+	end
+	local list = Items.sorted(category)
+	if category == "Gadgets" then
+		table.sort(list, function(a, b)
+			if a.item.role ~= b.item.role then
+				return a.item.role == "Courier"
+			end
+			return a.item.order < b.item.order
+		end)
+	end
+	for _, e in list do
+		order += 1
+		itemRow(p, category, e.id, e.item, order)
+	end
+end
+
+local function renderCoins(p)
+	local order = 0
+	order += 1
+	local r = row(order)
+	local vipText = p.vip and L("vipOwned") or L("vipBuy")
+	Ui.button({
+		Parent = r,
+		Position = UDim2.fromOffset(10, 10),
+		Size = UDim2.new(1, -20, 1, -20),
+		Text = "⭐ " .. vipText,
+		BackgroundColor3 = p.vip and C.panel2 or C.accent,
+		TextColor3 = C.bg,
+	}, function()
+		if p.vip then
+			return
+		end
+		if p.vipPass and p.vipPass ~= 0 then
+			MarketplaceService:PromptGamePassPurchase(player, p.vipPass)
+		else
+			toast(L("noProducts"), "info")
+		end
+	end)
+	local any = false
+	for _, prod in p.products or {} do
+		any = true
+		order += 1
+		local rr = row(order)
+		Ui.button({
+			Parent = rr,
+			Position = UDim2.fromOffset(10, 10),
+			Size = UDim2.new(1, -20, 1, -20),
+			Text = "🪙 " .. L("coinsPack", { prod.amount }),
+			BackgroundColor3 = C.courier,
+			TextColor3 = C.bg,
+		}, function()
+			MarketplaceService:PromptProductPurchase(player, prod.id)
+		end)
+	end
+	if not any then
+		order += 1
+		Ui.label({
+			Parent = content,
+			LayoutOrder = order,
+			Size = UDim2.new(1, -8, 0, 30),
+			Text = L("noProducts"),
+			TextColor3 = C.dim,
+			MaxText = 15,
+		})
+	end
+end
+
+local function renderProfile(p)
+	local r = row(1, 70)
+	Ui.label({
+		Parent = r,
+		Position = UDim2.fromOffset(12, 6),
+		Size = UDim2.new(1, -24, 0, 30),
+		Text = player.DisplayName .. "  ·  " .. L("level", { p.level }),
+		MaxText = 24,
+	})
+	Ui.label({
+		Parent = r,
+		Position = UDim2.fromOffset(12, 40),
+		Size = UDim2.new(1, -24, 0, 22),
+		Text = ("XP %d / %d"):format(p.xp % Config.XP_PER_LEVEL, Config.XP_PER_LEVEL),
+		TextColor3 = C.dim,
+		MaxText = 15,
+	})
+	local stats = {
+		{ "statRounds", p.stats.rounds },
+		{ "statWins", p.stats.wins },
+		{ "statDeliveries", p.stats.deliveries },
+		{ "statCatches", p.stats.catches },
+		{ "statRescues", p.stats.rescues },
+	}
+	for i, s in stats do
+		local sr = row(1 + i, 40)
+		Ui.label({
+			Parent = sr,
+			Position = UDim2.fromOffset(14, 0),
+			Size = UDim2.new(0.7, 0, 1, 0),
+			Text = L(s[1]),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = C.dim,
+			MaxText = 17,
+		})
+		Ui.label({
+			Parent = sr,
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -14, 0, 0),
+			Size = UDim2.new(0.3, 0, 1, 0),
+			Text = tostring(s[2] or 0),
+			TextXAlignment = Enum.TextXAlignment.Right,
+			MaxText = 19,
+		})
+	end
+	if p.noSave then
+		Ui.label({
+			Parent = content,
+			LayoutOrder = 20,
+			Size = UDim2.new(1, -8, 0, 24),
+			Text = L("noSave"),
+			TextColor3 = C.bad,
+			MaxText = 14,
+		})
+	end
+end
+
+render = function()
+	local p = ProfileStore.data
+	clear()
+	for tab, b in tabButtons do
+		b.BackgroundColor3 = tab == currentTab and C.accent or C.panel2
+		b.TextColor3 = tab == currentTab and C.bg or C.text
+	end
+	if not p then
+		return
+	end
+	coinsLabel.Text = "🪙 " .. p.coins .. "   ·   " .. L("level", { p.level })
+	if currentTab == "Coins" then
+		renderCoins(p)
+	elseif currentTab == "Profile" then
+		renderProfile(p)
+	else
+		renderItems(p, currentTab)
+	end
+end
+
+for i, tab in TABS do
+	tabButtons[tab] = Ui.button({
+		Parent = tabsBar,
+		LayoutOrder = i,
+		Size = UDim2.new(1 / #TABS, -6, 1, 0),
+		Text = L("tab" .. tab),
+		MaxText = 15,
+	}, function()
+		currentTab = tab
+		render()
+	end)
+end
+
+function Shop.open(tab: string?)
+	currentTab = tab or currentTab
+	win.Visible = true
+	Ui.pop(win)
+	task.spawn(function()
+		ProfileStore.refresh()
+		render()
+	end)
+	render()
+end
+
+function Shop.setToast(fn)
+	toast = fn
+end
+
+ProfileStore.Changed:Connect(function()
+	if win.Visible then
+		render()
+	end
+end)
+player:GetAttributeChangedSignal("Role"):Connect(function()
+	if player:GetAttribute("Role") ~= "Lobby" then
+		win.Visible = false
+	end
+end)
+
+return Shop
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="24">
+          <Properties>
+            <string name="Name">Ui</string>
+            <string name="Source"><![CDATA[-- Мини-библиотека для интерфейса, собранного кодом.
+local LocalizationService = game:GetService("LocalizationService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Strings = require(ReplicatedStorage.Shared.Strings)
+
+local Ui = {}
+
+Ui.lang = Strings.pickLanguage(LocalizationService.RobloxLocaleId)
+
+function Ui.L(key: string, args: { any }?): string
+	return Strings.format(Ui.lang, key, args)
+end
+
+Ui.colors = {
+	bg = Color3.fromRGB(18, 20, 28),
+	panel = Color3.fromRGB(28, 31, 42),
+	panel2 = Color3.fromRGB(40, 44, 58),
+	text = Color3.fromRGB(240, 240, 245),
+	dim = Color3.fromRGB(160, 165, 180),
+	accent = Color3.fromRGB(255, 196, 60),
+	courier = Color3.fromRGB(80, 220, 140),
+	patrol = Color3.fromRGB(90, 150, 255),
+	bad = Color3.fromRGB(255, 90, 90),
+	good = Color3.fromRGB(90, 230, 130),
+}
+
+function Ui.new(class: string, props: { [string]: any }, children: { Instance }?): any
+	local inst = Instance.new(class)
+	for k, v in pairs(props) do
+		if k ~= "Parent" then
+			(inst :: any)[k] = v
+		end
+	end
+	if children then
+		for _, c in children do
+			c.Parent = inst
+		end
+	end
+	inst.Parent = props.Parent
+	return inst
+end
+
+function Ui.corner(radius: number?): UICorner
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius or 10)
+	return c
+end
+
+function Ui.stroke(color: Color3?, thickness: number?): UIStroke
+	local s = Instance.new("UIStroke")
+	s.Color = color or Color3.fromRGB(255, 255, 255)
+	s.Transparency = 0.85
+	s.Thickness = thickness or 1
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	return s
+end
+
+function Ui.padding(px: number): UIPadding
+	local p = Instance.new("UIPadding")
+	p.PaddingLeft = UDim.new(0, px)
+	p.PaddingRight = UDim.new(0, px)
+	p.PaddingTop = UDim.new(0, px)
+	p.PaddingBottom = UDim.new(0, px)
+	return p
+end
+
+function Ui.list(dir: Enum.FillDirection, gap: number, align: Enum.HorizontalAlignment?): UIListLayout
+	local l = Instance.new("UIListLayout")
+	l.FillDirection = dir
+	l.Padding = UDim.new(0, gap)
+	l.SortOrder = Enum.SortOrder.LayoutOrder
+	l.HorizontalAlignment = align or Enum.HorizontalAlignment.Center
+	l.VerticalAlignment = Enum.VerticalAlignment.Center
+	return l
+end
+
+function Ui.label(props: { [string]: any }): TextLabel
+	local defaults = {
+		BackgroundTransparency = 1,
+		TextColor3 = Ui.colors.text,
+		Font = Enum.Font.GothamBold,
+		TextScaled = true,
+	}
+	for k, v in pairs(props) do
+		if k ~= "MaxText" then
+			defaults[k] = v
+		end
+	end
+	local l = Ui.new("TextLabel", defaults)
+	local c = Instance.new("UITextSizeConstraint")
+	c.MaxTextSize = props.MaxText or 22
+	c.Parent = l
+	return l
+end
+
+function Ui.button(props: { [string]: any }, onClick: (() -> ())?): TextButton
+	local defaults = {
+		BackgroundColor3 = Ui.colors.panel2,
+		TextColor3 = Ui.colors.text,
+		Font = Enum.Font.GothamBold,
+		TextScaled = true,
+		AutoButtonColor = true,
+	}
+	for k, v in pairs(props) do
+		if k ~= "MaxText" then
+			defaults[k] = v
+		end
+	end
+	local b = Ui.new("TextButton", defaults, { Ui.corner(10), Ui.padding(6) })
+	local c = Instance.new("UITextSizeConstraint")
+	c.MaxTextSize = props.MaxText or 20
+	c.Parent = b
+	if onClick then
+		b.Activated:Connect(onClick)
+	end
+	return b
+end
+
+function Ui.pop(gui: GuiObject)
+	local scale = gui:FindFirstChildOfClass("UIScale") or Ui.new("UIScale", { Parent = gui })
+	scale.Scale = 0.85
+	TweenService:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+end
+
+function Ui.screen(name: string, order: number?): ScreenGui
+	return Ui.new("ScreenGui", {
+		Name = name,
+		ResetOnSpawn = false,
+		IgnoreGuiInset = false,
+		DisplayOrder = order or 0,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
+	})
+end
+
+function Ui.formatTime(seconds: number): string
+	seconds = math.max(0, math.floor(seconds))
+	return string.format("%d:%02d", seconds // 60, seconds % 60)
+end
+
+return Ui
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="25">
+          <Properties>
+            <string name="Name">World</string>
+            <string name="Source"><![CDATA[-- Что игрок видит в мире: маяки явок и посылок для курьеров, ники только своей команды,
+-- подсветка курьеров для патруля (чутьё на рюкзак, прожектор, собака).
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Ui = require(script.Parent.Ui)
+
+local L = Ui.L
+local player = Players.LocalPlayer
+local gameState = ReplicatedStorage:WaitForChild("GameState")
+
+local World = {}
+
+local function myRole()
+	return player:GetAttribute("Role") or "Lobby"
+end
+
+local function myPos(): Vector3?
+	local c = player.Character
+	local hrp = c and c:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return hrp and hrp.Position
+end
+
+------------------------------------------------------------------ маяки
+
+local beacons: { [Instance]: BillboardGui } = {}
+
+local function beacon(target: BasePart, text: string, color: Color3): BillboardGui
+	local b = beacons[target]
+	if not b then
+		b = Ui.new("BillboardGui", {
+			Name = "Beacon",
+			Adornee = target,
+			Size = UDim2.fromOffset(140, 44),
+			StudsOffset = Vector3.new(0, 7, 0),
+			AlwaysOnTop = true,
+			LightInfluence = 0,
+			Parent = player:WaitForChild("PlayerGui"),
+		})
+		Ui.label({
+			Parent = b,
+			Name = "Text",
+			Size = UDim2.fromScale(1, 1),
+			TextStrokeTransparency = 0.2,
+			MaxText = 18,
+		})
+		beacons[target] = b
+	end
+	local label = b:FindFirstChild("Text") :: TextLabel
+	label.Text = text
+	label.TextColor3 = color
+	b.Enabled = true
+	return b
+end
+
+local function hideBeacon(target: Instance)
+	local b = beacons[target]
+	if b then
+		b.Enabled = false
+	end
+end
+
+------------------------------------------------------------------ подсветка
+
+local highlights: { [Instance]: { h: Highlight, untilT: number?, kind: string } } = {}
+
+local function highlight(model: Model, color: Color3, kind: string, seconds: number?)
+	local e = highlights[model]
+	if not e then
+		local h = Instance.new("Highlight")
+		h.FillTransparency = 0.6
+		h.OutlineTransparency = 0
+		h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		h.Adornee = model
+		h.Parent = player:WaitForChild("PlayerGui")
+		e = { h = h, kind = kind }
+		highlights[model] = e
+	end
+	-- «раскрытие» (прожектор, собака) важнее «чутья»
+	if kind == "reveal" or e.kind ~= "reveal" then
+		e.kind = kind
+		e.h.FillColor = color
+		e.h.OutlineColor = color
+	end
+	if seconds then
+		e.untilT = math.max(e.untilT or 0, os.clock() + seconds)
+	end
+end
+
+local function unhighlight(model: Instance, kind: string?)
+	local e = highlights[model]
+	if e and (not kind or e.kind == kind) then
+		e.h:Destroy()
+		highlights[model] = nil
+	end
+end
+
+Remotes.Reveal.OnClientEvent:Connect(function(models, seconds)
+	for _, m in models do
+		if typeof(m) == "Instance" and m:IsA("Model") then
+			highlight(m, Color3.fromRGB(255, 220, 60), "reveal", seconds)
+		end
+	end
+end)
+
+------------------------------------------------------------------ подсказки (ProximityPrompt)
+
+local function setPrompt(pp: ProximityPrompt, visible: boolean, text: string)
+	pp.ActionText = text
+	pp.ObjectText = ""
+	pp.MaxActivationDistance = visible and 10 or 0
+end
+
+------------------------------------------------------------------ ники
+
+local function updateTags(role: string)
+	for _, other in Players:GetPlayers() do
+		local char = other.Character
+		local head = char and char:FindFirstChild("Head")
+		local tag = head and head:FindFirstChild("Tag") :: BillboardGui?
+		if tag then
+			local theirRole = other:GetAttribute("Role") or "Lobby"
+			local show
+			if other == player then
+				show = false
+			elseif role == "Lobby" then
+				show = theirRole == "Lobby"
+			else
+				show = theirRole == role
+			end
+			tag.Enabled = show
+		end
+	end
+end
+
+------------------------------------------------------------------ цикл
+
+local function tick()
+	local role = myRole()
+	local phase = gameState:GetAttribute("Phase")
+	local inRound = phase == "Round" or phase == "HeadStart"
+	local pos = myPos()
+	local courier = role == "Courier" and inRound and not player:GetAttribute("Jailed")
+	local carrying = player:GetAttribute("Carrying") == true
+
+	updateTags(role)
+
+	-- Посылки
+	for _, pp in CollectionService:GetTagged("PickupPrompt") do
+		local crate = pp.Parent :: BasePart
+		local show = courier and not carrying and crate:GetAttribute("Ready") == true
+		setPrompt(pp, show, L("promptPickup"))
+		if show and pos then
+			beacon(crate, "📦 " .. math.floor((crate.Position - pos).Magnitude) .. "m", Color3.fromRGB(255, 170, 60))
+		else
+			hideBeacon(crate)
+		end
+	end
+
+	-- Явки
+	for _, pp in CollectionService:GetTagged("SafehousePrompt") do
+		local door = pp.Parent :: BasePart
+		local active = door:GetAttribute("Active") == true
+		setPrompt(pp, courier and carrying and active, L("promptDeliver"))
+		if courier and active and pos then
+			beacon(
+				door,
+				"🟢 " .. L("safehouse") .. " " .. math.floor((door.Position - pos).Magnitude) .. "m",
+				Color3.fromRGB(90, 240, 140)
+			)
+		else
+			hideBeacon(door)
+		end
+	end
+
+	-- Камера: свои могут освободить задержанных
+	local anyJailed = false
+	for _, p in Players:GetPlayers() do
+		if p:GetAttribute("Jailed") then
+			anyJailed = true
+			break
+		end
+	end
+	for _, pp in CollectionService:GetTagged("RescuePrompt") do
+		local door = pp.Parent :: BasePart
+		local show = courier and anyJailed and phase == "Round"
+		setPrompt(pp, show, L("promptRescue"))
+		if show and pos then
+			beacon(door, "🔓 " .. math.floor((door.Position - pos).Magnitude) .. "m", Color3.fromRGB(120, 200, 255))
+		else
+			hideBeacon(door)
+		end
+	end
+
+	-- Чутьё патруля: курьер с рюкзаком рядом виден сквозь стены
+	local now = os.clock()
+	local sensed: { [Instance]: boolean } = {}
+	if role == "Patrol" and inRound and pos then
+		for _, other in Players:GetPlayers() do
+			local char = other.Character
+			local hrp = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if
+				hrp
+				and other:GetAttribute("Role") == "Courier"
+				and other:GetAttribute("Carrying")
+				and not other:GetAttribute("Disguised")
+				and not other:GetAttribute("Jailed")
+				and (hrp.Position - pos).Magnitude <= Config.PACKAGE_SENSE_RANGE
+			then
+				sensed[char] = true
+			end
+		end
+		for _, f in { workspace:FindFirstChild("RoundTemp") } do
+			for _, m in f and f:GetChildren() or {} do
+				local hrp = m:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if
+					m:GetAttribute("FakeCarrier")
+					and hrp
+					and (hrp.Position - pos).Magnitude <= Config.PACKAGE_SENSE_RANGE
+				then
+					sensed[m] = true
+				end
+			end
+		end
+	end
+	for model in sensed do
+		highlight(model :: Model, Color3.fromRGB(255, 80, 80), "sense")
+	end
+	for model, e in highlights do
+		local expired = e.untilT ~= nil and now > e.untilT
+		local gone = not model.Parent or not inRound or role ~= "Patrol"
+		if gone or (e.kind == "sense" and not sensed[model]) or (e.kind == "reveal" and expired) then
+			unhighlight(model)
+		end
+	end
+end
+
+function World.start()
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc >= 0.2 then
+			acc = 0
+			tick()
+		end
+	end)
+end
+
+return World
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Workspace" referent="26">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <float name="FallenPartsDestroyHeight">-200</float>
+      <bool name="NeedsPivotMigration">false</bool>
+    </Properties>
+  </Item>
+</roblox>
